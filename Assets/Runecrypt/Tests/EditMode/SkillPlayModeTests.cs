@@ -347,6 +347,96 @@ namespace Runecrypt.Tests
             Assert.AreEqual(playerHp, playerAfter, 1e-3f, "tidak pernah mengenai pemain");
         }
 
+        // ---------- Task 5: Lentera Terbang dan Busur Arang ----------
+        static FloatingLantern MakeLantern()
+        {
+            var go = new GameObject("FloatingLantern");
+            go.SetActive(false);
+            var light = new GameObject("Light");
+            light.transform.SetParent(go.transform, false);
+            light.AddComponent<LightSourceBehaviour>();
+            var lantern = go.AddComponent<FloatingLantern>();
+            go.SetActive(true);
+            return lantern;
+        }
+
+        [UnityTest]
+        public IEnumerator Lantern_LightRevealsEnemyNearby()
+        {
+            yield return new EnterPlayMode();
+            var lantern = MakeLantern();
+            lantern.Begin(CastAt(new Vector2(X, 40f), Vector2.right));
+            yield return WaitGameSeconds(0.5f);
+            Vector2 at = lantern.transform.position;
+            bool near = LightFieldHost.Field.IsLit(at + Vector2.up * 2f);
+            bool far = LightFieldHost.Field.IsLit(at + Vector2.up * 5f);
+            bool moved = at.x > X + 0.5f;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(moved, "lentera melayang ke arah bidikan");
+            Assert.IsTrue(near, "cahaya aturan radius 3,5: musuh 2 tile dari lentera Tersingkap");
+            Assert.IsFalse(far);
+        }
+
+        // Review Focus 5: tick lentera tidak mendapat bonus dari cahayanya sendiri.
+        [UnityTest]
+        public IEnumerator Lantern_TickIgnoresOwnLight()
+        {
+            yield return new EnterPlayMode();
+            var enemy = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 0.3f, 60f), 50f);
+            var lantern = MakeLantern();
+            lantern.Begin(CastAt(new Vector2(X, 60f), Vector2.right));
+            float hp = enemy.CurrentHp;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(48f, hp, 1e-3f, "tick pertama: 2, bukan 2,5");
+        }
+
+        static CharcoalBow MakeBow(out Fireball template)
+        {
+            template = ProjectilePlayModeTests.MakeFireball(new Vector2(X + 500f, 0f), withLight: true);
+            template.gameObject.SetActive(false);
+            var bow = Effect<CharcoalBow>();
+            var so = new UnityEditor.SerializedObject(bow);
+            so.FindProperty("arrowPrefab").objectReferenceValue = template;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return bow;
+        }
+
+        [UnityTest]
+        public IEnumerator Bow_ReleaseAfterOneSecondDeals12AndPierces()
+        {
+            yield return new EnterPlayMode();
+            var a = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 3f, 80f), 50f);
+            var b = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 5f, 80f), 50f);
+            var bow = MakeBow(out _);
+            var cast = CastAt(new Vector2(X, 80f), Vector2.right);
+            bow.Begin(cast);
+            bool held = bow.IsHeld;
+            float move = bow.MoveMultiplier;
+            cast.HeldSeconds = 1f;
+            bow.Release(cast);
+            yield return ProjectilePlayModeTests.Steps(40);
+            float ha = a.CurrentHp, hb = b.CurrentHp;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(held);
+            Assert.AreEqual(0.5f, move, 1e-4f);
+            Assert.AreEqual(38f, ha, 1e-3f, "isi penuh: 12, cahaya anak panah sendiri tidak menambah");
+            Assert.AreEqual(38f, hb, 1e-3f, "menembus semua musuh");
+        }
+
+        // Review Focus 2: Busur yang dibatalkan tidak menembak.
+        [UnityTest]
+        public IEnumerator Bow_CancelDoesNotFire()
+        {
+            yield return new EnterPlayMode();
+            var bow = MakeBow(out _);
+            bow.Begin(CastAt(new Vector2(X, 100f), Vector2.right));
+            bow.Cancel();
+            yield return null;
+            int arrows = Object.FindObjectsByType<Fireball>(FindObjectsSortMode.None).Length;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0, arrows);
+        }
+
         [Test]
         public void InputActions_HaveSkillBindings()
         {
