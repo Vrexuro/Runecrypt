@@ -70,6 +70,8 @@ namespace Runecrypt.EditorTools
             var puddle = BuildPuddlePrefab(uap);
             // M3a: Pelita Sesat, Biarawan Beku, serpih es, Kristal Es.
             var m3a = M3aContentBuilder.Build(juice, rules, uap, puddle);
+            // M3s: skill senjata (aset, prefab efek, pickup).
+            var m3s = M3sSkillBuilder.Build();
 
             foreach (var name in new[] { "TestLight", "SkeletonDummy", "Player", "TulangPenjaga", "FrostPuddle", "IceCrystal", "ArenaDirector", "Feedback" })
                 foreach (var go in Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None).Where(g => g != null && g.name == name && g.transform.parent == null).ToList())
@@ -81,7 +83,7 @@ namespace Runecrypt.EditorTools
             // M3a: dua Kristal Es, >= 1,5 tile dari posisi awal, titik spawn, dan benda lain (keputusan Claude).
             Place(m3a.crystal, new Vector3(-9.5f, 4.5f, 0f));
             Place(m3a.crystal, new Vector3(11f, -5.5f, 0f));
-            BuildArenaDirector(new[] { enemy, m3a.pelita, m3a.biarawan }, m2);
+            BuildArenaDirector(new[] { enemy, m3a.pelita, m3a.biarawan }, m2, m3s);
             M1JuiceBuilder.BuildSceneServices();
             // M2.5: kit makam (lantai, dinding, dekorasi, Anglo, Guci, nisan, debu, ambien).
             M25CryptBuilder.DressArena(M25CryptBuilder.BuildAssets());
@@ -200,7 +202,7 @@ namespace Runecrypt.EditorTools
         }
 
         // Task 10: gelombang musuh dari 6 titik di sudut gelap ruangan.
-        static void BuildArenaDirector(GameObject[] enemyPrefabs, M2ContentBuilder.Assets m2)
+        static void BuildArenaDirector(GameObject[] enemyPrefabs, M2ContentBuilder.Assets m2, M3sSkillBuilder.Assets m3s)
         {
             var go = new GameObject("ArenaDirector");
             var director = go.AddComponent<ArenaDirector>();
@@ -229,6 +231,10 @@ namespace Runecrypt.EditorTools
             for (int i = 0; i < m2.relics.Count; i++) pool.GetArrayElementAtIndex(i).objectReferenceValue = m2.relics[i];
             so.FindProperty("relicPickupPrefab").objectReferenceValue = m2.pickup;
             so.FindProperty("pickupPoint").vector2Value = M1Builder.RoomCenter;
+            var skills = so.FindProperty("skillPool");
+            skills.arraySize = m3s.skills.Count;
+            for (int i = 0; i < m3s.skills.Count; i++) skills.GetArrayElementAtIndex(i).objectReferenceValue = m3s.skills[i];
+            so.FindProperty("skillPickupPrefab").objectReferenceValue = m3s.pickup;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

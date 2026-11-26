@@ -1,0 +1,190 @@
+using System.Collections.Generic;
+using System.IO;
+using Runecrypt.Core;
+using Runecrypt.Game;
+using UnityEditor;
+using UnityEngine;
+
+namespace Runecrypt.EditorTools
+{
+    // M3s Skill Senjata (Docs/plans/2026-11-26-m3s-skill-senjata.md): aset skill, prefab efek, anak panah,
+    // dan pickup. Sprite dari codeart2d (Art/Skills). Angka spec §5.3 diset ulang setiap build.
+    public static class M3sSkillBuilder
+    {
+        const string Art = "Assets/Runecrypt/Art/Skills/";
+        const string DataDir = "Assets/Runecrypt/Data/Skills/";
+        const string PrefabDir = "Assets/Runecrypt/Prefabs/";
+        const string FeedbackDir = "Assets/Runecrypt/Data/Feedback/";
+        const string UnlitMat = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
+        const int EffectOrder = 4; // efek pemain <= 5, mata musuh 10 (spec M2.6 §5.4)
+
+        public class Assets
+        {
+            public List<SkillDefinition> skills;
+            public SkillPickup pickup;
+        }
+
+        public static Assets Build()
+        {
+            Directory.CreateDirectory(DataDir);
+            var shot = Profile("Shot");
+            var arrow = BuildArrow();
+            var skills = new List<SkillDefinition>
+            {
+                Def("SemburanApi", "Semburan Api", "Kerucut api di depan: 5 damage ke setiap musuh dalam 3 tile.",
+                    Rarity.Common, 3f, "skill_spray", BuildSpray(shot)),
+                Def("SabitBara", "Sabit Bara", "Tebasan setengah lingkaran: 7 damage dan menghancurkan serpih es.",
+                    Rarity.Common, 4f, "skill_scythe", BuildScythe(Profile("BrazierIgnite"))),
+                Def("LenteraTerbang", "Lentera Terbang", "Bola api lambat yang menerangi sekitarnya; musuh di dalam cahayanya Tersingkap.",
+                    Rarity.Rare, 8f, "skill_lantern", BuildLantern(shot)),
+                Def("BusurArang", "Busur Arang", "Tahan untuk mengisi, lepas untuk anak panah yang menembus semua musuh (4-12 damage).",
+                    Rarity.Rare, 5f, "skill_bow", BuildBow(arrow, shot)),
+            };
+            var a = new Assets { skills = skills, pickup = BuildPickup(Profile("EmberPickup")) };
+            AssetDatabase.SaveAssets();
+            return a;
+        }
+
+        static FeedbackProfile Profile(string name) => AssetDatabase.LoadAssetAtPath<FeedbackProfile>(FeedbackDir + name + ".asset");
+
+        static Sprite S(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(Art + name + ".png");
+
+        static Material Unlit => AssetDatabase.LoadAssetAtPath<Material>(UnlitMat);
+
+        static SkillDefinition Def(string file, string name, string desc, Rarity rarity, float cooldown, string icon, GameObject effect)
+        {
+            var d = M1ActorBuilder.LoadOrCreate<SkillDefinition>(DataDir + file + ".asset", _ => { });
+            d.displayName = name;
+            d.description = desc;
+            d.rarity = rarity;
+            d.cooldown = cooldown;
+            d.icon = S(icon + "_0");
+            d.effectPrefab = effect;
+            EditorUtility.SetDirty(d);
+            return d;
+        }
+
+        static void Set(Object target, string field, Object value)
+        {
+            var so = new SerializedObject(target);
+            so.FindProperty(field).objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static GameObject Save(GameObject go, string name)
+        {
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, PrefabDir + name + ".prefab");
+            Object.DestroyImmediate(go);
+            return prefab;
+        }
+
+        static SpriteRenderer Sprite(GameObject go, string sprite, int order = EffectOrder)
+        {
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = S(sprite);
+            sr.sharedMaterial = Unlit;
+            sr.sortingOrder = order;
+            return sr;
+        }
+
+        static void Flipbook(GameObject go, string prefix, int count, float fps, bool once)
+        {
+            var fb = go.AddComponent<SpriteFlipbook>();
+            var so = new SerializedObject(fb);
+            var arr = so.FindProperty("frames");
+            arr.arraySize = count;
+            for (int i = 0; i < count; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = S(prefix + i);
+            so.FindProperty("fps").floatValue = fps;
+            so.FindProperty("playOnce").boolValue = once;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Semburan Api: percikan menyebar dalam kerucut 60 derajat ke kanan lokal (efek diputar ke arah bidik).
+        static GameObject BuildSpray(FeedbackProfile shot)
+        {
+            var go = new GameObject("Skill_SemburanApi");
+            var ps = M1JuiceBuilder.AddSparks(go, 24, 6f, 9f, 0.35f, 0.45f);
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.arc = 60f;
+            shape.rotation = new Vector3(0f, 0f, -30f);
+            ps.GetComponent<ParticleSystemRenderer>().sortingOrder = EffectOrder;
+            M1JuiceBuilder.AddFlare(go.transform, "#FFB060", 2.5f, 1.8f, 0.15f);
+            Set(go.AddComponent<FlameSpray>(), "castProfile", shot);
+            return Save(go, "Skill_SemburanApi");
+        }
+
+        // Sabit Bara: busur tebasan 3 frame (0,3 dtk) seukuran radius 1,8.
+        static GameObject BuildScythe(FeedbackProfile profile)
+        {
+            var go = new GameObject("Skill_SabitBara");
+            var arc = new GameObject("Arc");
+            arc.transform.SetParent(go.transform, false);
+            arc.transform.localScale = Vector3.one * 2f; // sprite 32 px (radius ~0,9) -> radius ~1,8
+            Sprite(arc, "scythe_arc_0");
+            Flipbook(arc, "scythe_arc_", 3, 10f, once: true);
+            M1JuiceBuilder.AddFlare(go.transform, "#FFB060", 2f, 1.6f, 0.12f);
+            Set(go.AddComponent<EmberScythe>(), "castProfile", profile);
+            return Save(go, "Skill_SabitBara");
+        }
+
+        // Lentera Terbang: bola berdenyut dengan cahaya aturan radius 3,5 dan ekor bara.
+        static GameObject BuildLantern(FeedbackProfile shot)
+        {
+            var go = new GameObject("Skill_LenteraTerbang");
+            Sprite(go, "lantern_orb_0");
+            Flipbook(go, "lantern_orb_", 2, 4f, once: false);
+            var light = M1Builder.MakePointLight("Light", go.transform, "#FFCC66", 3.5f);
+            light.shadowsEnabled = false;
+            M1JuiceBuilder.AddTrail(go);
+            Set(go.AddComponent<FloatingLantern>(), "castProfile", shot);
+            return Save(go, "Skill_LenteraTerbang");
+        }
+
+        // Anak panah Busur Arang: Fireball (memadamkan cahayanya sendiri sebelum kena) dengan cahaya 1,5.
+        static Fireball BuildArrow()
+        {
+            var go = new GameObject("CharcoalArrow") { layer = LayerMask.NameToLayer("Projectiles") };
+            Sprite(go, "charcoal_arrow_0", 3);
+            var rb = go.AddComponent<Rigidbody2D>();
+            rb.gravityScale = 0f;
+            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            var col = go.AddComponent<CircleCollider2D>();
+            col.isTrigger = true;
+            col.radius = 0.2f;
+            go.AddComponent<Fireball>();
+            M1Builder.MakePointLight("Light", go.transform, "#FFCC66", 1.5f);
+            M1JuiceBuilder.AddTrail(go);
+            return Save(go, "CharcoalArrow").GetComponent<Fireball>();
+        }
+
+        static GameObject BuildBow(Fireball arrow, FeedbackProfile shot)
+        {
+            var go = new GameObject("Skill_BusurArang");
+            var bow = go.AddComponent<CharcoalBow>();
+            Set(bow, "arrowPrefab", arrow);
+            Set(bow, "releaseProfile", shot);
+            return Save(go, "Skill_BusurArang");
+        }
+
+        static SkillPickup BuildPickup(FeedbackProfile profile)
+        {
+            var go = new GameObject("SkillPickup");
+            var col = go.AddComponent<CircleCollider2D>();
+            col.isTrigger = true;
+            col.radius = 0.5f;
+            var glow = new GameObject("Glow");
+            glow.transform.SetParent(go.transform, false);
+            var glowSr = Sprite(glow, "pickup_glow_0", 1);
+            var icon = new GameObject("Icon");
+            icon.transform.SetParent(go.transform, false);
+            var iconSr = Sprite(icon, "skill_spray_0", 2);
+            var pickup = go.AddComponent<SkillPickup>();
+            Set(pickup, "icon", iconSr);
+            Set(pickup, "glow", glowSr);
+            Set(pickup, "pickupProfile", profile);
+            M1Builder.MakePointLight("Light", go.transform, "#FFCC66", 1f).shadowsEnabled = false;
+            return Save(go, "SkillPickup").GetComponent<SkillPickup>();
+        }
+    }
+}

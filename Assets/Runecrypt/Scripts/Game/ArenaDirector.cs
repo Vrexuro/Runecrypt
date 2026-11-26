@@ -207,6 +207,20 @@ namespace Runecrypt.Game
             float hp = player != null ? player.Health.Current : 0f;
             float maxHp = player != null ? player.Health.Max : 6f;
             GUI.Label(new Rect(16, 12, 1000, 30), $"HP {hp:0.#}/{maxHp:0.#}   Ruangan {schedule.Room} gelombang {schedule.WaveInRoom}   FPS {fps:0}   Seed {Run.Seed}", style);
+            // M3s: slot skill sementara berupa teks (HUD berikon di M5).
+            if (player != null)
+            {
+                string[] keys = { "Q/LT", "E/LB" };
+                for (int i = 0; i < SkillLoadout.Slots; i++)
+                {
+                    var s = player.Skills.Get(i);
+                    float left = player.Skills.Remaining(i, Time.time);
+                    string state = s == null ? "kosong" : $"{s.displayName} ({(left > 0f ? left.ToString("0.0") + " dtk" : "siap")})";
+                    GUI.Label(new Rect(16, 68 + i * 28, 1000, 30), $"{keys[i]}: {state}", style);
+                }
+                if (player.SkillUnderfoot != null && player.Skills.IsFull)
+                    GUI.Label(new Rect(16, 124, 1200, 30), $"Tukar dengan {player.SkillUnderfoot.Skill.displayName}: tekan Q atau E", style);
+            }
             if (player != null && player.Relics.Count > 0)
                 GUI.Label(new Rect(16, 40, 1200, 30), "Relic: " + string.Join(", ", player.Relics.Select(r => r.displayName)), style);
 
