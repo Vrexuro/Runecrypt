@@ -390,6 +390,23 @@ namespace Runecrypt.Tests
             Assert.AreEqual(48f, hp, 1e-3f, "tick pertama: 2, bukan 2,5");
         }
 
+        // Review akhir Important 1: lentera yang menabrak Anglo (layer Props) tetap menyalakannya sebelum hancur.
+        [UnityTest]
+        public IEnumerator Lantern_HittingBrazier_LightsItBeforeBreaking()
+        {
+            yield return new EnterPlayMode();
+            var brazier = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/Brazier.prefab"),
+                new Vector2(X + 1.6f, 120f), Quaternion.identity).GetComponent<Brazier>();
+            yield return null;
+            var lantern = MakeLantern();
+            lantern.Begin(CastAt(new Vector2(X, 120f), Vector2.right));
+            yield return WaitGameSeconds(1.2f);
+            bool lit = brazier.IsLit, lanternGone = lantern == null;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(lanternGone, "lentera berhenti di benda padat");
+            Assert.IsTrue(lit, "Anglo menyala oleh lentera");
+        }
+
         static CharcoalBow MakeBow(out Fireball template)
         {
             template = ProjectilePlayModeTests.MakeFireball(new Vector2(X + 500f, 0f), withLight: true);

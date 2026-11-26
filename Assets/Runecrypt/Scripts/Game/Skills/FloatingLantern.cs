@@ -40,7 +40,15 @@ namespace Runecrypt.Game
         {
             if (!flying) return;
             float step = speed * Time.deltaTime;
-            if (Physics2D.CircleCast(transform.position, 0.2f, dir, step, blockMask).collider != null) { Destroy(gameObject); return; }
+            var hit = Physics2D.CircleCast(transform.position, 0.2f, dir, step, blockMask);
+            if (hit.collider != null)
+            {
+                // Tick terakhir di titik tumbukan, supaya Anglo dan Guci yang ditabrak ikut kena (review akhir M3s).
+                transform.position = hit.centroid;
+                Tick();
+                Destroy(gameObject);
+                return;
+            }
             transform.position += (Vector3)(dir * step);
             traveled += step;
             if (Time.time >= nextTick) Tick();
