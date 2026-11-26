@@ -257,6 +257,96 @@ namespace Runecrypt.Tests
             Assert.IsTrue(relicSpawned);
         }
 
+        // ---------- Task 4: Semburan Api dan Sabit Bara ----------
+        static SkillCast CastAt(Vector2 origin, Vector2 aim) =>
+            new SkillCast { Origin = origin, Aim = aim, BurnDuration = 2f, BurnDamagePerTick = 1f };
+
+        static T Effect<T>() where T : SkillEffect => new GameObject(typeof(T).Name).AddComponent<T>();
+
+        static EnemyShot Shard(Vector2 pos)
+        {
+            var go = new GameObject("Shard");
+            go.transform.position = pos;
+            go.AddComponent<Rigidbody2D>().gravityScale = 0f;
+            var col = go.AddComponent<CircleCollider2D>();
+            col.isTrigger = true;
+            col.radius = 0.15f;
+            return go.AddComponent<EnemyShot>();
+        }
+
+        [UnityTest]
+        public IEnumerator FlameSpray_HitsInsideConeOnly()
+        {
+            yield return new EnterPlayMode();
+            var front = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 2f, 0f), 50f);
+            var behind = ProjectilePlayModeTests.MakeEnemy(new Vector2(X - 2f, 0f), 50f);
+            var far = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 4f, 0f), 50f);
+            var wide = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 1f, 1.5f), 50f); // 56 derajat dari bidikan
+            Effect<FlameSpray>().Begin(CastAt(new Vector2(X, 0f), Vector2.right));
+            float f = front.CurrentHp, b = behind.CurrentHp, fa = far.CurrentHp, w = wide.CurrentHp;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(45f, f, 1e-3f, "kerucut depan: 5");
+            Assert.AreEqual(50f, b, 1e-3f, "belakang");
+            Assert.AreEqual(50f, fa, 1e-3f, "di luar jarak 3");
+            Assert.AreEqual(50f, w, 1e-3f, "di luar kerucut 60 derajat");
+        }
+
+        [UnityTest]
+        public IEnumerator FlameSpray_FireTriggersSteamOnFrostPuddle()
+        {
+            yield return new EnterPlayMode();
+            Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/FrostPuddle.prefab"),
+                new Vector2(X + 2f, 0f), Quaternion.identity);
+            yield return null;
+            Effect<FlameSpray>().Begin(CastAt(new Vector2(X, 0f), Vector2.right));
+            int clouds = Object.FindObjectsByType<SteamCloud>(FindObjectsSortMode.None).Length;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1, clouds, "skill berelemen api memicu Uap");
+        }
+
+        [UnityTest]
+        public IEnumerator EmberScythe_DestroysShardsInArcOnly()
+        {
+            yield return new EnterPlayMode();
+            var front = Shard(new Vector2(X + 1f, 0.5f));
+            var back = Shard(new Vector2(X - 1f, 0f));
+            var enemy = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 1.2f, -0.5f), 50f);
+            Effect<EmberScythe>().Begin(CastAt(new Vector2(X, 0f), Vector2.right));
+            yield return null;
+            bool frontGone = front == null, backAlive = back != null;
+            float hp = enemy.CurrentHp;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(frontGone, "serpih di depan dihancurkan");
+            Assert.IsTrue(backAlive, "serpih di belakang tetap");
+            Assert.AreEqual(43f, hp, 1e-3f, "tebasan: 7");
+        }
+
+        // Review Focus 3: satu sasaran dengan dua collider kena sekali, benda ikut kena, pemain tidak.
+        [UnityTest]
+        public IEnumerator Skills_HitEachTargetOnceAndNeverPlayer()
+        {
+            yield return new EnterPlayMode();
+            var enemy = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 2f, 0f), 50f);
+            var extra = new GameObject("ExtraCollider");
+            extra.transform.SetParent(enemy.transform, false);
+            extra.AddComponent<BoxCollider2D>().size = new Vector2(0.5f, 0.5f);
+            Effect<FlameSpray>().Begin(CastAt(new Vector2(X, 0f), Vector2.right));
+            float enemyHp = enemy.CurrentHp;
+
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 20f));
+            float playerHp = player.Health.Current;
+            var brazier = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/Brazier.prefab"),
+                new Vector2(X + 1.5f, 20f), Quaternion.identity).GetComponent<Brazier>();
+            yield return null;
+            Effect<EmberScythe>().Begin(CastAt(new Vector2(X, 20f), Vector2.right));
+            bool lit = brazier.IsLit;
+            float playerAfter = player.Health.Current;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(45f, enemyHp, 1e-3f, "dua collider, satu pukulan");
+            Assert.IsTrue(lit, "skill api menyalakan Anglo");
+            Assert.AreEqual(playerHp, playerAfter, 1e-3f, "tidak pernah mengenai pemain");
+        }
+
         [Test]
         public void InputActions_HaveSkillBindings()
         {

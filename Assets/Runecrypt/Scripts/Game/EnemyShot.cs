@@ -48,6 +48,12 @@ namespace Runecrypt.Game
             Spend();
         }
 
+        // Dihancurkan oleh Sabit Bara (M3s).
+        public void Shatter()
+        {
+            if (!spent) Spend();
+        }
+
         void Spend()
         {
             spent = true;
