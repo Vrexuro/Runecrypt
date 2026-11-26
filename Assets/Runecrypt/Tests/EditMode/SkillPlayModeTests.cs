@@ -136,6 +136,127 @@ namespace Runecrypt.Tests
             Assert.IsFalse(bowReady, "cooldown Busur tetap berjalan setelah dibatalkan");
         }
 
+        // ---------- Task 3: pickup skill dan hadiah ruangan ----------
+        static SkillPickup MakePickup(SkillDefinition s, Vector2 pos)
+        {
+            var go = new GameObject("SkillPickup");
+            go.transform.position = pos;
+            go.AddComponent<BoxCollider2D>().isTrigger = true;
+            var p = go.AddComponent<SkillPickup>();
+            p.Init(s);
+            return p;
+        }
+
+        [UnityTest]
+        public IEnumerator SkillPickup_AutoTakesIntoEmptySlot()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 0f));
+            var s = TestSkill();
+            var pickup = MakePickup(s, new Vector2(X, 0f));
+            pickup.Touch(player);
+            yield return null;
+            bool gone = pickup == null;
+            var slot0 = player.Skills.Get(0);
+            yield return new ExitPlayMode();
+            Assert.AreSame(s, slot0);
+            Assert.IsTrue(gone, "pickup hilang setelah diambil");
+        }
+
+        // Review Focus 1: Q/E di atas pickup dengan slot penuh menukar, tidak memakai; tombol terkunci sampai dilepas.
+        [UnityTest]
+        public IEnumerator SkillPickup_FullSlots_SetsUnderfootAndSwapDropsOld()
+        {
+            yield return new EnterPlayMode();
+            TestSkillEffect.ResetCounts();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 0f));
+            SkillDefinition a = TestSkill(name: "A"), b = TestSkill(name: "B"), c = TestSkill(name: "C");
+            player.Skills.TryAdd(a);
+            player.Skills.TryAdd(b);
+            var pickup = MakePickup(c, new Vector2(X, 0f));
+            pickup.Touch(player);
+            bool underfoot = player.SkillUnderfoot == pickup;
+            float now = Time.time;
+            bool castOnSwap = player.PressSkill(0, now);
+            var slot0 = player.Skills.Get(0);
+            var dropped = pickup.Skill;
+            bool castWhileLocked = player.PressSkill(0, now + 0.1f);
+            player.ReleaseSkill(0, now + 0.2f);
+            pickup.Leave(player);
+            bool castAfterRelease = player.PressSkill(0, now + 0.3f);
+            bool underfootCleared = player.SkillUnderfoot == null;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(underfoot, "slot penuh: pickup menunggu tombol tukar");
+            Assert.IsFalse(castOnSwap, "menukar, bukan memakai");
+            Assert.AreSame(c, slot0);
+            Assert.AreSame(a, dropped, "skill lama jatuh di tempat");
+            Assert.IsFalse(castWhileLocked);
+            Assert.IsTrue(castAfterRelease);
+            Assert.IsTrue(underfootCleared);
+            Assert.AreEqual(1, TestSkillEffect.Begun, "hanya satu pemakaian: setelah tombol dilepas");
+        }
+
+        [UnityTest]
+        public IEnumerator SkillPickup_VanishesOnRoomStarted()
+        {
+            yield return new EnterPlayMode();
+            var pickup = MakePickup(TestSkill(), new Vector2(X + 5f, 0f));
+            bool listed = SkillPickup.OnFloor.Contains(pickup);
+            RoomEvents.RaiseStarted();
+            yield return null;
+            bool gone = pickup == null;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(listed, "tercatat di lantai");
+            Assert.IsTrue(gone, "hilang saat ruangan berikutnya dimulai");
+        }
+
+        static ArenaDirector MakeRewardDirector(SkillDefinition pooled)
+        {
+            var go = new GameObject("Director");
+            go.SetActive(false);
+            var director = go.AddComponent<ArenaDirector>();
+            var relicTemplate = new GameObject("RelicPickupTemplate").AddComponent<RelicPickup>();
+            relicTemplate.transform.position = new Vector2(X + 300f, 0f);
+            var skillTemplate = MakePickup(null, new Vector2(X + 300f, 5f));
+            var relic = ScriptableObject.CreateInstance<RelicDefinition>();
+            var so = new UnityEditor.SerializedObject(director);
+            var prefabs = so.FindProperty("enemyPrefabs");
+            prefabs.arraySize = 1;
+            prefabs.GetArrayElementAtIndex(0).objectReferenceValue = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 400f, 0f), 5f);
+            var relics = so.FindProperty("relicPool");
+            relics.arraySize = 1;
+            relics.GetArrayElementAtIndex(0).objectReferenceValue = relic;
+            so.FindProperty("relicPickupPrefab").objectReferenceValue = relicTemplate;
+            var skills = so.FindProperty("skillPool");
+            skills.arraySize = 1;
+            skills.GetArrayElementAtIndex(0).objectReferenceValue = pooled;
+            so.FindProperty("skillPickupPrefab").objectReferenceValue = skillTemplate;
+            so.FindProperty("pickupPoint").vector2Value = new Vector2(X + 10f, 0f);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            go.SetActive(true);
+            return director;
+        }
+
+        // Review Focus 4: pool skill habis -> ruangan ganjil memberi relic.
+        [UnityTest]
+        public IEnumerator ArenaDirector_OddRoomGivesSkill_PoolExhaustedFallsBackToRelic()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 0f));
+            var s = TestSkill(name: "Satu");
+            var director = MakeRewardDirector(s);
+            yield return null; // Start: pemain terhubung
+            var first = director.SpawnReward(1);
+            bool skillOnFloor = SkillPickup.OnFloor.Any(p => p.Skill == s && p.transform.position.x > X + 9f);
+            var second = director.SpawnReward(3); // skill satu-satunya sedang tergeletak -> relic
+            bool relicSpawned = director.CurrentRelicPickup != null;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(RewardKind.Skill, first);
+            Assert.IsTrue(skillOnFloor);
+            Assert.AreEqual(RewardKind.Relic, second, "pool habis: jatuh ke relic");
+            Assert.IsTrue(relicSpawned);
+        }
+
         [Test]
         public void InputActions_HaveSkillBindings()
         {

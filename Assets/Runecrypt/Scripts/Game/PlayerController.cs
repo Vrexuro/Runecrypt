@@ -44,6 +44,8 @@ namespace Runecrypt.Game
         public IReadOnlyList<RelicDefinition> Relics => relics;
         // M3s: dua slot skill senjata (Q/LT, E/LB). Skill baru cukup data + prefab SkillEffect.
         public SkillLoadout Skills { get; } = new SkillLoadout();
+        // Pickup skill yang sedang diinjak saat kedua slot penuh: Q/E menukar, bukan memakai (spec §5.2).
+        public SkillPickup SkillUnderfoot { get; internal set; }
 
         readonly List<RelicDefinition> relics = new List<RelicDefinition>();
         float speed;
@@ -197,7 +199,13 @@ namespace Runecrypt.Game
 
         internal bool PressSkill(int slot, float now)
         {
-            if (Health.IsDead || swapLock[slot] || held[slot] != null || !Skills.IsReady(slot, now)) return false;
+            if (Health.IsDead || swapLock[slot]) return false;
+            if (SkillUnderfoot != null && Skills.IsFull)
+            {
+                SkillUnderfoot.TakeSwap(SwapSkill(slot, SkillUnderfoot.Skill, now));
+                return false;
+            }
+            if (held[slot] != null || !Skills.IsReady(slot, now)) return false;
             var prefab = Skills.Get(slot).effectPrefab;
             if (prefab == null) return false;
             var go = Instantiate(prefab, body.position, Quaternion.identity);

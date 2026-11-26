@@ -28,6 +28,13 @@ namespace Runecrypt.Game
         [SerializeField] RelicPickup relicPickupPrefab;
         [SerializeField] Vector2 pickupPoint;
 
+        // shortcut: hadiah skill bergantian dengan relic per ruangan (spec Skill Senjata §5.5), diganti peti di M4.
+        [Header("Skill senjata (M3s)")]
+        [SerializeField] List<SkillDefinition> skillPool = new List<SkillDefinition>();
+        [SerializeField] SkillPickup skillPickupPrefab;
+        [Tooltip("Jeda sebelum ruangan berikutnya setelah hadiah skill: pickup hilang saat ruangan dimulai.")]
+        [SerializeField] float skillRewardDelay = 8f;
+
         [Header("Seed")]
         [Tooltip("Kosong = seed acak tiap run. Isi kode seperti K7Q2-9XMA untuk mengulang run yang sama (debug).")]
         [SerializeField] string debugSeed = "";
@@ -140,9 +147,32 @@ namespace Runecrypt.Game
             alive = Mathf.Max(0, alive - 1);
             if (schedule.RoomDone(alive, pending.Count))
             {
-                nextWaveAt = Time.time + waveDelay;
-                SpawnRelicPickup();
+                nextWaveAt = Time.time + (SpawnReward(schedule.Room) == RewardKind.Skill ? skillRewardDelay : waveDelay);
             }
+        }
+
+        internal RelicPickup CurrentRelicPickup => currentPickup;
+
+        // Ruangan ganjil memberi skill, genap relic. Kalau semua skill sedang dibawa atau tergeletak, relic.
+        internal RewardKind SpawnReward(int room)
+        {
+            if (RoomReward.ForRoom(room) == RewardKind.Skill && TrySpawnSkill()) return RewardKind.Skill;
+            SpawnRelicPickup();
+            return RewardKind.Relic;
+        }
+
+        bool TrySpawnSkill()
+        {
+            if (skillPickupPrefab == null || player == null) return false;
+            var taken = new List<SkillDefinition>();
+            for (int i = 0; i < SkillLoadout.Slots; i++) if (player.Skills.Get(i) != null) taken.Add(player.Skills.Get(i));
+            foreach (var p in SkillPickup.OnFloor) if (p.Skill != null) taken.Add(p.Skill);
+            var skill = RelicPicker.PickUnowned(skillPool, taken, Run.Random.Stream("skill"));
+            if (skill == null) return false;
+            var pickup = Instantiate(skillPickupPrefab, pickupPoint, Quaternion.identity);
+            pickup.gameObject.SetActive(true);
+            pickup.Init(skill);
+            return true;
         }
 
         void SpawnRelicPickup()
