@@ -42,6 +42,8 @@ namespace Runecrypt.Game
         public event Action Died;
         public PlayerStats Stats { get; } = new PlayerStats();
         public IReadOnlyList<RelicDefinition> Relics => relics;
+        // M3s: dua slot skill senjata (Q/LT, E/LB). Skill baru cukup data + prefab SkillEffect.
+        public SkillLoadout Skills { get; } = new SkillLoadout();
 
         readonly List<RelicDefinition> relics = new List<RelicDefinition>();
         float speed;
@@ -53,6 +55,9 @@ namespace Runecrypt.Game
         Vector2 aim = Vector2.right;
         Vector2 dashVelocity;
         float dashUntil, invulnerableUntil, blinkUntil;
+        readonly SkillEffect[] held = new SkillEffect[SkillLoadout.Slots];
+        readonly float[] heldSince = new float[SkillLoadout.Slots];
+        readonly bool[] swapLock = new bool[SkillLoadout.Slots];
 
         void Awake()
         {
@@ -129,6 +134,9 @@ namespace Runecrypt.Game
                     .Init(Stats.Get(Stat.BlazeDamage, blazeDamage), blazeRadius, shot.BurnDuration, shot.BurnDamagePerTick);
             }
 
+            ReadSkill(0, g.Skill1, now);
+            ReadSkill(1, g.Skill2, now);
+
             if (g.Dash.WasPressedThisFrame() && dash.IsReady(now))
             {
                 var move = g.Move.ReadValue<Vector2>();
@@ -156,7 +164,7 @@ namespace Runecrypt.Game
         {
             body.linearVelocity = Time.time < dashUntil
                 ? dashVelocity
-                : Vector2.ClampMagnitude(controls.Gameplay.Move.ReadValue<Vector2>(), 1f) * speed;
+                : Vector2.ClampMagnitude(controls.Gameplay.Move.ReadValue<Vector2>(), 1f) * speed * MoveMultiplier;
         }
 
         public void TakeHit(HitInfo hit)
@@ -169,6 +177,80 @@ namespace Runecrypt.Game
             FeedbackPlayer.Play(hurtProfile, body.position, hitFlash);
         }
 
+        // ---------- M3s: skill senjata ----------
+        void ReadSkill(int slot, UnityEngine.InputSystem.InputAction action, float now)
+        {
+            if (action.WasPressedThisFrame()) PressSkill(slot, now);
+            if (action.WasReleasedThisFrame()) ReleaseSkill(slot, now);
+        }
+
+        // Gerak dikalikan efek yang sedang ditahan (Busur Arang: 50% saat mengisi).
+        internal float MoveMultiplier
+        {
+            get
+            {
+                float m = 1f;
+                foreach (var fx in held) if (fx != null) m = Mathf.Min(m, fx.MoveMultiplier);
+                return m;
+            }
+        }
+
+        internal bool PressSkill(int slot, float now)
+        {
+            if (Health.IsDead || swapLock[slot] || held[slot] != null || !Skills.IsReady(slot, now)) return false;
+            var prefab = Skills.Get(slot).effectPrefab;
+            if (prefab == null) return false;
+            var go = Instantiate(prefab, body.position, Quaternion.identity);
+            go.SetActive(true);
+            var fx = go.GetComponent<SkillEffect>();
+            if (fx == null) { Destroy(go); return false; }
+            bool isHeld = fx.IsHeld;
+            fx.Begin(Cast(0f));
+            if (isHeld) { held[slot] = fx; heldSince[slot] = now; }
+            else Skills.StartCooldown(slot, now);
+            return true;
+        }
+
+        internal void ReleaseSkill(int slot, float now)
+        {
+            swapLock[slot] = false;
+            var fx = held[slot];
+            held[slot] = null;
+            if (fx == null) return;
+            fx.Release(Cast(now - heldSince[slot]));
+            Skills.StartCooldown(slot, now);
+        }
+
+        // Menukar skill di slot (pickup). Efek yang sedang ditahan dibatalkan tetapi cooldown-nya tetap berjalan,
+        // dan tombol slot itu baru memakai skill lagi setelah dilepas (spec §5.2).
+        internal SkillDefinition SwapSkill(int slot, SkillDefinition s, float now)
+        {
+            CancelHeld(slot, now);
+            swapLock[slot] = true;
+            return Skills.Swap(slot, s);
+        }
+
+        void CancelHeld(int slot, float now)
+        {
+            var fx = held[slot];
+            held[slot] = null;
+            if (fx == null) return;
+            fx.Cancel();
+            Skills.StartCooldown(slot, now);
+        }
+
+        SkillCast Cast(float heldSeconds)
+        {
+            // Skill hanya memakai stat Terbakar dari stat bola api (spec §5.3).
+            var burn = fireballPrefab != null ? Stats.Shot(fireballPrefab.Defaults) : default;
+            return new SkillCast
+            {
+                Caster = this, Origin = body.position, Aim = aim, HeldSeconds = heldSeconds,
+                BurnDuration = fireballPrefab != null ? burn.BurnDuration : 2f,
+                BurnDamagePerTick = fireballPrefab != null ? burn.BurnDamagePerTick : 1f,
+            };
+        }
+
         void SetBodyAlpha(float a)
         {
             var c = bodySprite.color;
@@ -177,6 +259,7 @@ namespace Runecrypt.Game
 
         void OnDied()
         {
+            for (int i = 0; i < SkillLoadout.Slots; i++) CancelHeld(i, Time.time);
             if (bodySprite != null) SetBodyAlpha(1f); // Update berhenti setelah ini; jangan tertinggal transparan
             body.linearVelocity = Vector2.zero;
             enabled = false;
