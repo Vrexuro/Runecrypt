@@ -1,0 +1,123 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "lantern_orb",
+  "canvas": [
+    16,
+    16
+  ],
+  "anchor_px": [
+    8,
+    15
+  ],
+  "palette": {
+    "k": "#1A1420",
+    "o": "#FF8A3D",
+    "y": "#FFCC66",
+    "w": "#FFE296",
+    "d": "#5A3A28",
+    "m": "#3A2E4A"
+  },
+  "poses": {
+    "big": [
+      "................",
+      "................",
+      "................",
+      ".....oooooo.....",
+      "....ooyyyyoo....",
+      "...ooyyyyyyoo...",
+      "...oyyywwyyyo...",
+      "...oyywwwwyyo...",
+      "...oyywwwwyyo...",
+      "...oyyywwyyyo...",
+      "...ooyyyyyyoo...",
+      "....ooyyyyoo....",
+      ".....oooooo.....",
+      "................",
+      "................",
+      "................"
+    ],
+    "small": [
+      "................",
+      "................",
+      "................",
+      "................",
+      ".....oooooo.....",
+      "....ooyyyyoo....",
+      "....oyywwyyo....",
+      "....oywwwwyo....",
+      "....oywwwwyo....",
+      "....oyywwyyo....",
+      "....ooyyyyoo....",
+      ".....oooooo.....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "layers": [
+    {
+      "name": "art",
+      "z": 0,
+      "origin": [
+        0,
+        0
+      ],
+      "rows": [
+        "................",
+        "................",
+        "................",
+        ".....oooooo.....",
+        "....ooyyyyoo....",
+        "...ooyyyyyyoo...",
+        "...oyyywwyyyo...",
+        "...oyywwwwyyo...",
+        "...oyywwwwyyo...",
+        "...oyyywwyyyo...",
+        "...ooyyyyyyoo...",
+        "....ooyyyyoo....",
+        ".....oooooo.....",
+        "................",
+        "................",
+        "................"
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "name": "big",
+      "layers": {
+        "art": {
+          "rows": "big",
+          "dy": 0
+        }
+      }
+    },
+    {
+      "name": "small",
+      "layers": {
+        "art": {
+          "rows": "small",
+          "dy": 0
+        }
+      }
+    }
+  ],
+  "clips": {
+    "loop": {
+      "frames": [
+        "big",
+        "small"
+      ],
+      "duration_ms": [
+        250,
+        250
+      ],
+      "loop": true
+    }
+  },
+  "outline": {
+    "mode": "solid",
+    "color": "k"
+  }
+}

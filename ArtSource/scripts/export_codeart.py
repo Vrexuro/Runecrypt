@@ -27,6 +27,14 @@ DEST = {
     "ice_crystal": ART / "Enemies",
     "pelita_death": ART / "Enemies",
     "biarawan_death": ART / "Enemies",
+    "skill_spray": ART / "Skills",
+    "skill_scythe": ART / "Skills",
+    "skill_lantern": ART / "Skills",
+    "skill_bow": ART / "Skills",
+    "lantern_orb": ART / "Skills",
+    "charcoal_arrow": ART / "Skills",
+    "scythe_arc": ART / "Skills",
+    "pickup_glow": ART / "Skills",
 }
 
 
