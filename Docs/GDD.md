@@ -146,6 +146,7 @@ flowchart TD
 | **Health** | 6 HP, tampil sebagai 3 hati (1 hati = 2 HP) | Kena serangan biasa −1 HP. Serangan boss −2 HP. |
 | **Weapon: Bola Api** | Damage 3, 3 tembakan/detik, jangkauan 7 tile | Menembak ke arah bidikan. Memberi status **Terbakar** (1 damage/detik selama 2 detik). Bola api memancarkan cahaya radius 1,75 tile (M2.6) dan meninggalkan ekor bara. |
 | **Skill: Kobaran** | Cooldown 6 detik | Cincin api di sekitar pemain dengan radius 2,5 tile dan damage 6. Cahayanya menerangi radius 4,5 tile selama 1 detik (M2.6), lebih luas dari radius damage supaya musuh di tepi ikut Tersingkap. Kobaran dihitung sebagai api, jadi bisa memicu reaksi. |
+| **Skill senjata (2 slot)** | Q/LT dan E/LB, cooldown per skill | Serangan tambahan berelemen api yang dipungut di makam (bagian 5.6). Bola api tetap serangan dasar tanpa cooldown, Kobaran tetap skill bawaan. |
 | **Action: Dash** | Jarak 3 tile, cooldown 0,8 detik | Kebal serangan (i-frame) selama 0,2 detik. |
 | **Cahaya pemain** | Radius 3 tile, jingga hangat | Sumber cahaya utama. Musuh di dalamnya Tersingkap (bagian 5.5). Radius bisa naik lewat relic atau upgrade, dan turun di lapisan dalam atau fase 3 boss. |
 | **Kecepatan gerak** | 5 tile/detik | |
@@ -167,6 +168,7 @@ flowchart TD
 - **Hati:** kadang jatuh dari musuh, memulihkan 2 HP.
 - **Relic:** sebelum boss hanya didapat di ruang harta (pilih 1 dari 2). Setiap lantai pasti punya 1 ruang harta, dan ruang harta kedua hanya muncul dengan peluang 10% (keputusan user 18 Nov 2026; angka 10% usulan Claude, disetel saat playtest). Jadi dapat 2 relic sebelum boss itu jarang, tapi bisa. Ruang musuh tidak menjatuhkan relic. Daftarnya di bagian 5.2.
 - **Upgrade level-up:** pilih 1 dari 3. Daftarnya di bagian 5.3.
+- **Skill senjata:** pickup berwarna kelangkaan (bagian 5.6). Di arena prototipe, ruangan ganjil memberi skill dan ruangan genap memberi relic; mulai M4 sumbernya ruang harta dan peti.
 - **Peti boss:** muncul setelah boss kalah. Isinya diundi: hadiah relic (70%), Mimik (15%), atau kutukan kecil (15%). Detail di bagian 6.4.
 
 ---
@@ -251,6 +253,20 @@ Akibatnya terhadap desain:
 - **Cahaya dari musuh yang Terbakar ikut membuatnya Tersingkap** (keputusan user, 17 Nov 2026). Jadi setelah kena bola api pertama, musuh itu Tersingkap selama Terbakar aktif. Tembakan berikutnya mendapat +25%, dan damage Terbakar sendiri menjadi 1,25/detik. Api memang dirancang "menandai" sasarannya. Kalau di uji seru (bagian 13) damage api terasa terlalu kuat, angka yang disetel adalah damage dasar atau bonus Tersingkap, bukan aturan ini.
 - **Anglo** (M2.5, spec `Docs/specs/2026-11-24-isi-makam-design.md`) adalah sumber cahaya lingkungan. Anglo menyala kalau terkena Bola Api atau Kobaran, lalu menerangi radius 2,5 tile sampai ruangan dimulai ulang. Musuh di dekatnya jadi Tersingkap dan kehilangan bonus kecepatan gelap. Reaksi tidak menyalakan Anglo. Nisan, pilar, dan sarkofagus memotong cahaya seperti dinding.
 - **Pengecualian: kilatan efek** (M2.6). Kilatan moncong, kilatan di titik kena, dan kilatan besar Kobaran memakai Light2D tanpa bayangan dan **tidak** dihitung sebagai sumber cahaya aturan, sama seperti kilatan efek mati di M1.5. Durasinya paling lama 0,2 detik. Kalau ikut aturan, setiap tembakan akan menyingkap musuh di titik kena dan ketegangan gelap hilang *(keputusan Claude)*.
+
+### 5.6 Skill Senjata (M3s)
+Adaptasi senjata Soul Knight menjadi **skill tambahan ber-cooldown** (keputusan user, 26 Nov 2026; spec `Docs/specs/2026-11-26-skill-senjata-design.md`).
+- **Dua slot:** Q/LT dan E/LB. Bola api tetap serangan dasar tanpa cooldown, Kobaran tetap skill bawaan class.
+- **Semua skill berelemen api** (keputusan user). Variasi datang dari bentuk serangan dan cahaya, jadi aturan "elemen kedua datang dari ruangan dan musuh" tetap berlaku. Semua hit skill bisa memicu Uap dan menyalakan Anglo.
+- **Mengambil dan menukar:** slot kosong langsung terisi. Kalau kedua slot penuh, tekan Q atau E sambil berdiri di atas pickup untuk menukar; skill lama jatuh di tempat, dan tombol itu baru memakai skill lagi setelah dilepas. Pickup yang tidak diambil hilang saat ruangan berikutnya dimulai.
+- **Cooldown mengikuti skill, bukan slot.** Skill hanya memakai stat Terbakar dari relic, tidak stat bola api lain. Cahaya skill tidak menyingkap sasarannya sendiri, sama seperti bola api *(keputusan Claude)*.
+
+| Skill | Kelangkaan | Cooldown | Bentuk dan angka *(keputusan Claude, disetel saat playtest)* |
+|---|---|---|---|
+| **Semburan Api** | Umum | 3 dtk | Kerucut 60° sejauh 3 tile, 5 damage ke setiap sasaran |
+| **Sabit Bara** | Umum | 4 dtk | Tebasan 180° radius 1,8 tile, 7 damage, menghancurkan serpih es musuh |
+| **Lentera Terbang** | Langka | 8 dtk | Bola lambat (2,5 tile/dtk, 6 tile), cahaya aturan radius 3,5 yang menyingkap musuh, 2 damage tiap 0,5 dtk |
+| **Busur Arang** | Langka | 5 dtk | Ditahan sampai 1 dtk (gerak 50%), dilepas: anak panah tembus semua, 4–12 damage, cahaya 1,5 |
 
 ---
 
@@ -343,6 +359,8 @@ SFX sintesis lewat script Python sudah dicoba dan dinilai kurang (17 Nov 2026), 
 | Bergerak | WASD | Stik kiri | WASD |
 | Bidik dan tembak | Arahkan mouse, tahan klik kiri | Stik kanan (menembak otomatis ke arah stik) | Tombol panah (8 arah) |
 | Kobaran | Klik kanan | RT | Shift kiri |
+| Skill senjata 1 / tukar | Q | LT | Q |
+| Skill senjata 2 / tukar | E | LB | E |
 | Dash | Spasi | A | Spasi |
 | Jeda | Esc | Start | Esc |
 | Pilih upgrade/relic | Klik atau tombol 1–3 | D-pad + A | 1–3 |
@@ -351,7 +369,7 @@ Uji tata letak terburuk: pemain yang hanya memakai keyboard laptop tanpa mouse t
 
 ### 8.2 Layar
 - **Layar Judul:** Mulai, Leaderboard, Pengaturan, Keluar. Attract mode setelah 60 detik tanpa input.
-- **HUD:** hati (kiri atas), bar XP dan level (bawah), ikon cooldown Kobaran dan dash (kiri bawah), deretan ikon relic (atas), minimap ruangan yang sudah dikunjungi (kanan atas), kedalaman dan timer (kanan atas di bawah minimap).
+- **HUD:** hati (kiri atas), bar XP dan level (bawah), ikon cooldown Kobaran, dash, dan dua slot skill senjata dengan ikon dan cooldown (kiri bawah; sementara di prototipe berupa teks), deretan ikon relic (atas), minimap ruangan yang sudah dikunjungi (kanan atas), kedalaman dan timer (kanan atas di bawah minimap).
 - **Panel Level-up:** 3 kartu upgrade. Game berhenti sejenak selama memilih.
 - **Jeda:** Lanjut, Pengaturan, Keluar ke Judul. Seed run ditampilkan kecil di pojok.
 - **Layar Akhir:** statistik run termasuk seed, input nama 3 huruf (bisa dipakai dengan gamepad), lalu leaderboard 10 besar.
@@ -412,6 +430,8 @@ Catatan untuk tim: dengan 20 menit per run, satu laptop booth melayani sekitar 3
 
 **Urutan pemotongan kalau jadwal tertinggal** *(keputusan Claude)*: attract mode → pintu ruang harta → komik 5 panel menjadi 3 → tulisan dinding → minimap → gamepad (keyboard+mouse tetap) → prefab ruang musuh dari 10 menjadi 6 → relic dari 15 menjadi 10 → lapisan lebih dalam. Yang **tidak pernah dipotong**: loop ruangan, cahaya, 2 reaksi, 5 musuh, boss, peti boss dengan ketiga hasilnya, Gerbang Segel, leaderboard, dan suara.
 
+**Ditambahkan 26 Nov 2026:** skill senjata M3s (4 skill api, 2 slot), dikerjakan sebelum M3b. Skill ke-5 Api Hitam masuk daftar "jika waktu cukup".
+
 **Jika waktu cukup (berurutan):** Shrine dan relic terkutuk → class kedua (Frost Warden) dan reaksi Shatter → Shop → 30 relic → Stormcaller → co-op lokal 2 pemain → lantai kedua dengan tema baru.
 
 **Tim (5 orang)**
@@ -461,6 +481,7 @@ Playtest dilakukan minimal sekali seminggu setelah prototipe jalan, terutama di 
 | 25 Nov 2026 | User (anggota tim) | M2.5 Isi Makam (`feature/m2-5-isi-makam`), diuji bersama M2.6 | (2) User sengaja menyalakan Anglo karena tahu Anglo ada, tetapi pemain yang tidak tahu kemungkinan tidak menemukannya. Pertanyaan (1), (3), dan (4) dijawab lewat uji M2.6. | Bara petunjuk unlit berkedip di atas Anglo padam, tanpa Light2D sehingga aturan cahaya tidak berubah, dan satu Anglo dipindah ke (2,5; −1,5), di dalam cahaya awal pemain (spec `2026-11-25-petunjuk-anglo-design.md`) | Belum diuji dengan pemain baru |
 | 25 Nov 2026 | User (anggota tim) | M2.6 Skala dan Efek (`feature/m2-6-skala-dan-efek`) | (1)(2) Kesan arena dan efek sudah lebih baik dari sebelumnya, tetapi masih jauh dibanding Soul Knight. (3) Belum dijawab. | Belum diputuskan; perlu dirinci bagian mana yang paling terasa beda (jumlah dan ragam musuh, senjata dan skill, kepadatan efek, atau isi ruangan) | Belum diuji ulang |
 | 26 Nov 2026 | User (anggota tim) | M3a Musuh Baru dan Sisi Es (`feature/m3a-musuh-es`) | "Sejauh ini sudah oke." Tidak ada masalah yang dilaporkan. Usulan baru dari user: item seperti senjata ala Soul Knight (dibahas lewat brainstorming). | Tidak ada perbaikan | — |
+| *(menunggu)* | User | M3s Skill Senjata (`feature/m3s-skill-senjata`) | Pertanyaan: (1) apakah keempat skill terasa berbeda satu sama lain; (2) apakah menukar skill dengan Q/E jelas; (3) apakah Kobaran tetap dipakai; (4) apakah game terasa lebih seru dibanding M3a | | |
 | | | | | | |
 
 Pertanyaan tetap untuk penguji: Apa yang membingungkan di 30 detik pertama? Bagian mana yang terlalu gelap? Kapan terasa bosan? Apakah ingin mencoba lagi? Khusus prototipe M1: apakah genangan es sengaja ditembak, dan apakah terasa beda musuh di terang dan di gelap?
@@ -482,7 +503,8 @@ Usulan desain dari sesi baseline (belum diputuskan, dibahas lewat brainstorming)
 | 0.7 | 25 Nov 2026 | M2.6 Skala dan Efek, dari analisis Soul Knight: arena 30x17 dengan kamera mengikuti pemain, 3 gelombang per ruangan dengan batas 12 musuh hidup, satu lantai sampai boss sekitar 20 menit, cahaya bola api 1,75 dan Kobaran 4,5 tile, efek heboh dengan aturan keterbacaan, pengecualian kilatan efek dari aturan cahaya, rencana objek elemen yang melukai semua dan penghalang setengah tinggi, nama class dipertahankan, tanpa aim assist |
 | 0.8 | 26 Nov 2026 | Seed run: semua keacakan isi run dari satu seed dengan stream per sistem, kode seed 8 karakter dengan checksum, seed tampil di HUD (input seed oleh pemain menyusul). Perbaikan bug: musuh memutari penghalang alih-alih macet mengejar garis lurus |
 | 0.9 | 26 Nov 2026 | M3a Musuh Baru dan Sisi Es: Pelita Sesat (menukik bertelegraph) dan Biarawan Beku (serpih es, genangan saat mati), muatan elemen musuh 4 dtk, Kristal Es yang pecah melukai musuh, gelombang campuran dari budget, relic Mahkota Asap, sprite dari codeart2d |
-**Kredit aset:** semua sprite dibuat sendiri lewat script Python. Sejak 25 Nov 2026 sprite baru (petunjuk Anglo, musuh M3a, Kristal Es, serpih es, efek mati) digambar lewat kode dengan skill codeart2d dari [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (MIT), tanpa model gambar; spesifikasinya di `ArtSource/codeart/`. SFX memakai paket berikut, semuanya berlisensi CC0 (domain publik), dipotong dan dicampur lewat `ArtSource/scripts/make_sfx_cc0.py`:
+| 1.0 | 26 Nov 2026 | M3s Skill Senjata: dua slot skill berelemen api (Q/LT, E/LB) dengan cooldown per skill, empat skill (Semburan Api, Sabit Bara, Lentera Terbang, Busur Arang), pickup dan menukar skill, hadiah ruangan bergantian skill dan relic, sprite codeart2d |
+**Kredit aset:** semua sprite dibuat sendiri lewat script Python. Sejak 25 Nov 2026 sprite baru (petunjuk Anglo, musuh M3a, Kristal Es, serpih es, efek mati, ikon dan efek skill senjata M3s) digambar lewat kode dengan skill codeart2d dari [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (MIT), tanpa model gambar; spesifikasinya di `ArtSource/codeart/`. SFX memakai paket berikut, semuanya berlisensi CC0 (domain publik), dipotong dan dicampur lewat `ArtSource/scripts/make_sfx_cc0.py`:
 
 | Paket | Pembuat | Lisensi | Dipakai untuk |
 |---|---|---|---|
