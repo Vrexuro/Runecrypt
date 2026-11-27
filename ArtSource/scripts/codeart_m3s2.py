@@ -108,7 +108,104 @@ def hand_glow():
     write("hand_glow", [["wy", "yo"]], fps=1, loop=False)
 
 
-ASSETS = {f.__name__: f for f in [burn_icon, ember_patch, hand_glow]}
+# ---------- Task 3: Bintang Runtuh ----------
+def skill_star():
+    g = Grid(16, 16)
+    for i in range(9):  # ekor api dari kanan atas
+        ch = "w" if i < 2 else "y" if i < 4 else "o" if i < 6 else "r"
+        g.px(6 + i, 9 - i, ch)
+        if i > 1:
+            g.px(6 + i, 10 - i, "R" if i > 5 else "o")
+    g.disc(5, 10, 3, "k")
+    g.disc(5, 10, 2.2, "d")
+    g.px(4, 9, "e"); g.px(6, 11, "e"); g.px(5, 10, "y")
+    g.px(3, 12, "R"); g.px(7, 8, "w")
+    write("skill_star", [g])
+
+
+def star_mark():
+    # Tanda sasaran radius 2 tile (64 px): cincin luar putus-putus, cincin dalam berlawanan, 4 panah menyempit,
+    # tanda X. 4 frame = hitung mundur 0,6 dtk (makin terang).
+    frames = []
+    for f in range(4):
+        g = Grid(64, 64)
+        outer = "r" if f < 2 else ("y" if f == 2 else "w")
+        g.ring(31.5, 31.5, 30, outer, step=0.035, skip=lambda i, f=f: (i + f * 3) % 6 >= 4)
+        g.ring(31.5, 31.5, 20, "o", step=0.05, skip=lambda i, f=f: (i - f * 2) % 3 == 0)
+        d = 27 - f * 4
+        for q in range(4):
+            a = q * math.pi / 2 + math.pi / 4
+            # chevron: ujung menunjuk ke tengah, dua sayap ke luar
+            tx, ty = 31.5 + math.cos(a) * d, 31.5 + math.sin(a) * d
+            for s in (-1, 1):
+                wa = a + s * 0.7
+                for j in range(5):
+                    g.px(tx + math.cos(wa) * j, ty + math.sin(wa) * j, outer)
+                    g.px(tx + math.cos(wa) * j + math.cos(a), ty + math.sin(wa) * j + math.sin(a), "o")
+        g.line(28, 28, 35, 35, outer)
+        g.line(28, 35, 35, 28, outer)
+        frames.append(g)
+    write("star_mark", frames, fps=7, loop=False)
+
+
+def meteor():
+    frames = []
+    for f in range(2):
+        g = Grid(12, 12)
+        g.disc(5.5, 5.5, 5, "r")
+        g.disc(5.5, 5.5, 4, "o")
+        g.disc(5.5, 5.5, 3, "d")
+        g.px(4, 5, "e"); g.px(6, 4, "y" if f else "e"); g.px(5, 7, "e"); g.px(7, 6, "k")
+        g.px(8, 8, "w"); g.px(9, 9, "y")  # sisi depan (arah jatuh) paling panas
+        if f:
+            g.px(2, 3, "y"); g.px(9, 2, "o")
+        frames.append(g)
+    write("meteor", frames, fps=12)
+
+
+def crater():
+    # f0: dengan genangan lahar, f1: sudah padam. Sisa di lantai (order 1).
+    frames = []
+    for f in range(2):
+        g = Grid(30, 24)
+        for y in range(24):
+            for x in range(30):
+                e = ((x - 14.5) / 13.5) ** 2 + ((y - 11.5) / 10.5) ** 2
+                if e <= 1:
+                    g.c[y][x] = "g" if e > 0.82 else "G" if e > 0.66 else "x"
+        for a in range(7):  # retakan
+            ang = a * math.tau / 7 + 0.3
+            for j in range(4, 13):
+                g.px(14.5 + math.cos(ang) * j, 11.5 + math.sin(ang) * j * 0.75, "S")
+        if f == 0:
+            for y in range(24):
+                for x in range(30):
+                    e = ((x - 14.5) / 6.5) ** 2 + ((y - 11.5) / 4.5) ** 2
+                    if e <= 1:
+                        g.c[y][x] = "y" if e < 0.25 else "o" if e < 0.6 else "R"
+            g.px(13, 11, "w")
+        frames.append(g)
+    write("crater", frames, fps=1, loop=False)
+
+
+def star_shock():
+    g = Grid(72, 72)
+    g.ring(35.5, 35.5, 34, "W", step=0.02, skip=lambda i: i % 9 == 8)
+    g.ring(35.5, 35.5, 33, "y", step=0.025)
+    write("star_shock", [g], fps=1, loop=False)
+
+
+def star_shadow():
+    g = Grid(24, 14)
+    for y in range(14):
+        for x in range(24):
+            if ((x - 11.5) / 11.5) ** 2 + ((y - 6.5) / 6.5) ** 2 <= 1:
+                g.c[y][x] = "x"
+    write("star_shadow", [g], fps=1, loop=False)
+
+
+ASSETS = {f.__name__: f for f in [burn_icon, ember_patch, hand_glow,
+                                   skill_star, star_mark, meteor, crater, star_shock, star_shadow]}
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(ASSETS)

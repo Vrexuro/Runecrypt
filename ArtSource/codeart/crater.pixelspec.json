@@ -1,0 +1,120 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "crater",
+ "canvas": [
+  30,
+  24
+ ],
+ "anchor_px": [
+  15,
+  12
+ ],
+ "palette": {
+  "G": "#3A3442",
+  "R": "#B8301A",
+  "S": "#2A2428",
+  "g": "#7A7080",
+  "o": "#FF9A3C",
+  "w": "#FFF3B0",
+  "x": "#100A0C",
+  "y": "#FFD060"
+ },
+ "poses": {
+  "f0": [
+   "..............................",
+   "..............................",
+   ".........gggggGGggggg.........",
+   ".......gggGGGGxSGGGGggg.......",
+   "......gGGGxxxxxSxxxxGGGg......",
+   "....ggSGxxxxxxxSxxxxxxGGgg....",
+   "....gGSSxxxxxxxSxxxxxxxGSg....",
+   "...gGGxxSSxxxxxSxxxxxxxSSGg...",
+   "..ggGxxxxSSRRRRRRRRxxSSxxGgg..",
+   "..gGGxxxxxRooooooooRSxxxxGGg..",
+   "..gGxxxxxRoooyyyyoooRxxxxxGg..",
+   "..gGxxxxxRooywyyyyooRxxxxxGg..",
+   "..gGxxxSSRooyyyyyyooRxxxxxGg..",
+   "..gSSSSxxRoooyyyyoooRSSSxxGg..",
+   "..gGGxxxxxRooooooooRxxxxSSSg..",
+   "..ggGxxxxxxRRRRRRRRxxxxxxGgg..",
+   "...gGGxxxxxSxxxxxSxxxxxxGGg...",
+   "....gGGxxxSxxxxxxSxxxxxGGg....",
+   "....ggGGxSxxxxxxxxSxxxGGgg....",
+   "......gGSSxxxxxxxxxSGGGg......",
+   ".......gggGGGGxxGGGSggg.......",
+   ".........gggggGGggggg.........",
+   "..............................",
+   ".............................."
+  ],
+  "f1": [
+   "..............................",
+   "..............................",
+   ".........gggggGGggggg.........",
+   ".......gggGGGGxSGGGGggg.......",
+   "......gGGGxxxxxSxxxxGGGg......",
+   "....ggSGxxxxxxxSxxxxxxGGgg....",
+   "....gGSSxxxxxxxSxxxxxxxGSg....",
+   "...gGGxxSSxxxxxSxxxxxxxSSGg...",
+   "..ggGxxxxSSxxxxSxxxxxSSxxGgg..",
+   "..gGGxxxxxxSSxxSxxxSSxxxxGGg..",
+   "..gGxxxxxxxxxxxxxxSxxxxxxxGg..",
+   "..gGxxxxxxxxxxxxxxxxxxxxxxGg..",
+   "..gGxxxSSSSSxxxxxxSxxxxxxxGg..",
+   "..gSSSSxxxxxxxxxxxxSSSSSxxGg..",
+   "..gGGxxxxxxxSxxxSxxxxxxxSSSg..",
+   "..ggGxxxxxxSSxxxSxxxxxxxxGgg..",
+   "...gGGxxxxxSxxxxxSxxxxxxGGg...",
+   "....gGGxxxSxxxxxxSxxxxxGGg....",
+   "....ggGGxSxxxxxxxxSxxxGGgg....",
+   "......gGSSxxxxxxxxxSGGGg......",
+   ".......gggGGGGxxGGGSggg.......",
+   ".........gggggGGggggg.........",
+   "..............................",
+   ".............................."
+  ]
+ },
+ "layers": [
+  {
+   "name": "art",
+   "z": 0,
+   "origin": [
+    0,
+    0
+   ],
+   "rows": "f0"
+  }
+ ],
+ "frames": [
+  {
+   "name": "f0",
+   "layers": {
+    "art": {
+     "rows": "f0",
+     "dy": 0
+    }
+   }
+  },
+  {
+   "name": "f1",
+   "layers": {
+    "art": {
+     "rows": "f1",
+     "dy": 0
+    }
+   }
+  }
+ ],
+ "clips": {
+  "loop": {
+   "frames": [
+    "f0",
+    "f1"
+   ],
+   "duration_ms": [
+    1000,
+    1000
+   ],
+   "loop": false
+  }
+ }
+}

@@ -39,6 +39,12 @@ DEST = {
     "burn_icon": ART / "Skills",
     "ember_patch": ART / "Skills",
     "hand_glow": ART / "Skills",
+    "skill_star": ART / "Skills",
+    "star_mark": ART / "Skills",
+    "meteor": ART / "Skills",
+    "crater": ART / "Skills",
+    "star_shock": ART / "Skills",
+    "star_shadow": ART / "Skills",
 }
 
 

@@ -44,6 +44,8 @@ namespace Runecrypt.EditorTools
                     Rarity.Rare, 8f, "skill_lantern", BuildLantern(shot)),
                 Def("BusurArang", "Busur Arang", "Tahan untuk mengisi, lepas untuk anak panah yang menembus semua musuh (4-12 damage).",
                     Rarity.Rare, 5f, "skill_bow", BuildBow(arrow, shot)),
+                Def("BintangRuntuh", "Bintang Runtuh", "Tandai titik bidik; meteor jatuh 0,75 dtk kemudian: 14 damage dalam 2 tile, lalu Bara menerangi kawahnya.",
+                    Rarity.Rare, 7f, "skill_star", BuildStar()),
             };
             var a = new Assets { skills = skills, pickup = BuildPickup(Profile("EmberPickup")) };
             AssetDatabase.SaveAssets();
@@ -174,6 +176,103 @@ namespace Runecrypt.EditorTools
 
         // ---------- M3s2: bagian bersama ----------
         const int RemnantOrder = 1; // sisa di lantai (spec Efek Skill §5.2)
+
+        static GameObject Child(GameObject parent, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent.transform, false);
+            return go;
+        }
+
+        static FeedbackProfile Feedback(string name, float hitStop, float shake)
+        {
+            var p = M1ActorBuilder.LoadOrCreate<FeedbackProfile>(FeedbackDir + name + ".asset", _ => { });
+            p.hitStop = hitStop;
+            p.shakeTrauma = shake;
+            EditorUtility.SetDirty(p);
+            return p;
+        }
+
+        // Semburan partikel sekali pakai berbentuk kotak pixel (material unlit tanpa tekstur).
+        // Umur > 0,4 dtk berarti sisa, jadi wajib order <= 1 (spec §5.2).
+        internal static ParticleSystem AddBurst(GameObject go, int count, float minSpeed, float maxSpeed, float minLife, float maxLife,
+            float size, string hexA, string hexB, float gravity, int order, float radius = 0.1f)
+        {
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.duration = 0.5f;
+            main.loop = false;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(minLife, maxLife);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(minSpeed, maxSpeed);
+            main.startSize = new ParticleSystem.MinMaxCurve(size * 0.6f, size);
+            main.startColor = new ParticleSystem.MinMaxGradient(M1Builder.Hex(hexA), M1Builder.Hex(hexB));
+            main.gravityModifier = gravity;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)count) });
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.radius = radius;
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.6f), new GradientAlphaKey(0f, 1f) });
+            col.color = grad;
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = Unlit;
+            r.sortingOrder = order;
+            return ps;
+        }
+
+        // Bintang Runtuh: tanda, bayangan, meteor, hantaman (flare, percikan, batu, debu, gelombang kejut), kawah.
+        static GameObject BuildStar()
+        {
+            var go = new GameObject("Skill_BintangRuntuh");
+            var mark = Child(go, "Mark");
+            Sprite(mark, "star_mark_0", EffectOrder);
+            Flipbook(mark, "star_mark_", 4, 4f / 0.6f, once: true);
+            var shadow = Child(go, "Shadow");
+            Sprite(shadow, "star_shadow_0", RemnantOrder).color = new Color(1f, 1f, 1f, 0.5f);
+            var meteor = Child(go, "Meteor");
+            Sprite(meteor, "meteor_0", EffectOrder);
+            Flipbook(meteor, "meteor_", 2, 12f, once: false);
+            M1JuiceBuilder.AddTrail(meteor);
+            VisualLight(meteor.transform, "Light", "#FFB060", 2.5f, 1.2f);
+
+            var impact = Child(go, "Impact");
+            M1JuiceBuilder.AddFlare(impact.transform, "#FFE8C8", 6f, 2.5f, 0.18f);
+            AddBurst(Child(impact, "Sparks"), 34, 6f, 12f, 0.2f, 0.35f, 0.12f, "#FFF3B0", "#FF9A3C", 0f, EffectOrder);
+            AddBurst(Child(impact, "Debris"), 16, 2f, 5f, 0.5f, 0.7f, 0.12f, "#7A7080", "#3A3442", 1.5f, RemnantOrder, 0.25f);
+            AddBurst(Child(impact, "Embers"), 14, 1.5f, 4f, 0.5f, 0.7f, 0.08f, "#FFB060", "#C03A18", 0.8f, RemnantOrder, 0.3f);
+            AddBurst(Child(impact, "Dust"), 18, 1.5f, 3f, 0.6f, 0.9f, 0.4f, "#4A4048", "#2A2428", -0.1f, RemnantOrder, 0.5f);
+            var shock = Child(impact, "Shock");
+            Sprite(shock, "star_shock_0", EffectOrder);
+            var fade = shock.AddComponent<ExpandFade>();
+            var so = new SerializedObject(fade);
+            so.FindProperty("duration").floatValue = 0.22f;
+            so.FindProperty("targetScale").floatValue = 1.15f; // sprite 72 px = 4,5 unit -> diameter ~5,2
+            so.ApplyModifiedPropertiesWithoutUndo();
+            impact.SetActive(false);
+
+            var crater = Child(go, "Crater");
+            var craterSr = Sprite(crater, "crater_0", RemnantOrder);
+            AddEmberDrift(Child(crater, "Molten"), 8f, 0.5f, RemnantOrder);
+            crater.SetActive(false);
+
+            var star = go.AddComponent<FallingStar>();
+            Set(star, "impactProfile", Feedback("StarImpact", 0.08f, 0.6f));
+            Set(star, "emberPatchPrefab", EmberPatchPrefab);
+            Set(star, "mark", mark);
+            Set(star, "shadow", shadow);
+            Set(star, "meteor", meteor);
+            Set(star, "impact", impact);
+            Set(star, "crater", craterSr);
+            Set(star, "craterCooled", S("crater_1"));
+            return Save(go, "Skill_BintangRuntuh");
+        }
 
         static Light2D VisualLight(Transform parent, string name, string hex, float radius, float intensity = 1f)
         {

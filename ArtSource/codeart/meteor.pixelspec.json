@@ -1,0 +1,95 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "meteor",
+ "canvas": [
+  12,
+  12
+ ],
+ "anchor_px": [
+  6,
+  6
+ ],
+ "palette": {
+  "d": "#3A2A28",
+  "e": "#FF7A2A",
+  "k": "#5A1612",
+  "o": "#FF9A3C",
+  "r": "#FF5A1F",
+  "w": "#FFF3B0",
+  "y": "#FFD060"
+ },
+ "poses": {
+  "f0": [
+   "............",
+   "....rrrr....",
+   "..rroooorr..",
+   "..roddddor..",
+   ".rodddeddor.",
+   ".rodeddddor.",
+   ".roddddkdor.",
+   ".roddedddor.",
+   "..roddddwr..",
+   "..rroooory..",
+   "....rrrr....",
+   "............"
+  ],
+  "f1": [
+   "............",
+   "....rrrr....",
+   "..rrooooro..",
+   "..yoddddor..",
+   ".rodddyddor.",
+   ".rodeddddor.",
+   ".roddddkdor.",
+   ".roddedddor.",
+   "..roddddwr..",
+   "..rroooory..",
+   "....rrrr....",
+   "............"
+  ]
+ },
+ "layers": [
+  {
+   "name": "art",
+   "z": 0,
+   "origin": [
+    0,
+    0
+   ],
+   "rows": "f0"
+  }
+ ],
+ "frames": [
+  {
+   "name": "f0",
+   "layers": {
+    "art": {
+     "rows": "f0",
+     "dy": 0
+    }
+   }
+  },
+  {
+   "name": "f1",
+   "layers": {
+    "art": {
+     "rows": "f1",
+     "dy": 0
+    }
+   }
+  }
+ ],
+ "clips": {
+  "loop": {
+   "frames": [
+    "f0",
+    "f1"
+   ],
+   "duration_ms": [
+    83,
+    83
+   ],
+   "loop": true
+  }
+ }
+}
