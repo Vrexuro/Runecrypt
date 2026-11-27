@@ -15,7 +15,9 @@ namespace Runecrypt.Tests
     {
         const string Data = "Assets/Runecrypt/Data/Skills/";
         const string Prefabs = "Assets/Runecrypt/Prefabs/";
-        static readonly string[] EffectPrefabs = { "Skill_SemburanApi", "Skill_SabitBara", "Skill_LenteraTerbang", "Skill_BusurArang", "CharcoalArrow" };
+        static readonly string[] EffectPrefabs = { "Skill_SemburanApi", "Skill_SabitBara", "Skill_LenteraTerbang", "Skill_BusurArang", "CharcoalArrow", "EmberPatch" };
+        // Cahaya aturan hanya boleh ada di sini (spec Efek Skill §5.1). Lentera keluar dari daftar di Task 8.
+        static readonly string[] RuleLightAllowed = { "Skill_LenteraTerbang", "CharcoalArrow", "EmberPatch" };
 
         static SkillDefinition Def(string name)
         {
@@ -48,7 +50,8 @@ namespace Runecrypt.Tests
             Check<CharcoalBow>("BusurArang", 5f, Rarity.Rare);
         }
 
-        // Spec M2.6 §5.4: efek pemain singkat, di bawah mata musuh, kilatan tidak ikut aturan cahaya.
+        // Spec Efek Skill §5.2 (revisi M2.6 §5.4): aksi singkat, sisa di lantai boleh lama tapi di lapisan bawah,
+        // semuanya di bawah mata musuh, kilatan tidak ikut aturan cahaya.
         [Test]
         public void SkillEffects_ReadabilityRules()
         {
@@ -56,9 +59,12 @@ namespace Runecrypt.Tests
             {
                 var go = Prefab(name);
                 foreach (var ps in go.GetComponentsInChildren<ParticleSystem>(true))
-                    Assert.LessOrEqual(ps.main.startLifetime.constantMax, 0.4f, name + "/" + ps.name);
+                    if (ps.main.startLifetime.constantMax > 0.4f)
+                        Assert.LessOrEqual(ps.GetComponent<ParticleSystemRenderer>().sortingOrder, 1, name + "/" + ps.name + ": sisa > 0,4 dtk harus order <= 1");
                 foreach (var r in go.GetComponentsInChildren<Renderer>(true))
                     Assert.LessOrEqual(r.sortingOrder, 5, name + "/" + r.name);
+                if (System.Array.IndexOf(RuleLightAllowed, name) < 0)
+                    Assert.IsEmpty(go.GetComponentsInChildren<LightSourceBehaviour>(true), name + ": tanpa cahaya aturan");
                 foreach (var flare in go.GetComponentsInChildren<FlareFade>(true))
                 {
                     Assert.LessOrEqual(new SerializedObject(flare).FindProperty("duration").floatValue, 0.2f, name);
@@ -70,6 +76,41 @@ namespace Runecrypt.Tests
             Assert.AreEqual(1.5f, Prefab("CharcoalArrow").GetComponentInChildren<LightSourceBehaviour>(true).Radius, 1e-4f, "cahaya anak panah");
             var bow = new SerializedObject(Prefab("Skill_BusurArang").GetComponent<CharcoalBow>());
             Assert.IsNotNull(bow.FindProperty("arrowPrefab").objectReferenceValue, "anak panah terpasang");
+        }
+
+        // M3s2: ikon api kecil menyala bersama burnLight musuh (spec Efek Skill §5.1).
+        [Test]
+        public void Enemies_HaveBurnIconUnderBurnLight()
+        {
+            int checkedCount = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Runecrypt/Prefabs" }))
+            {
+                var go = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                var enemy = go.GetComponent<Enemy>();
+                if (enemy == null) continue;
+                var burn = new SerializedObject(enemy).FindProperty("burnLight").objectReferenceValue as GameObject;
+                Assert.IsNotNull(burn, go.name + ": burnLight");
+                var icon = burn.GetComponentInChildren<SpriteFlipbook>(true);
+                Assert.IsNotNull(icon, go.name + ": ikon terbakar");
+                Assert.AreEqual(3, new SerializedObject(icon).FindProperty("frames").arraySize, go.name);
+                Assert.LessOrEqual(icon.GetComponent<SpriteRenderer>().sortingOrder, 9, go.name + ": di bawah mata musuh");
+                checkedCount++;
+            }
+            Assert.Greater(checkedCount, 0, "ada prefab musuh");
+        }
+
+        [Test]
+        public void Player_BodyIsChildWithPose()
+        {
+            var player = Prefab("Player");
+            var body = player.transform.Find("Body");
+            Assert.IsNotNull(body, "child Body");
+            var sr = body.GetComponent<SpriteRenderer>();
+            Assert.IsNotNull(sr);
+            Assert.AreSame(sr, new SerializedObject(player.GetComponent<PlayerController>()).FindProperty("bodySprite").objectReferenceValue);
+            Assert.IsNull(player.GetComponent<SpriteRenderer>(), "sprite tidak lagi di root");
+            Assert.IsNotNull(player.GetComponent<PlayerPose>());
+            Assert.IsNotNull(body.Find("Hand"), "titik tangan");
         }
 
         Scene opened, previousActive;

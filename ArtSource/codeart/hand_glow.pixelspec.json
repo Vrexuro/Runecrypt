@@ -1,0 +1,56 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "hand_glow",
+ "canvas": [
+  2,
+  2
+ ],
+ "anchor_px": [
+  1,
+  1
+ ],
+ "palette": {
+  "o": "#FF9A3C",
+  "w": "#FFF3B0",
+  "y": "#FFD060"
+ },
+ "poses": {
+  "f0": [
+   "wy",
+   "yo"
+  ]
+ },
+ "layers": [
+  {
+   "name": "art",
+   "z": 0,
+   "origin": [
+    0,
+    0
+   ],
+   "rows": "f0"
+  }
+ ],
+ "frames": [
+  {
+   "name": "f0",
+   "layers": {
+    "art": {
+     "rows": "f0",
+     "dy": 0
+    }
+   }
+  }
+ ],
+ "clips": {
+  "loop": {
+   "frames": [
+    "f0"
+   ],
+   "duration_ms": [
+    1000
+   ],
+   "loop": false
+  }
+ }
+}

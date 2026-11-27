@@ -104,6 +104,7 @@ namespace Runecrypt.EditorTools
         {
             var burn = M1Builder.MakePointLight("BurnLight", go.transform, "#FF8A3D", 0.75f);
             burn.shadowsEnabled = false;
+            M3sSkillBuilder.AddBurnIcon(burn.transform);
             // Otak memakai [RequireComponent(typeof(Enemy))], jadi Enemy sudah ditambahkan otomatis.
             var enemy = go.GetComponent<Enemy>();
             if (enemy == null) enemy = go.AddComponent<Enemy>();

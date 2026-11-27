@@ -1,0 +1,34 @@
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace Runecrypt.Game
+{
+    // Bara (spec Efek Skill §5.3): sumber cahaya aturan kecil di lantai. Radius aturan tetap 1,5 selama hidup,
+    // lalu objek hilang; Light2D dan sprite meredup di 30% umur terakhir supaya padamnya terlihat.
+    public class EmberPatch : MonoBehaviour
+    {
+        [SerializeField] LightSourceBehaviour lightSource;
+        [SerializeField] Light2D light2D;
+        [SerializeField] SpriteRenderer sprite;
+        [SerializeField] float radius = 1.5f;
+
+        float born, life;
+
+        public void Init(float lifeSeconds)
+        {
+            born = Time.time;
+            life = Mathf.Max(0.01f, lifeSeconds);
+            if (lightSource != null) lightSource.Radius = radius;
+            Destroy(gameObject, life);
+        }
+
+        void Update()
+        {
+            if (life <= 0f) return;
+            float k = (Time.time - born) / life;
+            float f = k < 0.7f ? 1f : Mathf.Clamp01((1f - k) / 0.3f);
+            if (light2D != null) light2D.intensity = f * (0.85f + 0.15f * Random.value);
+            if (sprite != null) { var c = sprite.color; sprite.color = new Color(c.r, c.g, c.b, f); }
+        }
+    }
+}

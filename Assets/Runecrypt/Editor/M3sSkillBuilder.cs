@@ -4,6 +4,7 @@ using Runecrypt.Core;
 using Runecrypt.Game;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace Runecrypt.EditorTools
 {
@@ -24,9 +25,13 @@ namespace Runecrypt.EditorTools
             public SkillPickup pickup;
         }
 
+        // M3s2: Bara bersama (spec Efek Skill §5.3), dipakai panah Busur dan kawah Bintang Runtuh.
+        public static EmberPatch EmberPatchPrefab { get; private set; }
+
         public static Assets Build()
         {
             Directory.CreateDirectory(DataDir);
+            EmberPatchPrefab = BuildEmberPatch();
             var shot = Profile("Shot");
             var arrow = BuildArrow();
             var skills = new List<SkillDefinition>
@@ -165,6 +170,95 @@ namespace Runecrypt.EditorTools
             Set(bow, "arrowPrefab", arrow);
             Set(bow, "releaseProfile", shot);
             return Save(go, "Skill_BusurArang");
+        }
+
+        // ---------- M3s2: bagian bersama ----------
+        const int RemnantOrder = 1; // sisa di lantai (spec Efek Skill §5.2)
+
+        static Light2D VisualLight(Transform parent, string name, string hex, float radius, float intensity = 1f)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var l = go.AddComponent<Light2D>();
+            l.lightType = Light2D.LightType.Point;
+            l.color = M1Builder.Hex(hex);
+            l.intensity = intensity;
+            l.pointLightInnerRadius = 0f;
+            l.pointLightOuterRadius = radius;
+            l.shadowsEnabled = false;
+            return l;
+        }
+
+        // Bara kecil yang terus naik (partikel sisa, order 1).
+        internal static ParticleSystem AddEmberDrift(GameObject go, float rate, float life, int order)
+        {
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.duration = 1f;
+            main.loop = true;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(life * 0.6f, life);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.4f, 1f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.06f, 0.1f);
+            main.startColor = new ParticleSystem.MinMaxGradient(M1Builder.Hex("#FF7A2A"), M1Builder.Hex("#FFE7A0"));
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emission = ps.emission;
+            emission.rateOverTime = rate;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 15f;
+            shape.radius = 0.12f;
+            shape.rotation = new Vector3(-90f, 0f, 0f); // naik ke +Y
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+            col.color = grad;
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = Unlit;
+            r.sortingOrder = order;
+            return ps;
+        }
+
+        static EmberPatch BuildEmberPatch()
+        {
+            var go = new GameObject("EmberPatch");
+            var sr = Sprite(go, "ember_patch_0", RemnantOrder);
+            Flipbook(go, "ember_patch_", 2, 6f, once: false);
+            var rule = M1Builder.MakePointLight("Light", go.transform, "#FF9A3C", 1.5f);
+            rule.shadowsEnabled = false;
+            var drift = new GameObject("Drift");
+            drift.transform.SetParent(go.transform, false);
+            AddEmberDrift(drift, 6f, 0.6f, RemnantOrder);
+            var patch = go.AddComponent<EmberPatch>();
+            Set(patch, "lightSource", rule.GetComponent<LightSourceBehaviour>());
+            Set(patch, "light2D", rule);
+            Set(patch, "sprite", sr);
+            return Save(go, "EmberPatch").GetComponent<EmberPatch>();
+        }
+
+        // Ikon api kecil di atas kepala musuh; anak BurnLight sehingga menyala bersamanya (spec Efek Skill §5.1).
+        public static void AddBurnIcon(Transform burnLight)
+        {
+            var icon = new GameObject("BurnIcon");
+            icon.transform.SetParent(burnLight, false);
+            icon.transform.localPosition = new Vector3(0f, 0.75f, 0f);
+            Sprite(icon, "burn_icon_0", 8); // di bawah serpih es (9) dan mata musuh (10)
+            Flipbook(icon, "burn_icon_", 3, 10f, once: false);
+        }
+
+        // Titik tangan menyala (spec Efek Skill §5.3): anak Body, tersembunyi sampai dipakai skill.
+        public static void WirePose(PlayerPose pose, Transform body)
+        {
+            var hand = new GameObject("Hand");
+            hand.transform.SetParent(body, false);
+            var sr = Sprite(hand, "hand_glow_0", 3);
+            var light = VisualLight(hand.transform, "HandLight", "#FFB060", 0.6f);
+            hand.SetActive(false);
+            Set(pose, "body", body);
+            Set(pose, "hand", sr);
+            Set(pose, "handLight", light);
         }
 
         static SkillPickup BuildPickup(FeedbackProfile profile)

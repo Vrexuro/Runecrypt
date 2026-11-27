@@ -35,6 +35,10 @@ DEST = {
     "charcoal_arrow": ART / "Skills",
     "scythe_arc": ART / "Skills",
     "pickup_glow": ART / "Skills",
+    # M3s2 Efek Skill (ArtSource/scripts/codeart_m3s2.py)
+    "burn_icon": ART / "Skills",
+    "ember_patch": ART / "Skills",
+    "hand_glow": ART / "Skills",
 }
 
 

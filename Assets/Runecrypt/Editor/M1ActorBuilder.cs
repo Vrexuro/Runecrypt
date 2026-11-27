@@ -153,10 +153,15 @@ namespace Runecrypt.EditorTools
         static GameObject BuildPlayerPrefab(Fireball fireball, M1JuiceBuilder.Assets juice, M2ContentBuilder.Assets m2)
         {
             var go = new GameObject("Player") { layer = Layer("Player") };
-            var sr = go.AddComponent<SpriteRenderer>();
+            // M3s2: sprite di child Body supaya PlayerPose bisa menggeser dan memampatkannya (spec Efek Skill §5.3).
+            var bodyGo = new GameObject("Body") { layer = go.layer };
+            bodyGo.transform.SetParent(go.transform, false);
+            var sr = bodyGo.AddComponent<SpriteRenderer>();
             sr.sprite = M1Builder.LoadSprite("mage_0.png");
             sr.sortingOrder = 1;
-            SetSprites(go.AddComponent<SpriteFlipbook>(), "mage_");
+            SetSprites(bodyGo.AddComponent<SpriteFlipbook>(), "mage_");
+            var pose = go.AddComponent<PlayerPose>();
+            M3sSkillBuilder.WirePose(pose, bodyGo.transform);
             var rb = go.AddComponent<Rigidbody2D>();
             rb.gravityScale = 0f;
             rb.freezeRotation = true;
@@ -169,7 +174,7 @@ namespace Runecrypt.EditorTools
             var light = M1Builder.MakePointLight("Light", go.transform, "#FF8A3D", 3f);
             Set(pc, "shotProfile", juice.shot);
             Set(pc, "hurtProfile", juice.playerHurt);
-            Set(pc, "hitFlash", M1JuiceBuilder.AddHitFlash(go));
+            Set(pc, "hitFlash", M1JuiceBuilder.AddHitFlash(bodyGo));
             Set(pc, "lightPulse", light.gameObject.AddComponent<LightPulse>());
             Set(pc, "bodySprite", sr);
             Set(pc, "lightSource", light.GetComponent<LightSourceBehaviour>());
@@ -191,6 +196,7 @@ namespace Runecrypt.EditorTools
             go.AddComponent<CircleCollider2D>().radius = 0.4f;
             var burn = M1Builder.MakePointLight("BurnLight", go.transform, "#FF8A3D", 0.75f);
             burn.shadowsEnabled = false;
+            M3sSkillBuilder.AddBurnIcon(burn.transform);
             go.AddComponent<ChaseBrain>(); // M3a: perilaku gerak sebagai komponen otak
             var enemy = go.AddComponent<Enemy>();
             Set(enemy, "definition", def);

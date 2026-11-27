@@ -46,6 +46,8 @@ namespace Runecrypt.Game
         public SkillLoadout Skills { get; } = new SkillLoadout();
         // Pickup skill yang sedang diinjak saat kedua slot penuh: Q/E menukar, bukan memakai (spec §5.2).
         public SkillPickup SkillUnderfoot { get; internal set; }
+        // M3s2: pose casting (null pada pemain uji tanpa komponen ini).
+        public PlayerPose Pose { get; private set; }
 
         readonly List<RelicDefinition> relics = new List<RelicDefinition>();
         float speed;
@@ -60,11 +62,16 @@ namespace Runecrypt.Game
         readonly SkillEffect[] held = new SkillEffect[SkillLoadout.Slots];
         readonly float[] heldSince = new float[SkillLoadout.Slots];
         readonly bool[] swapLock = new bool[SkillLoadout.Slots];
+        // Titik bidik di dunia: kursor bila arah dari mouse, selain itu sejauh AimReach di depan (spec Efek Skill §5.3).
+        const float AimReach = 4.5f;
+        Vector2 mouseAimPoint;
+        bool aimFromMouse;
 
         void Awake()
         {
             Instance = this;
             body = GetComponent<Rigidbody2D>();
+            Pose = GetComponent<PlayerPose>();
             cam = Camera.main;
             controls = new RunecryptControls();
             fire = new Cooldown(1f / shotsPerSecond);
@@ -110,9 +117,15 @@ namespace Runecrypt.Game
             var g = controls.Gameplay;
             float now = Time.time;
 
+            // M3s2: skill yang ditahan mengikuti bidikan dan lama tahan terbaru (spec Efek Skill §5.3).
+            for (int i = 0; i < SkillLoadout.Slots; i++)
+                if (held[i] != null) held[i].Hold(Cast(now - heldSince[i]));
+
             Vector2 mouseWorld = cam.ScreenToWorldPoint(g.AimPoint.ReadValue<Vector2>());
             var aimResult = AimSelector.Select(g.AimStick.ReadValue<Vector2>(), g.AimKeys.ReadValue<Vector2>(), mouseWorld, body.position, aim);
             aim = aimResult.Direction;
+            aimFromMouse = aimResult.FromMouse;
+            mouseAimPoint = mouseWorld;
 
             // WasPressedThisFrame: klik singkat yang turun-naik di antara dua frame tetap menembak.
             bool wantFire = aimResult.AutoFire || g.Fire.IsPressed() || g.Fire.WasPressedThisFrame();
@@ -255,6 +268,7 @@ namespace Runecrypt.Game
             return new SkillCast
             {
                 Caster = this, Origin = body.position, Aim = aim, HeldSeconds = heldSeconds,
+                Target = aimFromMouse ? mouseAimPoint : (Vector2)body.position + aim * AimReach,
                 BurnDuration = fireballPrefab != null ? burn.BurnDuration : 2f,
                 BurnDamagePerTick = fireballPrefab != null ? burn.BurnDamagePerTick : 1f,
             };

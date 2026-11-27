@@ -11,7 +11,7 @@ namespace Runecrypt.Tests
     // Efek uji: mencatat panggilan, bisa diatur sebagai skill yang ditahan.
     public class TestSkillEffect : SkillEffect
     {
-        public static int Begun, Released, Cancelled;
+        public static int Begun, Released, Cancelled, HoldCount;
         public static SkillCast Last;
         public bool held;
         public float move = 1f;
@@ -19,10 +19,11 @@ namespace Runecrypt.Tests
         public override bool IsHeld => held;
         public override float MoveMultiplier => move;
         public override void Begin(in SkillCast c) { Begun++; Last = c; if (!held) Destroy(gameObject); }
+        public override void Hold(in SkillCast c) { HoldCount++; Last = c; }
         public override void Release(in SkillCast c) { Released++; Last = c; Destroy(gameObject); }
         public override void Cancel() { Cancelled++; base.Cancel(); }
 
-        public static void ResetCounts() { Begun = Released = Cancelled = 0; Last = default; }
+        public static void ResetCounts() { Begun = Released = Cancelled = HoldCount = 0; Last = default; }
     }
 
     // M3s Skill Senjata (Docs/plans/2026-11-26-m3s-skill-senjata.md). Scene test kosong: objek di x >= 700.
