@@ -45,6 +45,8 @@ DEST = {
     "crater": ART / "Skills",
     "star_shock": ART / "Skills",
     "star_shadow": ART / "Skills",
+    "skill_disc": ART / "Skills",
+    "cinder_disc": ART / "Skills",
 }
 
 

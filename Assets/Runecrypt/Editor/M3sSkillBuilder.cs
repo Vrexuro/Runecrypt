@@ -32,6 +32,7 @@ namespace Runecrypt.EditorTools
         {
             Directory.CreateDirectory(DataDir);
             EmberPatchPrefab = BuildEmberPatch();
+            HitSparksPrefab = BuildHitSparks();
             var shot = Profile("Shot");
             var arrow = BuildArrow();
             var skills = new List<SkillDefinition>
@@ -46,6 +47,8 @@ namespace Runecrypt.EditorTools
                     Rarity.Rare, 5f, "skill_bow", BuildBow(arrow, shot)),
                 Def("BintangRuntuh", "Bintang Runtuh", "Tandai titik bidik; meteor jatuh 0,75 dtk kemudian: 14 damage dalam 2 tile, lalu Bara menerangi kawahnya.",
                     Rarity.Rare, 7f, "skill_star", BuildStar()),
+                Def("CakramBara", "Cakram Bara", "Lempar cakram api yang kembali ke tangan: 4 damage saat pergi dan 4 lagi saat kembali.",
+                    Rarity.Common, 3f, "skill_disc", BuildDisc()),
             };
             var a = new Assets { skills = skills, pickup = BuildPickup(Profile("EmberPickup")) };
             AssetDatabase.SaveAssets();
@@ -225,6 +228,54 @@ namespace Runecrypt.EditorTools
             r.sharedMaterial = Unlit;
             r.sortingOrder = order;
             return ps;
+        }
+
+        // Percikan kena bersama (spec §5.1): garis percikan singkat + bara yang jatuh (sisa, order 1).
+        public static GameObject HitSparksPrefab { get; private set; }
+
+        static GameObject BuildHitSparks()
+        {
+            var go = new GameObject("SkillHitSparks");
+            AddBurst(go, 10, 4f, 9f, 0.12f, 0.25f, 0.1f, "#FFFFFF", "#FFB060", 0f, EffectOrder);
+            AddBurst(Child(go, "Embers"), 4, 1f, 2.5f, 0.4f, 0.55f, 0.07f, "#FFB060", "#C03A18", 1.2f, RemnantOrder);
+            return Save(go, "SkillHitSparks");
+        }
+
+        static FeedbackProfile HitFeedback(string name, float hitStop, float shake)
+        {
+            var p = Feedback(name, hitStop, shake);
+            p.particlePrefab = HitSparksPrefab;
+            EditorUtility.SetDirty(p);
+            return p;
+        }
+
+        // Cakram Bara: cakram berputar, percikan dari ujung pisau, jejak bara, cahaya visual.
+        static GameObject BuildDisc()
+        {
+            var go = new GameObject("Skill_CakramBara");
+            var vis = Child(go, "Visual");
+            Sprite(vis, "cinder_disc_0", EffectOrder);
+            Flipbook(vis, "cinder_disc_", 4, 24f, once: false);
+            var sparks = AddBurst(Child(go, "Sparks"), 0, 2f, 3.5f, 0.1f, 0.16f, 0.07f, "#FFF3B0", "#FF9A3C", 0f, EffectOrder, 0.35f);
+            var main = sparks.main;
+            main.loop = true;
+            var emission = sparks.emission;
+            emission.SetBursts(new ParticleSystem.Burst[0]);
+            emission.rateOverTime = 45f;
+            var shape = sparks.shape;
+            shape.radiusThickness = 0f; // dari tepi lingkaran (ujung pisau)
+            M1JuiceBuilder.AddTrail(go);
+            VisualLight(go.transform, "Light", "#FFB060", 1.6f, 0.9f);
+            var brk = Child(go, "Break");
+            AddBurst(brk, 10, 1f, 3f, 0.3f, 0.4f, 0.08f, "#FFB060", "#C03A18", 0.5f, EffectOrder);
+            brk.SetActive(false);
+            var disc = go.AddComponent<CinderDisc>();
+            Set(disc, "visual", vis.transform);
+            Set(disc, "breakFx", brk);
+            Set(disc, "throwProfile", Feedback("DiscThrow", 0f, 0.08f));
+            Set(disc, "hitProfile", HitFeedback("DiscHit", 0.035f, 0.14f));
+            Set(disc, "catchProfile", Feedback("DiscCatch", 0f, 0.1f));
+            return Save(go, "Skill_CakramBara");
         }
 
         // Bintang Runtuh: tanda, bayangan, meteor, hantaman (flare, percikan, batu, debu, gelombang kejut), kawah.

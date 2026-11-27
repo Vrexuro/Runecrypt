@@ -204,8 +204,43 @@ def star_shadow():
     write("star_shadow", [g], fps=1, loop=False)
 
 
+# ---------- Task 4: Cakram Bara ----------
+def _disc(g, cx, cy, rot, blade_len=5.5):
+    for i in range(3):  # tiga mata pisau melengkung
+        a = rot + i * math.tau / 3
+        for j in range(4, int(blade_len * 3) + 1):
+            r = j / 3
+            bend = (r - 2) * 0.25
+            if r < blade_len - 1:  # badan pisau lebih tebal di pangkal
+                w = 0.5 / max(r, 1)
+                g.px(cx + math.cos(a + bend - w) * r, cy + math.sin(a + bend - w) * r, "o")
+                g.px(cx + math.cos(a + bend + w) * r, cy + math.sin(a + bend + w) * r, "o")
+            ch = "w" if r >= blade_len - 1.5 else "y"
+            g.px(cx + math.cos(a + bend) * r, cy + math.sin(a + bend) * r, ch)
+    g.disc(cx, cy, 3.2, "k")
+    g.disc(cx, cy, 2.4, "e")
+    g.disc(cx, cy, 1.3, "y")
+    g.px(cx, cy, "W")
+
+
+def skill_disc():
+    g = Grid(16, 16)
+    _disc(g, 7.5, 7.5, 0.4, 7)
+    write("skill_disc", [g])
+
+
+def cinder_disc():
+    frames = []
+    for f in range(4):
+        g = Grid(13, 13)
+        _disc(g, 6, 6, f * (math.tau / 3) / 4)
+        frames.append(g)
+    write("cinder_disc", frames, fps=24)
+
+
 ASSETS = {f.__name__: f for f in [burn_icon, ember_patch, hand_glow,
-                                   skill_star, star_mark, meteor, crater, star_shock, star_shadow]}
+                                   skill_star, star_mark, meteor, crater, star_shock, star_shadow,
+                                   skill_disc, cinder_disc]}
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(ASSETS)
