@@ -238,9 +238,63 @@ def cinder_disc():
     write("cinder_disc", frames, fps=24)
 
 
+# ---------- Task 5: Busur Arang ----------
+def ember_bow():
+    # Menghadap kanan: busur bara melengkung, tali ditarik ke kiri, panah api memanjang dan makin terang per tahap.
+    frames = []
+    for stage in range(3):
+        g = Grid(20, 16)
+        cx, cy = 12, 7.5
+        pull = 2 + stage * 2
+        nock = (cx - 3 - pull, cy)
+        g.line(cx - 3, cy - 7, nock[0], nock[1], "h")
+        g.line(cx - 3, cy + 7, nock[0], nock[1], "h")
+        for i in range(-7, 8):
+            bend = (i * i) / 49 * 3
+            x = cx - bend
+            outer = "R" if abs(i) <= 1 else "e" if abs(i) <= 4 else "o"
+            inner = "o" if abs(i) <= 1 else "y" if abs(i) <= 5 else "w"
+            g.px(x + 1, cy + i, outer)
+            g.px(x, cy + i, inner)
+        g.px(cx + 1, cy, "k")  # pegangan
+        length = 9 + stage * 2
+        shaft = ["R", "o", "y"][stage]
+        for j in range(length):
+            g.px(nock[0] + j, cy, "k" if j < 2 else shaft)
+        tip = nock[0] + length
+        g.px(tip, cy, "w"); g.px(tip - 1, cy - 1, "w"); g.px(tip - 1, cy + 1, "w")
+        if stage == 2:
+            g.px(tip + 1, cy, "W")
+        frames.append(g)
+    write("ember_bow", frames, fps=1, loop=False)
+
+
+def charge_pips():
+    frames = []
+    for n in range(5):
+        g = Grid(13, 4)
+        for p in range(3):
+            x0 = p * 4
+            for y in range(4):
+                for x in range(x0, x0 + 5):
+                    if g.c[y][x] == ".":
+                        g.c[y][x] = "m"
+            fill = "W" if n == 4 else ("o" if p < n else "d")
+            for y in (1, 2):
+                for x in range(x0 + 1, x0 + 4):
+                    g.c[y][x] = fill
+        frames.append(g)
+    write("charge_pips", frames, fps=1, loop=False)
+
+
+def arrow_stuck():
+    write("arrow_stuck", [["..........", "kddddddRow", ".........."]], fps=1, loop=False)
+
+
 ASSETS = {f.__name__: f for f in [burn_icon, ember_patch, hand_glow,
                                    skill_star, star_mark, meteor, crater, star_shock, star_shadow,
-                                   skill_disc, cinder_disc]}
+                                   skill_disc, cinder_disc,
+                                   ember_bow, charge_pips, arrow_stuck]}
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(ASSETS)

@@ -47,6 +47,9 @@ DEST = {
     "star_shadow": ART / "Skills",
     "skill_disc": ART / "Skills",
     "cinder_disc": ART / "Skills",
+    "ember_bow": ART / "Skills",
+    "charge_pips": ART / "Skills",
+    "arrow_stuck": ART / "Skills",
 }
 
 

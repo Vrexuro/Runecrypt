@@ -11,8 +11,14 @@ namespace Runecrypt.Game
         [SerializeField] Light2D light2D;
         [SerializeField] SpriteRenderer sprite;
         [SerializeField] float radius = 1.5f;
+        [SerializeField] float autoLife; // > 0: mulai sendiri (mis. panah tertancap yang dibuat Fireball)
 
         float born, life;
+
+        void Start()
+        {
+            if (life <= 0f && autoLife > 0f) Init(autoLife);
+        }
 
         public void Init(float lifeSeconds)
         {

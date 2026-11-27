@@ -162,19 +162,90 @@ namespace Runecrypt.EditorTools
             var col = go.AddComponent<CircleCollider2D>();
             col.isTrigger = true;
             col.radius = 0.2f;
-            go.AddComponent<Fireball>();
+            var fb = go.AddComponent<Fireball>();
             M1Builder.MakePointLight("Light", go.transform, "#FFCC66", 1.5f);
             M1JuiceBuilder.AddTrail(go);
+            Set(fb, "wallImpact", BuildArrowStuck()); // M3s2: menancap di dinding dan menjadi Bara
             return Save(go, "CharcoalArrow").GetComponent<Fireball>();
         }
 
+        // M3s2: panah tertancap = Bara (EmberPatch, mulai sendiri 2 dtk) + sprite panah, percikan pantul, dan debu.
+        static GameObject BuildArrowStuck()
+        {
+            var go = new GameObject("ArrowStuck");
+            var arrow = Child(go, "Arrow");
+            arrow.transform.localPosition = new Vector3(-0.25f, 0f, 0f);
+            Sprite(arrow, "arrow_stuck_0", RemnantOrder);
+            var sr = Sprite(Child(go, "Ember"), "ember_patch_0", RemnantOrder);
+            Flipbook(sr.gameObject, "ember_patch_", 2, 6f, once: false);
+            var rule = M1Builder.MakePointLight("Light", go.transform, "#FF9A3C", 1.5f);
+            rule.shadowsEnabled = false;
+            AddEmberDrift(Child(go, "Drift"), 6f, 0.6f, RemnantOrder);
+            var bounce = Child(go, "Bounce");
+            bounce.transform.localRotation = Quaternion.Euler(0f, 0f, 180f);
+            var ps = AddBurst(bounce, 11, 1.5f, 4f, 0.25f, 0.35f, 0.07f, "#FFF3B0", "#FF9A3C", 1.5f, EffectOrder);
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 45f;
+            AddBurst(Child(go, "Dust"), 6, 0.4f, 1.2f, 0.5f, 0.7f, 0.25f, "#4A4048", "#2A2428", -0.05f, RemnantOrder);
+            var patch = go.AddComponent<EmberPatch>();
+            Set(patch, "lightSource", rule.GetComponent<LightSourceBehaviour>());
+            Set(patch, "light2D", rule);
+            Set(patch, "sprite", sr);
+            var so = new SerializedObject(patch);
+            so.FindProperty("autoLife").floatValue = 2f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return Save(go, "ArrowStuck");
+        }
+
+        // M3s2: busur bara mengikuti bidikan, bara tersedot, 3 titik muatan di atas kepala, kilat saat penuh.
         static GameObject BuildBow(Fireball arrow, FeedbackProfile shot)
         {
             var go = new GameObject("Skill_BusurArang");
+            var arm = Child(go, "Bow");
+            var spriteGo = Child(arm, "Sprite");
+            spriteGo.transform.localPosition = new Vector3(0.45f, 0f, 0f);
+            var bowSr = Sprite(spriteGo, "ember_bow_0", EffectOrder);
+            VisualLight(spriteGo.transform, "Glow", "#FFB060", 1.2f, 0.7f);
+            var suck = AddBurst(Child(spriteGo, "Suck"), 0, -2.2f, -1.6f, 0.18f, 0.24f, 0.06f, "#FFB060", "#FF7A2A", 0f, EffectOrder, 0.55f);
+            var main = suck.main;
+            main.loop = true;
+            main.simulationSpace = ParticleSystemSimulationSpace.Local;
+            var em = suck.emission;
+            em.SetBursts(new ParticleSystem.Burst[0]);
+            em.rateOverTime = 28f;
+            var full = Child(spriteGo, "FullFlash");
+            M1JuiceBuilder.AddFlare(full.transform, "#FFF3B0", 2.2f, 2f, 0.12f);
+            AddBurst(full, 14, 3f, 6f, 0.12f, 0.2f, 0.08f, "#FFFFFF", "#FFD060", 0f, EffectOrder);
+            full.SetActive(false);
+            var pips = Child(go, "Pips");
+            pips.transform.localPosition = new Vector3(0f, 1.25f, 0f);
+            var pipSr = Sprite(pips, "charge_pips_0", 5);
+
             var bow = go.AddComponent<CharcoalBow>();
             Set(bow, "arrowPrefab", arrow);
-            Set(bow, "releaseProfile", shot);
+            var release = Feedback("BowRelease", 0f, 0.3f);
+            release.particlePrefab = HitSparksPrefab;
+            release.clips = shot != null ? shot.clips : null;
+            EditorUtility.SetDirty(release);
+            Set(bow, "releaseProfile", release);
+            Set(bow, "fullProfile", Feedback("BowFull", 0f, 0.12f));
+            Set(bow, "bow", arm.transform);
+            Set(bow, "bowSprite", bowSr);
+            Set(bow, "pips", pipSr);
+            Set(bow, "fullFlash", full);
+            SetSprites(bow, "bowStages", "ember_bow_", 3);
+            SetSprites(bow, "pipFrames", "charge_pips_", 5);
             return Save(go, "Skill_BusurArang");
+        }
+
+        static void SetSprites(Object target, string field, string prefix, int count)
+        {
+            var so = new SerializedObject(target);
+            var arr = so.FindProperty(field);
+            arr.arraySize = count;
+            for (int i = 0; i < count; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = S(prefix + i);
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // ---------- M3s2: bagian bersama ----------

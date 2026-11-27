@@ -12,6 +12,7 @@ namespace Runecrypt.Game
         [SerializeField] float damage = 3f;
         [SerializeField] float speed = 12f;
         [SerializeField] float range = 7f;
+        [SerializeField] GameObject wallImpact; // M3s2: dibuat saat dihancurkan dinding (panah Busur -> Bara)
 
         const float HomingRange = 6f;
         static readonly List<Vector2> targetPoints = new List<Vector2>();
@@ -59,7 +60,14 @@ namespace Runecrypt.Game
             var hit = Physics2D.CircleCast(body.position, castRadius, v, step, wallMask);
             if (hit.collider != null)
             {
-                if (bounceLeft <= 0) { spent = true; Destroy(gameObject); return; }
+                if (bounceLeft <= 0)
+                {
+                    spent = true;
+                    // M3s2: anak panah Busur menancap dan menjadi Bara (spec Efek Skill §5.4).
+                    if (wallImpact != null) Instantiate(wallImpact, hit.centroid, Quaternion.FromToRotation(Vector3.right, v));
+                    Destroy(gameObject);
+                    return;
+                }
                 bounceLeft--;
                 body.position = hit.centroid + hit.normal * 0.01f;
                 body.linearVelocity = Vector2.Reflect(v, hit.normal);

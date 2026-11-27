@@ -15,9 +15,9 @@ namespace Runecrypt.Tests
     {
         const string Data = "Assets/Runecrypt/Data/Skills/";
         const string Prefabs = "Assets/Runecrypt/Prefabs/";
-        static readonly string[] EffectPrefabs = { "Skill_SemburanApi", "Skill_SabitBara", "Skill_LenteraTerbang", "Skill_BusurArang", "CharcoalArrow", "EmberPatch", "Skill_BintangRuntuh", "Skill_CakramBara", "SkillHitSparks" };
+        static readonly string[] EffectPrefabs = { "Skill_SemburanApi", "Skill_SabitBara", "Skill_LenteraTerbang", "Skill_BusurArang", "CharcoalArrow", "EmberPatch", "Skill_BintangRuntuh", "Skill_CakramBara", "SkillHitSparks", "ArrowStuck" };
         // Cahaya aturan hanya boleh ada di sini (spec Efek Skill §5.1). Lentera keluar dari daftar di Task 8.
-        static readonly string[] RuleLightAllowed = { "Skill_LenteraTerbang", "CharcoalArrow", "EmberPatch" };
+        static readonly string[] RuleLightAllowed = { "Skill_LenteraTerbang", "CharcoalArrow", "EmberPatch", "ArrowStuck" };
 
         static SkillDefinition Def(string name)
         {

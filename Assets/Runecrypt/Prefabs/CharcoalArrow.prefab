@@ -5109,3 +5109,4 @@ MonoBehaviour:
   damage: 3
   speed: 12
   range: 7
+  wallImpact: {fileID: 6849641369774349940, guid: f12f689ffd86bc04494621614fea450c, type: 3}

@@ -430,7 +430,7 @@ namespace Runecrypt.Tests
             bow.Begin(cast);
             bool held = bow.IsHeld;
             float move = bow.MoveMultiplier;
-            cast.HeldSeconds = 1f;
+            cast.HeldSeconds = 1.3f; // M3s2: lewat jendela Tembakan Sempurna (1,00-1,15), jadi tetap 12
             bow.Release(cast);
             yield return ProjectilePlayModeTests.Steps(40);
             float ha = a.CurrentHp, hb = b.CurrentHp;
