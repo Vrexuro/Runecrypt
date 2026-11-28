@@ -71,7 +71,8 @@ namespace Runecrypt.EditorTools
             a.shot.particlePrefab = muzzle;
             a.hitLit.particlePrefab = hitBurst;
             a.hitDark.particlePrefab = hitBurst;
-            foreach (var p in new[] { a.shot, a.hitLit, a.hitDark }) EditorUtility.SetDirty(p);
+            a.playerHurt.clips = new[] { Clip("sfx_player_hurt") }; // M3s2: SFX terluka dari make_sfx_cc0.py
+            foreach (var p in new[] { a.shot, a.hitLit, a.hitDark, a.playerHurt }) EditorUtility.SetDirty(p);
             AssetDatabase.SaveAssets();
             return a;
         }

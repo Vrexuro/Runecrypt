@@ -38,7 +38,7 @@ namespace Runecrypt.EditorTools
             var skills = new List<SkillDefinition>
             {
                 Def("SabitBara", "Sabit Bara", "Tebasan setengah lingkaran: 7 damage dan menghancurkan serpih es.",
-                    Rarity.Common, 4f, "skill_scythe", BuildScythe(Sound(Feedback("ScytheCast", 0f, 0f), "sfx_scythe"))),
+                    Rarity.Common, 4f, "skill_scythe", BuildScythe(Sound(Feedback("ScytheCast", 0f, 0f), "sfx_scythe", "sfx_scythe_2", "sfx_scythe_3"))),
                 Def("BusurArang", "Busur Arang", "Tahan untuk mengisi, lepas untuk anak panah yang menembus semua musuh (4-12 damage).",
                     Rarity.Rare, 5f, "skill_bow", BuildBow(arrow, shot)),
                 Def("BintangRuntuh", "Bintang Runtuh", "Tandai titik bidik; meteor jatuh 0,75 dtk kemudian: 14 damage dalam 2 tile, lalu Bara menerangi kawahnya.",
@@ -234,7 +234,7 @@ namespace Runecrypt.EditorTools
             SetArray(dragon, "legs", legs);
             SetArray(dragon, "whiskers", whiskers);
             Set(dragon, "summonProfile", Sound(Feedback("DragonSummon", 0f, 0.15f), "sfx_dragon_summon"));
-            Set(dragon, "biteProfile", Sound(HitFeedback("DragonBite", 0.035f, 0.14f), "sfx_dragon_bite"));
+            Set(dragon, "biteProfile", Sound(HitFeedback("DragonBite", 0.035f, 0.14f), "sfx_dragon_bite", "sfx_dragon_bite_2", "sfx_dragon_bite_3"));
             var end = Feedback("DragonEnd", 0f, 0.2f);
             end.particlePrefab = HitSparksPrefab;
             EditorUtility.SetDirty(end);
@@ -261,7 +261,12 @@ namespace Runecrypt.EditorTools
             return Save(go, "IceTink");
         }
 
-        public static FeedbackProfile IceTinkProfile() => Feedback("IceTink", 0.03f, 0.05f);
+        public static FeedbackProfile IceTinkProfile()
+        {
+            var p = Sound(Feedback("IceTink", 0.03f, 0.05f), "sfx_ice_tink");
+            p.pitchJitter = 0f; // "tink" selalu sama supaya terbaca (laporan SFX)
+            return p;
+        }
 
         // Anak panah Busur Arang: Fireball (memadamkan cahayanya sendiri sebelum kena) dengan cahaya 1,5.
         static Fireball BuildArrow()
@@ -340,7 +345,9 @@ namespace Runecrypt.EditorTools
             release.particlePrefab = HitSparksPrefab;
             Sound(release, "sfx_bow_release");
             Set(bow, "releaseProfile", release);
-            Set(bow, "fullProfile", Sound(Feedback("BowFull", 0f, 0.12f), "sfx_bow_full"));
+            var fullSound = Sound(Feedback("BowFull", 0f, 0.12f), "sfx_bow_full");
+            fullSound.pitchJitter = 0f; // ting muatan penuh tidak pernah berubah
+            Set(bow, "fullProfile", fullSound);
             Set(bow, "drawProfile", Sound(Feedback("BowDraw", 0f, 0f), "sfx_bow_draw"));
             Set(bow, "bow", arm.transform);
             Set(bow, "bowSprite", bowSr);
@@ -370,10 +377,10 @@ namespace Runecrypt.EditorTools
             return go;
         }
 
-        // M3s2 (spec Efek Skill §5.6): bunyi khas dari ArtSource/scripts/make_sfx_skills.py.
-        public static FeedbackProfile Sound(FeedbackProfile p, string clip)
+        // M3s2 (spec Efek Skill §5.6): bunyi khas dari ArtSource/scripts/make_sfx_skills.py; beberapa klip = varian acak.
+        public static FeedbackProfile Sound(FeedbackProfile p, params string[] clips)
         {
-            p.clips = new[] { AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Runecrypt/Audio/" + clip + ".wav") };
+            p.clips = System.Array.ConvertAll(clips, c => AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Runecrypt/Audio/" + c + ".wav"));
             EditorUtility.SetDirty(p);
             return p;
         }

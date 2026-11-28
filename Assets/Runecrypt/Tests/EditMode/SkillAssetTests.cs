@@ -88,6 +88,12 @@ namespace Runecrypt.Tests
         [TestCase("StarFall", "sfx_star_fall")]
         [TestCase("StarImpact", "sfx_star_impact")]
         [TestCase("BlazeBurst", "sfx_blaze")]
+        // SFX hibrida CC0 (laporan SFX): varian acak dan bunyi yang dulu kosong.
+        [TestCase("ScytheCast", "sfx_scythe_3")]
+        [TestCase("DragonSummon", "sfx_dragon_summon")]
+        [TestCase("DragonBite", "sfx_dragon_bite_2")]
+        [TestCase("IceTink", "sfx_ice_tink")]
+        [TestCase("PlayerHurt", "sfx_player_hurt")]
         public void SkillProfiles_HaveOwnClips(string profile, string clip)
         {
             var p = AssetDatabase.LoadAssetAtPath<FeedbackProfile>("Assets/Runecrypt/Data/Feedback/" + profile + ".asset");

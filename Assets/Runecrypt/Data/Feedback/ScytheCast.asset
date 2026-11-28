@@ -20,5 +20,7 @@ MonoBehaviour:
   particlePrefab: {fileID: 0}
   clips:
   - {fileID: 8300000, guid: 81c9b70134a5f174dac39ff01db21fc8, type: 3}
+  - {fileID: 8300000, guid: 38230bd2723f0244790a1b0ab293128d, type: 3}
+  - {fileID: 8300000, guid: 877c9706c64640446afb8cd7c193a102, type: 3}
   volume: 1
   pitchJitter: 0.05

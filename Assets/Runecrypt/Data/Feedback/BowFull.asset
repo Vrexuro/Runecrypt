@@ -21,4 +21,4 @@ MonoBehaviour:
   clips:
   - {fileID: 8300000, guid: 49cd76914f4fc5d4485a2ebafcadb7da, type: 3}
   volume: 1
-  pitchJitter: 0.05
+  pitchJitter: 0

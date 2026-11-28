@@ -18,6 +18,7 @@ MonoBehaviour:
   hitStop: 0.03
   shakeTrauma: 0.05
   particlePrefab: {fileID: 0}
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 11db7af0663af674286ac169db69ebd4, type: 3}
   volume: 1
-  pitchJitter: 0.05
+  pitchJitter: 0

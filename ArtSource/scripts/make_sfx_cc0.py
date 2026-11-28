@@ -18,6 +18,9 @@ Sumber (semua CC0, unduh lalu ekstrak masing-masing ke <folder_cc0_raw>/<nama zi
       https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx   (sfx_breaking_and_falling.zip)
   - M2.5: Loopable Dungeon Ambience, JaggedStone
       https://opengameart.org/content/loopable-dungeon-ambience  (dungeon_ambient_1.ogg, taruh di dungeon_ambient/)
+  - M3s2: 80 CC0 RPG SFX, rubberduck       https://opengameart.org/content/80-cc0-rpg-sfx   (rpg80/)
+  - M3s2: Gem collect SFX, Bobjt           https://opengameart.org/content/gem-collect-sfx  (gem_collect/)
+  - M3s2: Hurt Sound Effects, EZduzziteh   https://opengameart.org/content/hurt-sound-effects  (hurt/)
 Kredit dicatat di Docs/GDD.md §14.
 """
 import subprocess
@@ -87,9 +90,10 @@ def write(name, x):
     print(f"{name}.wav  {len(x) / SR:.2f} dtk")
 
 
-# Tembak: tiga klip Fire Staff pendek dengan attack cepat, dipotong 0,55 dtk.
+# Tembak: tiga klip Fire Staff pendek dengan attack cepat. M3s2: dipotong 0,2 dtk (semula 0,55) karena
+# serangan dasar sering ditembakkan; ekor panjang menumpuk dan menutupi bunyi skill (laporan SFX §umum).
 for n in (6, 7, 9):
-    write(f"sfx_shot_{n}", cut(load(f"LEGIT_FIR_Fire_Staff {n}-Audio.wav"), dur=0.55))
+    write(f"sfx_shot_{n}", cut(load(f"LEGIT_FIR_Fire_Staff {n}-Audio.wav"), dur=0.2, fade=0.07))
 
 # Kena: klik tulang ditambah ekor api (Fire Staff 11, diredam di atas 6 kHz).
 click = norm(cut(load("2.ogg")))
@@ -119,10 +123,20 @@ write("sfx_brazier_ignite", lowpass(cut(load("LEGIT_FIR_Fire_Staff 1-Audio.wav")
 # Guci pecah: retakan batu sebagai badan tanah liat, ditambah sedikit denting kaca untuk pecahan.
 body = norm(lowpass(cut(load("bfh1_rock_breaking_01.ogg")), 7000))
 shards = norm(cut(load("bfh1_glass_breaking_01.ogg")))
-write("sfx_urn_break", mix(body, shards, 0.02, 0.25))
+urn = mix(body, shards, 0.02, 0.25)[:int(0.55 * SR)]  # M3s2: dipendekkan dari 1,14 dtk, guci sering dipecah
+urn[-int(0.15 * SR):] *= np.linspace(1, 0, int(0.15 * SR))
+write("sfx_urn_break", urn)
 
-# Bara Pemulih diambil: letupan api pendek yang lembut.
-write("sfx_ember_pickup", lowpass(cut(load("LEGIT_FIR_Fire_Staff 8-Audio.wav"), dur=0.35, fade=0.1), 4000))
+# Bara Pemulih diambil. M3s2: kini tonal (denting permata) supaya terpisah dari bunyi tempur,
+# letupan api lama tetap pelan di bawahnya.
+gem = norm(cut(load("item_gem_01.ogg")))
+glint = norm(lowpass(cut(load("gem-gather-stereo.wav")), 9000))
+puff = norm(lowpass(cut(load("LEGIT_FIR_Fire_Staff 8-Audio.wav"), dur=0.25, fade=0.1), 4000))
+write("sfx_ember_pickup", mix(mix(gem, glint, 0.0, 0.35), puff, 0.0, 0.3))
+
+# M3s2, baru: pemain terluka. Thud berat (bunyi paling penting untuk keselamatan) ditambah erangan pendek.
+thud = norm(cut(load("bfh1_hit_02.ogg")))
+write("sfx_player_hurt", mix(thud, norm(cut(load("hurt_05.mp3"), dur=0.4, fade=0.12)), 0.01, 0.7)[:int(0.45 * SR)])
 
 # Ambien makam: 40 dtk pertama, ujungnya di-crossfade 2 dtk ke awal supaya loop tanpa sambungan.
 amb = cut(load("dungeon_ambient_1.ogg"), dur=42.0, fade=0.001)
