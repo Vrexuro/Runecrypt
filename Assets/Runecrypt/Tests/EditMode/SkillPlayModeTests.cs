@@ -313,13 +313,28 @@ namespace Runecrypt.Tests
             var back = Shard(new Vector2(X - 1f, 0f));
             var enemy = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 1.2f, -0.5f), 50f);
             Effect<EmberScythe>().Begin(CastAt(new Vector2(X, 0f), Vector2.right));
-            yield return null;
+            yield return WaitGameSeconds(0.15f); // M3s2: ancang-ancang 0,08 dtk
             bool frontGone = front == null, backAlive = back != null;
             float hp = enemy.CurrentHp;
             yield return new ExitPlayMode();
             Assert.IsTrue(frontGone, "serpih di depan dihancurkan");
             Assert.IsTrue(backAlive, "serpih di belakang tetap");
             Assert.AreEqual(43f, hp, 1e-3f, "tebasan: 7");
+        }
+
+        // M3s2 (spec Efek Skill §5.4): damage Sabit baru keluar setelah ancang-ancang 0,08 dtk.
+        [UnityTest]
+        public IEnumerator EmberScythe_DamageAfterWindup()
+        {
+            yield return new EnterPlayMode();
+            var enemy = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 1.2f, 40f), 50f);
+            Effect<EmberScythe>().Begin(new SkillCast { Origin = new Vector2(X, 40f), Aim = Vector2.right });
+            float right = enemy.CurrentHp;
+            yield return WaitGameSeconds(0.15f);
+            float after = enemy.CurrentHp;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(50f, right, 1e-3f, "belum kena tepat setelah ditekan");
+            Assert.AreEqual(43f, after, 1e-3f, "7 setelah ancang-ancang");
         }
 
         // Review Focus 3: satu sasaran dengan dua collider kena sekali, benda ikut kena, pemain tidak.
@@ -340,6 +355,7 @@ namespace Runecrypt.Tests
                 new Vector2(X + 1.5f, 20f), Quaternion.identity).GetComponent<Brazier>();
             yield return null;
             Effect<EmberScythe>().Begin(CastAt(new Vector2(X, 20f), Vector2.right));
+            yield return WaitGameSeconds(0.15f); // M3s2: ancang-ancang 0,08 dtk
             bool lit = brazier.IsLit;
             float playerAfter = player.Health.Current;
             yield return new ExitPlayMode();

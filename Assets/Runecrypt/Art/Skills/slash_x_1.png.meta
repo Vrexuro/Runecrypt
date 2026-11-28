@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: a6cb03c3cc7e34a4ca64f504f20f03fe
+guid: c79ef2addcb75a348910ac5f6a4d738e
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7128290969240810164
-    second: scythe_arc_0_0
+      213: 7664606012682734703
+    second: slash_x_1_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: scythe_arc_0_0
+      name: slash_x_1_0
       rect:
         serializedVersion: 2
-        x: 15
+        x: 1
         y: 1
-        width: 16
-        height: 30
+        width: 14
+        height: 13
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4b239358ed6cce260800000000000000
-      internalID: 7128290969240810164
+      spriteID: f6c07494f862e5a60800000000000000
+      internalID: 7664606012682734703
       vertices: []
       indices: 
       edges: []

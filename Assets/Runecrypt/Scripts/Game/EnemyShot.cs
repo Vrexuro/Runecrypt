@@ -12,6 +12,8 @@ namespace Runecrypt.Game
         [SerializeField] float speed = 6f;
         [SerializeField] float range = 9f;
         [SerializeField] Element element = Element.Ice;
+        [SerializeField] GameObject shatterFx;
+        [SerializeField] FeedbackProfile shatterProfile;
 
         Rigidbody2D body;
         int blockMask;
@@ -48,10 +50,13 @@ namespace Runecrypt.Game
             Spend();
         }
 
-        // Dihancurkan oleh Sabit Bara (M3s).
+        // Dihancurkan oleh Sabit Bara (M3s). M3s2: kilat "tink" kebiruan, kepingan es, dan hit-stop singkat.
         public void Shatter()
         {
-            if (!spent) Spend();
+            if (spent) return;
+            if (shatterFx != null) Destroy(Instantiate(shatterFx, transform.position, Quaternion.identity), 1f);
+            FeedbackPlayer.Play(shatterProfile, transform.position);
+            Spend();
         }
 
         void Spend()

@@ -155,7 +155,9 @@ namespace Runecrypt.EditorTools
             var col = go.AddComponent<CircleCollider2D>();
             col.isTrigger = true;
             col.radius = 0.15f;
-            go.AddComponent<EnemyShot>();
+            var shot = go.AddComponent<EnemyShot>();
+            Set(shot, "shatterFx", M3sSkillBuilder.BuildIceTink()); // M3s2: tangkisan Sabit terlihat
+            Set(shot, "shatterProfile", M3sSkillBuilder.IceTinkProfile());
             return Save(go, "IceShard").GetComponent<EnemyShot>();
         }
 

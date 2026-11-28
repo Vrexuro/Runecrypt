@@ -33,7 +33,6 @@ DEST = {
     "skill_bow": ART / "Skills",
     "lantern_orb": ART / "Skills",
     "charcoal_arrow": ART / "Skills",
-    "scythe_arc": ART / "Skills",
     "pickup_glow": ART / "Skills",
     # M3s2 Efek Skill (ArtSource/scripts/codeart_m3s2.py)
     "burn_icon": ART / "Skills",
@@ -50,6 +49,9 @@ DEST = {
     "ember_bow": ART / "Skills",
     "charge_pips": ART / "Skills",
     "arrow_stuck": ART / "Skills",
+    "scythe_sweep": ART / "Skills",
+    "slash_x": ART / "Skills",
+    "ice_tink": ART / "Skills",
 }
 
 

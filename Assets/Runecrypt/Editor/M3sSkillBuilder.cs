@@ -124,19 +124,49 @@ namespace Runecrypt.EditorTools
             return Save(go, "Skill_SemburanApi");
         }
 
-        // Sabit Bara: busur tebasan 3 frame (0,3 dtk) seukuran radius 1,8.
+        // Sabit Bara (M3s2): sapuan berlapis 5 frame (0,13 dtk, radius 28 px ~ 1,8 tile), kilatan, percikan searah
+        // sapuan; sayatan X di tiap sasaran; hit-stop terpanjang skill jarak dekat (0,07).
         static GameObject BuildScythe(FeedbackProfile profile)
         {
             var go = new GameObject("Skill_SabitBara");
-            var arc = new GameObject("Arc");
-            arc.transform.SetParent(go.transform, false);
-            arc.transform.localScale = Vector3.one * 2f; // sprite 32 px (radius ~0,9) -> radius ~1,8
-            Sprite(arc, "scythe_arc_0");
-            Flipbook(arc, "scythe_arc_", 3, 10f, once: true);
-            M1JuiceBuilder.AddFlare(go.transform, "#FFB060", 2f, 1.6f, 0.12f);
-            Set(go.AddComponent<EmberScythe>(), "castProfile", profile);
+            var sweep = Child(go, "Sweep");
+            var sr = Sprite(sweep, "scythe_sweep_0", EffectOrder);
+            Flipbook(sweep, "scythe_sweep_", 5, 5f / 0.13f, once: true);
+            M1JuiceBuilder.AddFlare(sweep.transform, "#FFB060", 2f, 1.6f, 0.12f);
+            var sparks = AddBurst(Child(sweep, "Sparks"), 16, 4f, 8f, 0.15f, 0.25f, 0.08f, "#FFF3B0", "#FF9A3C", 0f, EffectOrder, 1.6f);
+            var shape = sparks.shape;
+            shape.arc = 200f;
+            shape.rotation = new Vector3(0f, 0f, -100f);
+            shape.radiusThickness = 0f;
+            sweep.SetActive(false);
+            var scythe = go.AddComponent<EmberScythe>();
+            Set(scythe, "castProfile", profile);
+            Set(scythe, "hitProfile", HitFeedback("ScytheHit", 0.07f, 0.35f));
+            Set(scythe, "sweep", sr);
+            Set(scythe, "slashPrefab", BuildSlash());
             return Save(go, "Skill_SabitBara");
         }
+
+        static GameObject BuildSlash()
+        {
+            var go = new GameObject("SlashX");
+            Sprite(go, "slash_x_0", EffectOrder);
+            Flipbook(go, "slash_x_", 3, 16f, once: true);
+            return Save(go, "SlashX");
+        }
+
+        // Serpih es yang ditangkis (M3s2): kilat silang kebiruan + 10 kepingan es yang jatuh. Dipanggil M3aContentBuilder.
+        public static GameObject BuildIceTink()
+        {
+            var go = new GameObject("IceTink");
+            Sprite(go, "ice_tink_0", EffectOrder);
+            Flipbook(go, "ice_tink_", 2, 10f, once: true);
+            AddBurst(Child(go, "Shards"), 10, 1.5f, 4f, 0.4f, 0.55f, 0.09f, "#D6F2FF", "#5A9FC0", 1.6f, RemnantOrder);
+            VisualLight(go.transform, "Light", "#AAE1FF", 1.6f, 1.2f).gameObject.AddComponent<FlareFade>();
+            return Save(go, "IceTink");
+        }
+
+        public static FeedbackProfile IceTinkProfile() => Feedback("IceTink", 0.03f, 0.05f);
 
         // Lentera Terbang: bola berdenyut dengan cahaya aturan radius 3,5 dan ekor bara.
         static GameObject BuildLantern(FeedbackProfile shot)

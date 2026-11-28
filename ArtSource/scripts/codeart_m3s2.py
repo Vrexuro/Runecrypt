@@ -291,10 +291,102 @@ def arrow_stuck():
     write("arrow_stuck", [["..........", "kddddddRow", ".........."]], fps=1, loop=False)
 
 
-ASSETS = {f.__name__: f for f in [burn_icon, ember_patch, hand_glow,
+# ---------- Task 6: Sabit Bara ----------
+def scythe_sweep():
+    # Sapuan -100° -> +100° relatif arah bidik (kanan), radius 28 px (~1,8 tile), 5 frame ease-out.
+    # Lapisan: tepi depan putih, inti kuning, tepi luar merah tua, ekor menipis.
+    frames = []
+    a0, a1, r = math.radians(-100), math.radians(100), 28
+    for f in range(5):
+        k = (f + 1) / 5
+        lead = a0 + (a1 - a0) * (1 - (1 - k) ** 3)
+        tail = max(a0, lead - math.radians(97))
+        g = Grid(64, 64)
+        cx = cy = 31.5
+        a = tail
+        while a <= lead + 1e-6:
+            u = (a - tail) / max(1e-6, lead - tail)
+            layers = [(r + 3, "k", u > 0.3), (r + 2, "R", u > 0.2), (r + 1, "r", True), (r, "o", True),
+                      (r - 1, "y", u > 0.15), (r - 2, "W" if u > 0.75 else "w", u > 0.4), (r - 4, "o", u > 0.6)]
+            for rr, ch, on in layers:
+                if on:
+                    g.px(cx + math.cos(a) * rr, cy - math.sin(a) * rr, ch)
+            a += 0.012
+        for rr in range(r - 6, r + 4):  # tepi depan
+            g.px(cx + math.cos(lead) * rr, cy - math.sin(lead) * rr, "W")
+        frames.append(g)
+    write("scythe_sweep", frames, fps=38, loop=False)
+
+
+def slash_x():
+    frames = []
+    for f in range(3):
+        g = Grid(15, 15)
+        L = 7 - f * 2
+        for i in range(-L, L + 1):
+            g.px(7 + i + 1, 7 + i, "o"); g.px(7 + i + 1, 7 - i, "o")
+            g.px(7 + i, 7 + i, "W"); g.px(7 + i, 7 - i, "W")
+        frames.append(g)
+    write("slash_x", frames, fps=16, loop=False)
+
+
+def ice_tink():
+    frames = []
+    for f in range(2):
+        g = Grid(11, 11)
+        L = 5 - f * 2
+        for i in range(-L, L + 1):
+            ch = "W" if abs(i) < 2 else "I" if abs(i) < 4 else "i"
+            g.px(5 + i, 5, ch); g.px(5, 5 + i, ch)
+        g.px(4, 4, "i"); g.px(6, 6, "i"); g.px(4, 6, "i"); g.px(6, 4, "i")
+        frames.append(g)
+    write("ice_tink", frames, fps=10, loop=False)
+
+
+# ---------- Task 7: Kobaran ----------
+BLAZE_R = 40  # radius Kobaran 2,5 tile = 40 px; kanvas 96
+
+
+def blaze_tongues():
+    # Cincin 52 lidah api menghadap keluar (pangkal putih-kuning, ujung merah), 3 frame berkedip.
+    frames = []
+    for f in range(3):
+        g = Grid(96, 96)
+        c = 47.5
+        for i in range(52):
+            a = i / 52 * math.tau
+            length = 3 + ((i * 37 + f * 11) % 5)
+            for j in range(length + 1):
+                rr = BLAZE_R - 2 + j
+                ch = "w" if j == 0 else "y" if j < 2 else "o" if j < 4 else "r" if j < 5 else "R"
+                g.px(c + math.cos(a) * rr, c - math.sin(a) * rr, ch)
+        g.ring(c, c, BLAZE_R - 3, "o", step=0.02, skip=lambda i: i % 3 == 0)
+        frames.append(g)
+    write("blaze_tongues", frames, fps=24)
+
+
+def blaze_shock():
+    g = Grid(96, 96)
+    g.ring(47.5, 47.5, BLAZE_R + 3, "W", step=0.012, skip=lambda i: i % 5 == 4)
+    write("blaze_shock", [g], fps=1, loop=False)
+
+
+def blaze_scorch():
+    g = Grid(96, 96)
+    for y in range(96):
+        for x in range(96):
+            d = math.hypot(x - 47.5, y - 47.5)
+            if abs(d - BLAZE_R) <= 2.5:
+                g.c[y][x] = "x" if abs(d - BLAZE_R) <= 1.5 else "S"
+    write("blaze_scorch", [g], fps=1, loop=False)
+
+
+ASSETS = {f.__name__: f for f in [blaze_tongues, blaze_shock, blaze_scorch,
+                                   burn_icon, ember_patch, hand_glow,
                                    skill_star, star_mark, meteor, crater, star_shock, star_shadow,
                                    skill_disc, cinder_disc,
-                                   ember_bow, charge_pips, arrow_stuck]}
+                                   ember_bow, charge_pips, arrow_stuck,
+                                   scythe_sweep, slash_x, ice_tink]}
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(ASSETS)
