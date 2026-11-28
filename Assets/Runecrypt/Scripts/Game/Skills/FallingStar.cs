@@ -14,7 +14,7 @@ namespace Runecrypt.Game
         [SerializeField] float radius = 2f, damage = 14f;
         [SerializeField] float craterSeconds = 3f, moltenSeconds = 2f, baraSeconds = 2.5f;
         [SerializeField] Vector2 fallFromPx = new Vector2(-90f, 150f);
-        [SerializeField] FeedbackProfile impactProfile;
+        [SerializeField] FeedbackProfile impactProfile, markProfile;
         [SerializeField] EmberPatch emberPatchPrefab;
         [Header("Visual (anak prefab)")]
         [SerializeField] GameObject mark, shadow, meteor, impact;
@@ -62,6 +62,7 @@ namespace Runecrypt.Game
                 var pose = PoseOf(cast);
                 if (pose != null) pose.SetHand(HandPose.Hidden, 0f);
                 SetActive(mark, true); SetActive(shadow, true); SetActive(meteor, true);
+                FeedbackPlayer.Play(markProfile, ImpactPoint); // desing jatuh selama tanda
             }
             if (!landed && t >= raiseSeconds)
             {

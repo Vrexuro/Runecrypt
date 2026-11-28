@@ -38,7 +38,7 @@ namespace Runecrypt.EditorTools
             var skills = new List<SkillDefinition>
             {
                 Def("SabitBara", "Sabit Bara", "Tebasan setengah lingkaran: 7 damage dan menghancurkan serpih es.",
-                    Rarity.Common, 4f, "skill_scythe", BuildScythe(Profile("BrazierIgnite"))),
+                    Rarity.Common, 4f, "skill_scythe", BuildScythe(Sound(Feedback("ScytheCast", 0f, 0f), "sfx_scythe"))),
                 Def("BusurArang", "Busur Arang", "Tahan untuk mengisi, lepas untuk anak panah yang menembus semua musuh (4-12 damage).",
                     Rarity.Rare, 5f, "skill_bow", BuildBow(arrow, shot)),
                 Def("BintangRuntuh", "Bintang Runtuh", "Tandai titik bidik; meteor jatuh 0,75 dtk kemudian: 14 damage dalam 2 tile, lalu Bara menerangi kawahnya.",
@@ -256,10 +256,10 @@ namespace Runecrypt.EditorTools
             Set(bow, "arrowPrefab", arrow);
             var release = Feedback("BowRelease", 0f, 0.3f);
             release.particlePrefab = HitSparksPrefab;
-            release.clips = shot != null ? shot.clips : null;
-            EditorUtility.SetDirty(release);
+            Sound(release, "sfx_bow_release");
             Set(bow, "releaseProfile", release);
-            Set(bow, "fullProfile", Feedback("BowFull", 0f, 0.12f));
+            Set(bow, "fullProfile", Sound(Feedback("BowFull", 0f, 0.12f), "sfx_bow_full"));
+            Set(bow, "drawProfile", Sound(Feedback("BowDraw", 0f, 0f), "sfx_bow_draw"));
             Set(bow, "bow", arm.transform);
             Set(bow, "bowSprite", bowSr);
             Set(bow, "pips", pipSr);
@@ -286,6 +286,14 @@ namespace Runecrypt.EditorTools
             var go = new GameObject(name);
             go.transform.SetParent(parent.transform, false);
             return go;
+        }
+
+        // M3s2 (spec Efek Skill §5.6): bunyi khas dari ArtSource/scripts/make_sfx_skills.py.
+        public static FeedbackProfile Sound(FeedbackProfile p, string clip)
+        {
+            p.clips = new[] { AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Runecrypt/Audio/" + clip + ".wav") };
+            EditorUtility.SetDirty(p);
+            return p;
         }
 
         static FeedbackProfile Feedback(string name, float hitStop, float shake)
@@ -373,9 +381,9 @@ namespace Runecrypt.EditorTools
             var disc = go.AddComponent<CinderDisc>();
             Set(disc, "visual", vis.transform);
             Set(disc, "breakFx", brk);
-            Set(disc, "throwProfile", Feedback("DiscThrow", 0f, 0.08f));
+            Set(disc, "throwProfile", Sound(Feedback("DiscThrow", 0f, 0.08f), "sfx_disc_throw"));
             Set(disc, "hitProfile", HitFeedback("DiscHit", 0.035f, 0.14f));
-            Set(disc, "catchProfile", Feedback("DiscCatch", 0f, 0.1f));
+            Set(disc, "catchProfile", Sound(Feedback("DiscCatch", 0f, 0.1f), "sfx_disc_catch"));
             return Save(go, "Skill_CakramBara");
         }
 
@@ -415,7 +423,8 @@ namespace Runecrypt.EditorTools
             crater.SetActive(false);
 
             var star = go.AddComponent<FallingStar>();
-            Set(star, "impactProfile", Feedback("StarImpact", 0.08f, 0.6f));
+            Set(star, "impactProfile", Sound(Feedback("StarImpact", 0.08f, 0.6f), "sfx_star_impact"));
+            Set(star, "markProfile", Sound(Feedback("StarFall", 0f, 0f), "sfx_star_fall"));
             Set(star, "emberPatchPrefab", EmberPatchPrefab);
             Set(star, "mark", mark);
             Set(star, "shadow", shadow);

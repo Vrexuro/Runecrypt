@@ -9980,6 +9980,7 @@ MonoBehaviour:
   moveWhileCharging: 0.5
   releaseProfile: {fileID: 11400000, guid: c5e32cc3c39ccfe4287554acaf514627, type: 2}
   fullProfile: {fileID: 11400000, guid: 68a983c1be3f73e419695628c6eeb169, type: 2}
+  drawProfile: {fileID: 11400000, guid: 0e35db3b3c2d7bf4a954af0009b6025e, type: 2}
   bow: {fileID: 5789687366178744143}
   bowSprite: {fileID: 760660010000097112}
   pips: {fileID: 7737325792946202152}

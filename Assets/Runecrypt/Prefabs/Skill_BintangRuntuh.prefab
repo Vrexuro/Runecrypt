@@ -29841,6 +29841,7 @@ MonoBehaviour:
   baraSeconds: 2.5
   fallFromPx: {x: -90, y: 150}
   impactProfile: {fileID: 11400000, guid: a34d6458858e0d147b6137190c173712, type: 2}
+  markProfile: {fileID: 11400000, guid: f08dde6aae13c94418b3f42a13eee1d1, type: 2}
   emberPatchPrefab: {fileID: 916568869101652562, guid: f76078cbcc6e7ee4bb0d75afbf2ea0f2, type: 3}
   mark: {fileID: 5729697363608328052}
   shadow: {fileID: 8767857850485897996}

@@ -77,6 +77,24 @@ namespace Runecrypt.Tests
             Assert.IsNotNull(bow.FindProperty("arrowPrefab").objectReferenceValue, "anak panah terpasang");
         }
 
+        // M3s2 Task 9: setiap fase skill punya bunyi khas (spec Efek Skill §5.6).
+        [TestCase("DiscThrow", "sfx_disc_throw")]
+        [TestCase("DiscCatch", "sfx_disc_catch")]
+        [TestCase("ScytheCast", "sfx_scythe")]
+        [TestCase("BowDraw", "sfx_bow_draw")]
+        [TestCase("BowFull", "sfx_bow_full")]
+        [TestCase("BowRelease", "sfx_bow_release")]
+        [TestCase("StarFall", "sfx_star_fall")]
+        [TestCase("StarImpact", "sfx_star_impact")]
+        [TestCase("BlazeBurst", "sfx_blaze")]
+        public void SkillProfiles_HaveOwnClips(string profile, string clip)
+        {
+            var p = AssetDatabase.LoadAssetAtPath<FeedbackProfile>("Assets/Runecrypt/Data/Feedback/" + profile + ".asset");
+            Assert.IsNotNull(p, profile);
+            Assert.IsNotNull(p.clips, profile);
+            Assert.IsTrue(p.clips.Any(c => c != null && c.name == clip), profile + " memakai " + clip);
+        }
+
         // M3s2 Task 8: Semburan Api dan Lentera Terbang diganti Cakram Bara dan Bintang Runtuh.
         [Test]
         public void Pool_HasNoRemovedSkills()

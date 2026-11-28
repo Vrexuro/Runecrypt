@@ -92,6 +92,7 @@ namespace Runecrypt.EditorTools
             var burst = M1ActorBuilder.LoadOrCreate<FeedbackProfile>("Assets/Runecrypt/Data/Feedback/BlazeBurst.asset", _ => { });
             burst.shakeTrauma = 0.35f;
             burst.particlePrefab = M1JuiceBuilder.BuildBlazeSparks();
+            M3sSkillBuilder.Sound(burst, "sfx_blaze"); // M3s2: dentum Kobaran
             EditorUtility.SetDirty(burst);
             var blaze = go.AddComponent<BlazeRing>();
             Set(blaze, "lightSource", light.GetComponent<LightSourceBehaviour>());

@@ -5157,7 +5157,7 @@ MonoBehaviour:
   castDelay: 0.08
   sweepSeconds: 0.13
   fadeSeconds: 0.14
-  castProfile: {fileID: 11400000, guid: bd1bf0f8d04e3e446b52caac34dbb9e2, type: 2}
+  castProfile: {fileID: 11400000, guid: 79ee1f280f7953d44bef06302510ac53, type: 2}
   hitProfile: {fileID: 11400000, guid: 0e1aa48e768385a419cd1db2b6ef5bf7, type: 2}
   sweep: {fileID: 4152196623231186141}
   slashPrefab: {fileID: 4769795479843625368, guid: adbfb20288998814b9413bb49fa49ba8, type: 3}

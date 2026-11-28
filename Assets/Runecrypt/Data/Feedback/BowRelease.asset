@@ -19,8 +19,6 @@ MonoBehaviour:
   shakeTrauma: 0.3
   particlePrefab: {fileID: 6006469526519311010, guid: fb0fb5429b5977d42ba69934b05c2ea8, type: 3}
   clips:
-  - {fileID: 8300000, guid: 8b1c4ac235a95ea409ae88b15e0d54ed, type: 3}
-  - {fileID: 8300000, guid: ace2f55a4820b9647b48d39b497fe9a1, type: 3}
-  - {fileID: 8300000, guid: a3b689097448fb8408288b30c53148d5, type: 3}
+  - {fileID: 8300000, guid: eef17f945eb5e9c42848581217fd9849, type: 3}
   volume: 1
   pitchJitter: 0.05

@@ -14,7 +14,7 @@ namespace Runecrypt.Game
         [SerializeField] float fullCharge = 1f, minDamage = 4f, maxDamage = 12f;
         [SerializeField] float perfectWindow = 0.15f, perfectMultiplier = 1.5f;
         [SerializeField] float speed = 14f, range = 12f, moveWhileCharging = 0.5f;
-        [SerializeField] FeedbackProfile releaseProfile, fullProfile;
+        [SerializeField] FeedbackProfile releaseProfile, fullProfile, drawProfile;
         [Header("Visual (anak prefab)")]
         [SerializeField] Transform bow;
         [SerializeField] SpriteRenderer bowSprite, pips;
@@ -32,6 +32,7 @@ namespace Runecrypt.Game
         {
             transform.position = c.Origin;
             if (fullFlash != null) fullFlash.SetActive(false);
+            FeedbackPlayer.Play(drawProfile, c.Origin);
             Hold(c);
             heldPose = PoseOf(c);
             if (heldPose != null) heldPose.SetHand(HandPose.Front, 0.5f);
