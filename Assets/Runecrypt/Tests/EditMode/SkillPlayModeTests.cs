@@ -258,7 +258,7 @@ namespace Runecrypt.Tests
             Assert.IsTrue(relicSpawned);
         }
 
-        // ---------- Task 4: Semburan Api dan Sabit Bara ----------
+        // ---------- Task 4: Sabit Bara (Semburan Api dihapus di M3s2) ----------
         static SkillCast CastAt(Vector2 origin, Vector2 aim) =>
             new SkillCast { Origin = origin, Aim = aim, BurnDuration = 2f, BurnDamagePerTick = 1f };
 
@@ -275,31 +275,16 @@ namespace Runecrypt.Tests
             return go.AddComponent<EnemyShot>();
         }
 
+        // M3s2: Semburan Api dihapus; reaksi api tetap dijaga lewat Cakram Bara.
         [UnityTest]
-        public IEnumerator FlameSpray_HitsInsideConeOnly()
-        {
-            yield return new EnterPlayMode();
-            var front = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 2f, 0f), 50f);
-            var behind = ProjectilePlayModeTests.MakeEnemy(new Vector2(X - 2f, 0f), 50f);
-            var far = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 4f, 0f), 50f);
-            var wide = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 1f, 1.5f), 50f); // 56 derajat dari bidikan
-            Effect<FlameSpray>().Begin(CastAt(new Vector2(X, 0f), Vector2.right));
-            float f = front.CurrentHp, b = behind.CurrentHp, fa = far.CurrentHp, w = wide.CurrentHp;
-            yield return new ExitPlayMode();
-            Assert.AreEqual(45f, f, 1e-3f, "kerucut depan: 5");
-            Assert.AreEqual(50f, b, 1e-3f, "belakang");
-            Assert.AreEqual(50f, fa, 1e-3f, "di luar jarak 3");
-            Assert.AreEqual(50f, w, 1e-3f, "di luar kerucut 60 derajat");
-        }
-
-        [UnityTest]
-        public IEnumerator FlameSpray_FireTriggersSteamOnFrostPuddle()
+        public IEnumerator Disc_FireTriggersSteamOnFrostPuddle()
         {
             yield return new EnterPlayMode();
             Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/FrostPuddle.prefab"),
                 new Vector2(X + 2f, 0f), Quaternion.identity);
             yield return null;
-            Effect<FlameSpray>().Begin(CastAt(new Vector2(X, 0f), Vector2.right));
+            Effect<CinderDisc>().Begin(CastAt(new Vector2(X, 0f), Vector2.right));
+            yield return WaitGameSeconds(0.3f);
             int clouds = Object.FindObjectsByType<SteamCloud>(FindObjectsSortMode.None).Length;
             yield return new ExitPlayMode();
             Assert.AreEqual(1, clouds, "skill berelemen api memicu Uap");
@@ -346,7 +331,8 @@ namespace Runecrypt.Tests
             var extra = new GameObject("ExtraCollider");
             extra.transform.SetParent(enemy.transform, false);
             extra.AddComponent<BoxCollider2D>().size = new Vector2(0.5f, 0.5f);
-            Effect<FlameSpray>().Begin(CastAt(new Vector2(X, 0f), Vector2.right));
+            Effect<CinderDisc>().Begin(CastAt(new Vector2(X, 0f), Vector2.right));
+            yield return WaitGameSeconds(0.3f); // lintasan pergi saja
             float enemyHp = enemy.CurrentHp;
 
             var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 20f));
@@ -359,71 +345,12 @@ namespace Runecrypt.Tests
             bool lit = brazier.IsLit;
             float playerAfter = player.Health.Current;
             yield return new ExitPlayMode();
-            Assert.AreEqual(45f, enemyHp, 1e-3f, "dua collider, satu pukulan");
+            Assert.AreEqual(46f, enemyHp, 1e-3f, "dua collider, satu pukulan per lintasan");
             Assert.IsTrue(lit, "skill api menyalakan Anglo");
             Assert.AreEqual(playerHp, playerAfter, 1e-3f, "tidak pernah mengenai pemain");
         }
 
-        // ---------- Task 5: Lentera Terbang dan Busur Arang ----------
-        static FloatingLantern MakeLantern()
-        {
-            var go = new GameObject("FloatingLantern");
-            go.SetActive(false);
-            var light = new GameObject("Light");
-            light.transform.SetParent(go.transform, false);
-            light.AddComponent<LightSourceBehaviour>();
-            var lantern = go.AddComponent<FloatingLantern>();
-            go.SetActive(true);
-            return lantern;
-        }
-
-        [UnityTest]
-        public IEnumerator Lantern_LightRevealsEnemyNearby()
-        {
-            yield return new EnterPlayMode();
-            var lantern = MakeLantern();
-            lantern.Begin(CastAt(new Vector2(X, 40f), Vector2.right));
-            yield return WaitGameSeconds(0.5f);
-            Vector2 at = lantern.transform.position;
-            bool near = LightFieldHost.Field.IsLit(at + Vector2.up * 2f);
-            bool far = LightFieldHost.Field.IsLit(at + Vector2.up * 5f);
-            bool moved = at.x > X + 0.5f;
-            yield return new ExitPlayMode();
-            Assert.IsTrue(moved, "lentera melayang ke arah bidikan");
-            Assert.IsTrue(near, "cahaya aturan radius 3,5: musuh 2 tile dari lentera Tersingkap");
-            Assert.IsFalse(far);
-        }
-
-        // Review Focus 5: tick lentera tidak mendapat bonus dari cahayanya sendiri.
-        [UnityTest]
-        public IEnumerator Lantern_TickIgnoresOwnLight()
-        {
-            yield return new EnterPlayMode();
-            var enemy = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 0.3f, 60f), 50f);
-            var lantern = MakeLantern();
-            lantern.Begin(CastAt(new Vector2(X, 60f), Vector2.right));
-            float hp = enemy.CurrentHp;
-            yield return new ExitPlayMode();
-            Assert.AreEqual(48f, hp, 1e-3f, "tick pertama: 2, bukan 2,5");
-        }
-
-        // Review akhir Important 1: lentera yang menabrak Anglo (layer Props) tetap menyalakannya sebelum hancur.
-        [UnityTest]
-        public IEnumerator Lantern_HittingBrazier_LightsItBeforeBreaking()
-        {
-            yield return new EnterPlayMode();
-            var brazier = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/Brazier.prefab"),
-                new Vector2(X + 1.6f, 120f), Quaternion.identity).GetComponent<Brazier>();
-            yield return null;
-            var lantern = MakeLantern();
-            lantern.Begin(CastAt(new Vector2(X, 120f), Vector2.right));
-            yield return WaitGameSeconds(1.2f);
-            bool lit = brazier.IsLit, lanternGone = lantern == null;
-            yield return new ExitPlayMode();
-            Assert.IsTrue(lanternGone, "lentera berhenti di benda padat");
-            Assert.IsTrue(lit, "Anglo menyala oleh lentera");
-        }
-
+        // ---------- Task 5: Busur Arang ----------
         static CharcoalBow MakeBow(out Fireball template)
         {
             template = ProjectilePlayModeTests.MakeFireball(new Vector2(X + 500f, 0f), withLight: true);

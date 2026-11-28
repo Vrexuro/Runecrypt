@@ -37,12 +37,8 @@ namespace Runecrypt.EditorTools
             var arrow = BuildArrow();
             var skills = new List<SkillDefinition>
             {
-                Def("SemburanApi", "Semburan Api", "Kerucut api di depan: 5 damage ke setiap musuh dalam 3 tile.",
-                    Rarity.Common, 3f, "skill_spray", BuildSpray(shot)),
                 Def("SabitBara", "Sabit Bara", "Tebasan setengah lingkaran: 7 damage dan menghancurkan serpih es.",
                     Rarity.Common, 4f, "skill_scythe", BuildScythe(Profile("BrazierIgnite"))),
-                Def("LenteraTerbang", "Lentera Terbang", "Bola api lambat yang menerangi sekitarnya; musuh di dalam cahayanya Tersingkap.",
-                    Rarity.Rare, 8f, "skill_lantern", BuildLantern(shot)),
                 Def("BusurArang", "Busur Arang", "Tahan untuk mengisi, lepas untuk anak panah yang menembus semua musuh (4-12 damage).",
                     Rarity.Rare, 5f, "skill_bow", BuildBow(arrow, shot)),
                 Def("BintangRuntuh", "Bintang Runtuh", "Tandai titik bidik; meteor jatuh 0,75 dtk kemudian: 14 damage dalam 2 tile, lalu Bara menerangi kawahnya.",
@@ -107,21 +103,6 @@ namespace Runecrypt.EditorTools
             so.FindProperty("fps").floatValue = fps;
             so.FindProperty("playOnce").boolValue = once;
             so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        // Semburan Api: percikan menyebar dalam kerucut 60 derajat ke kanan lokal (efek diputar ke arah bidik).
-        static GameObject BuildSpray(FeedbackProfile shot)
-        {
-            var go = new GameObject("Skill_SemburanApi");
-            var ps = M1JuiceBuilder.AddSparks(go, 24, 6f, 9f, 0.35f, 0.45f);
-            var shape = ps.shape;
-            shape.shapeType = ParticleSystemShapeType.Circle;
-            shape.arc = 60f;
-            shape.rotation = new Vector3(0f, 0f, -30f);
-            ps.GetComponent<ParticleSystemRenderer>().sortingOrder = EffectOrder;
-            M1JuiceBuilder.AddFlare(go.transform, "#FFB060", 2.5f, 1.8f, 0.15f);
-            Set(go.AddComponent<FlameSpray>(), "castProfile", shot);
-            return Save(go, "Skill_SemburanApi");
         }
 
         // Sabit Bara (M3s2): sapuan berlapis 5 frame (0,13 dtk, radius 28 px ~ 1,8 tile), kilatan, percikan searah
@@ -199,19 +180,6 @@ namespace Runecrypt.EditorTools
         }
 
         public static FeedbackProfile IceTinkProfile() => Feedback("IceTink", 0.03f, 0.05f);
-
-        // Lentera Terbang: bola berdenyut dengan cahaya aturan radius 3,5 dan ekor bara.
-        static GameObject BuildLantern(FeedbackProfile shot)
-        {
-            var go = new GameObject("Skill_LenteraTerbang");
-            Sprite(go, "lantern_orb_0");
-            Flipbook(go, "lantern_orb_", 2, 4f, once: false);
-            var light = M1Builder.MakePointLight("Light", go.transform, "#FFCC66", 3.5f);
-            light.shadowsEnabled = false;
-            M1JuiceBuilder.AddTrail(go);
-            Set(go.AddComponent<FloatingLantern>(), "castProfile", shot);
-            return Save(go, "Skill_LenteraTerbang");
-        }
 
         // Anak panah Busur Arang: Fireball (memadamkan cahayanya sendiri sebelum kena) dengan cahaya 1,5.
         static Fireball BuildArrow()
@@ -555,7 +523,7 @@ namespace Runecrypt.EditorTools
             var glowSr = Sprite(glow, "pickup_glow_0", 1);
             var icon = new GameObject("Icon");
             icon.transform.SetParent(go.transform, false);
-            var iconSr = Sprite(icon, "skill_spray_0", 2);
+            var iconSr = Sprite(icon, "skill_disc_0", 2);
             var pickup = go.AddComponent<SkillPickup>();
             Set(pickup, "icon", iconSr);
             Set(pickup, "glow", glowSr);

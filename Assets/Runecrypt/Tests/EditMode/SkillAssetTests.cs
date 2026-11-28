@@ -15,9 +15,9 @@ namespace Runecrypt.Tests
     {
         const string Data = "Assets/Runecrypt/Data/Skills/";
         const string Prefabs = "Assets/Runecrypt/Prefabs/";
-        static readonly string[] EffectPrefabs = { "Skill_SemburanApi", "Skill_SabitBara", "Skill_LenteraTerbang", "Skill_BusurArang", "CharcoalArrow", "EmberPatch", "Skill_BintangRuntuh", "Skill_CakramBara", "SkillHitSparks", "ArrowStuck", "SlashX", "IceTink" };
-        // Cahaya aturan hanya boleh ada di sini (spec Efek Skill §5.1). Lentera keluar dari daftar di Task 8.
-        static readonly string[] RuleLightAllowed = { "Skill_LenteraTerbang", "CharcoalArrow", "EmberPatch", "ArrowStuck" };
+        static readonly string[] EffectPrefabs = { "Skill_SabitBara", "Skill_BusurArang", "CharcoalArrow", "EmberPatch", "Skill_BintangRuntuh", "Skill_CakramBara", "SkillHitSparks", "ArrowStuck", "SlashX", "IceTink" };
+        // Cahaya aturan hanya boleh ada di sini (spec Efek Skill §5.1).
+        static readonly string[] RuleLightAllowed = { "CharcoalArrow", "EmberPatch", "ArrowStuck" };
 
         static SkillDefinition Def(string name)
         {
@@ -44,9 +44,7 @@ namespace Runecrypt.Tests
                 Assert.IsNotNull(d.icon, name + " punya ikon");
                 Assert.IsNotNull(d.effectPrefab.GetComponent<T>(), name + " memakai " + typeof(T).Name);
             }
-            Check<FlameSpray>("SemburanApi", 3f, Rarity.Common);
             Check<EmberScythe>("SabitBara", 4f, Rarity.Common);
-            Check<FloatingLantern>("LenteraTerbang", 8f, Rarity.Rare);
             Check<CharcoalBow>("BusurArang", 5f, Rarity.Rare);
             Check<FallingStar>("BintangRuntuh", 7f, Rarity.Rare);
             Check<CinderDisc>("CakramBara", 3f, Rarity.Common);
@@ -74,10 +72,17 @@ namespace Runecrypt.Tests
                     Assert.IsNull(flare.GetComponent<LightSourceBehaviour>(), name);
                 }
             }
-            Assert.AreEqual(3.5f, Prefab("Skill_LenteraTerbang").GetComponentInChildren<LightSourceBehaviour>(true).Radius, 1e-4f, "cahaya aturan Lentera");
             Assert.AreEqual(1.5f, Prefab("CharcoalArrow").GetComponentInChildren<LightSourceBehaviour>(true).Radius, 1e-4f, "cahaya anak panah");
             var bow = new SerializedObject(Prefab("Skill_BusurArang").GetComponent<CharcoalBow>());
             Assert.IsNotNull(bow.FindProperty("arrowPrefab").objectReferenceValue, "anak panah terpasang");
+        }
+
+        // M3s2 Task 8: Semburan Api dan Lentera Terbang diganti Cakram Bara dan Bintang Runtuh.
+        [Test]
+        public void Pool_HasNoRemovedSkills()
+        {
+            Assert.IsNull(AssetDatabase.LoadAssetAtPath<SkillDefinition>(Data + "SemburanApi.asset"), "Semburan Api dihapus");
+            Assert.IsNull(AssetDatabase.LoadAssetAtPath<SkillDefinition>(Data + "LenteraTerbang.asset"), "Lentera Terbang dihapus");
         }
 
         // M3s2 Task 7: Kobaran baru (spec Efek Skill §5.5).
@@ -148,7 +153,7 @@ namespace Runecrypt.Tests
             if (closeOnTearDown) opened = EditorSceneManager.OpenScene("Assets/Runecrypt/Scenes/M1_Prototype.unity", OpenSceneMode.Additive);
             var director = opened.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<ArenaDirector>(true)).Single();
             var so = new SerializedObject(director);
-            Assert.AreEqual(6, so.FindProperty("skillPool").arraySize); // M3s2: sementara 5 (T3), lalu 6 (T4), 4 (T8), 5 (T10)
+            Assert.AreEqual(4, so.FindProperty("skillPool").arraySize); // M3s2: sementara 5 (T3), lalu 6 (T4), 4 (T8), 5 (T10)
             Assert.IsNotNull(so.FindProperty("skillPickupPrefab").objectReferenceValue);
         }
     }
