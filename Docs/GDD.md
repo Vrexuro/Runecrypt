@@ -252,21 +252,26 @@ Akibatnya terhadap desain:
 - Cahaya yang menyempit di lapisan lebih dalam dan di fase 2–3 boss membuat pertarungan lebih sulit, bukan hanya lebih gelap.
 - **Cahaya dari musuh yang Terbakar ikut membuatnya Tersingkap** (keputusan user, 17 Nov 2026). Jadi setelah kena bola api pertama, musuh itu Tersingkap selama Terbakar aktif. Tembakan berikutnya mendapat +25%, dan damage Terbakar sendiri menjadi 1,25/detik. Api memang dirancang "menandai" sasarannya. Kalau di uji seru (bagian 13) damage api terasa terlalu kuat, angka yang disetel adalah damage dasar atau bonus Tersingkap, bukan aturan ini.
 - **Anglo** (M2.5, spec `Docs/specs/2026-11-24-isi-makam-design.md`) adalah sumber cahaya lingkungan. Anglo menyala kalau terkena Bola Api atau Kobaran, lalu menerangi radius 2,5 tile sampai ruangan dimulai ulang. Musuh di dekatnya jadi Tersingkap dan kehilangan bonus kecepatan gelap. Reaksi tidak menyalakan Anglo. Nisan, pilar, dan sarkofagus memotong cahaya seperti dinding.
+- **Bara** (M3s2, spec `Docs/specs/2026-11-27-efek-skill-design.md`) adalah sumber cahaya aturan kecil di lantai: radius 1,5 tile selama 2–2,5 detik. Bara muncul dari anak panah Busur Arang yang menancap di dinding dan dari kawah Bintang Runtuh, sehingga musuh di dekatnya Tersingkap.
+- **Pengecualian aturan 2 untuk Naga Timur** (keputusan user, 27 Nov 2026). Naga tetap mendahulukan musuh yang terang dalam 7 tile, termasuk musuh yang Terbakar. Kalau tidak ada yang terang, naga mengejar musuh terdekat walaupun gelap. Gigitan ke musuh gelap tetap tanpa bonus +25%, jadi menerangi musuh lebih dulu tetap lebih menguntungkan. Naga tidak punya cahaya aturan sendiri.
 - **Pengecualian: kilatan efek** (M2.6). Kilatan moncong, kilatan di titik kena, dan kilatan besar Kobaran memakai Light2D tanpa bayangan dan **tidak** dihitung sebagai sumber cahaya aturan, sama seperti kilatan efek mati di M1.5. Durasinya paling lama 0,2 detik. Kalau ikut aturan, setiap tembakan akan menyingkap musuh di titik kena dan ketegangan gelap hilang *(keputusan Claude)*.
 
-### 5.6 Skill Senjata (M3s)
-Adaptasi senjata Soul Knight menjadi **skill tambahan ber-cooldown** (keputusan user, 26 Nov 2026; spec `Docs/specs/2026-11-26-skill-senjata-design.md`).
+### 5.6 Skill Senjata (M3s, efek M3s2)
+Adaptasi senjata Soul Knight menjadi **skill tambahan ber-cooldown** (keputusan user, 26 Nov 2026; spec `Docs/specs/2026-11-26-skill-senjata-design.md`). Efeknya dikembangkan di M3s2 (27 Nov 2026; spec `Docs/specs/2026-11-27-efek-skill-design.md`): setiap skill mengikuti urutan **tanda singkat → aksi tebal → kena → sisa yang memudar**, dengan referensi gaya Soul Knight dan Soul Knight Prequel, tetapi gambar dan namanya orisinal.
 - **Dua slot:** Q/LT dan E/LB. Bola api tetap serangan dasar tanpa cooldown, Kobaran tetap skill bawaan class.
-- **Semua skill berelemen api** (keputusan user). Variasi datang dari bentuk serangan dan cahaya, jadi aturan "elemen kedua datang dari ruangan dan musuh" tetap berlaku. Semua hit skill bisa memicu Uap dan menyalakan Anglo.
+- **Semua skill berelemen api** (keputusan user). Variasi datang dari bentuk serangan dan cahaya, jadi aturan "elemen kedua datang dari ruangan dan musuh" tetap berlaku. Semua hit skill bisa memicu Uap; Cakram, Sabit, Busur, dan Bintang menyalakan Anglo dan memecahkan Guci, sedangkan Naga hanya menggigit musuh.
 - **Mengambil dan menukar:** slot kosong langsung terisi. Kalau kedua slot penuh, tekan Q atau E sambil berdiri di atas pickup untuk menukar; skill lama jatuh di tempat, dan tombol itu baru memakai skill lagi setelah dilepas. Pickup yang tidak diambil hilang saat ruangan berikutnya dimulai.
-- **Cooldown mengikuti skill, bukan slot.** Skill hanya memakai stat Terbakar dari relic, tidak stat bola api lain. Cahaya skill tidak menyingkap sasarannya sendiri, sama seperti bola api *(keputusan Claude)*.
+- **Cooldown mengikuti skill, bukan slot.** Skill hanya memakai stat Terbakar dari relic, tidak stat bola api lain. Cahaya skill tidak menyingkap sasarannya sendiri *(keputusan Claude)*.
+- **Pose casting** memakai geser dan mampat sprite pemain ditambah titik tangan menyala, tanpa frame sprite baru *(keputusan Claude)*.
+- Semburan Api dan Lentera Terbang (M3s) diganti Cakram Bara dan Bintang Runtuh atas keputusan user di M3s2.
 
-| Skill | Kelangkaan | Cooldown | Bentuk dan angka *(keputusan Claude, disetel saat playtest)* |
+| Skill | Kelangkaan | Cooldown | Bentuk, angka, dan efek *(angka keputusan Claude, disetel saat playtest)* |
 |---|---|---|---|
-| **Semburan Api** | Umum | 3 dtk | Kerucut 60° sejauh 3 tile, 5 damage ke setiap sasaran |
-| **Sabit Bara** | Umum | 4 dtk | Tebasan 180° radius 1,8 tile, 7 damage, menghancurkan serpih es musuh |
-| **Lentera Terbang** | Langka | 8 dtk | Bola lambat (2,5 tile/dtk, 6 tile), cahaya aturan radius 3,5 yang menyingkap musuh, 2 damage tiap 0,5 dtk |
-| **Busur Arang** | Langka | 5 dtk | Ditahan sampai 1 dtk (gerak 50%), dilepas: anak panah tembus semua, 4–12 damage, cahaya 1,5 |
+| **Cakram Bara** | Umum | 3 dtk | Lempar 0,1 dtk; cakram berputar pergi 6 tile, berhenti di dinding, lalu kembali ke tangan menembus dinding. 4 damage saat pergi dan 4 lagi saat kembali. Percikan dari ujung pisau, kilat saat ditangkap |
+| **Sabit Bara** | Umum | 4 dtk | Ancang-ancang 0,08 dtk, tebasan 180° radius 1,8 tile, 7 damage, hit-stop 0,07 dtk, sayatan X. Serpih es musuh pecah dengan kilat "tink" kebiruan |
+| **Busur Arang** | Langka | 5 dtk | Ditahan (gerak 50%): busur bara mengikuti bidikan, tiga titik muatan di atas kepala, kilat saat penuh. Dilepas: anak panah tembus semua, 4–12 damage; **Tembakan Sempurna** 18 bila dilepas ≤ 0,15 dtk setelah penuh. Panah yang menancap di dinding menjadi Bara |
+| **Bintang Runtuh** | Langka | 7 dtk | Tanda di titik bidik (1,5–7 tile, berhenti sebelum dinding) selama 0,75 dtk dengan hitung mundur, meteor jatuh: 14 damage dalam 2 tile, hit-stop terlama, kawah dan lahar, lalu Bara 2,5 dtk |
+| **Naga Timur** | Epik | 10 dtk | Rune di bawah kaki 0,25 dtk, lalu naga bertanduk dan berkaki empat terbang 3,2 dtk dalam 5 tile dari pemain, memburu musuh terang (atau terdekat bila tidak ada yang terang): 3 damage tiap gigitan |
 
 ---
 
@@ -339,6 +344,7 @@ Keputusan user, 18 Nov 2026. Detail lengkap ada di `Docs/specs/2026-11-18-peti-p
   - Squash and stretch dan dissolve belum dibuat.
 - **Kit makam (M2.5):** variasi lantai (biasa ±70%, retak, berlumut, ada tulang, rune pudar), overlay dinding atas (relung berisi tengkorak, obor padam, bata retak), dekorasi lepas (sarang laba-laba, rantai, tulang, panji, lilin padam), debu yang hanya tampak di area terang, dan suara ambien makam. Benda yang bisa dipakai: Anglo (saat padam, bara kecil unlit berkedip di atasnya sebagai petunjuk, tanpa cahaya aturan; satu Anglo sudah berada di dalam cahaya awal pemain), Guci Abu (pecah, peluang 15% menjatuhkan Bara Pemulih +1 HP), serta nisan, sarkofagus, dan pilar sebagai tempat berlindung.
 - **Efek heboh yang tetap terbaca (M2.6):** tembakan memberi kilatan moncong dan ekor bara; bola api yang kena memberi semburan bara dan kilatan; Kobaran memberi cincin api tebal, kilatan besar, guncangan sedang, dan percikan ke segala arah. Aturannya: efek visual pemain hilang dalam ±0,4 detik; efek padat tidak lebih besar dari radius serangannya; kilatan cahaya ≤ 0,2 detik tanpa bayangan (bagian 5.5); **mata musuh dan telegraph selalu digambar di atas semua efek pemain** (sorting order 10, efek pemain ≤ 5); jumlah partikel dibatasi.
+- **Efek skill (M3s2):** aturan keterbacaan M2.6 direvisi. Kilatan ≤ 0,2 dtk; efek aksi ≤ 0,4 dtk dengan order ≤ 5; objek hidup (cakram, naga, meteor, anak panah) mengikuti umurnya; **sisa di lantai** (Bara, kawah, lingkar hangus, panah tertancap, asap) boleh sampai 3 dtk asalkan gelap atau redup dan berada di order ≤ 1. Musuh yang Terbakar memakai ikon api kecil di atas kepala. Kobaran kini memakai gelombang kejut putih, cincin lidah api, dan lingkar hangus.
 - **Penghalang setengah tinggi (M4):** nisan rendah menahan gerak tetapi bisa ditembus tembakan; pilar dan sarkofagus menahan semuanya.
 - **Keterbacaan:** benda yang bisa dipakai punya garis terang 1 piksel di sisi atas dan bentuk lebih gemuk; dekorasi lebih gelap dan rata tanpa garis terang. Tidak ada merah terang selain mata musuh.
 
@@ -346,6 +352,7 @@ Keputusan user, 18 Nov 2026. Detail lengkap ada di `Docs/specs/2026-11-18-peti-p
 SFX sintesis lewat script Python sudah dicoba dan dinilai kurang (17 Nov 2026), jadi **SFX memakai paket gratis berlisensi CC0**. Script `ArtSource/scripts/make_sfx_cc0.py` hanya memotong, mencampur, dan menormalkan file CC0 mentah. Sumber dan lisensinya dicatat di bagian kredit (§14). Musik belum ditentukan.
 - **SFX:** tembakan api, kena musuh, Kobaran, dash, Uap (desis), Ledakan Cahaya (dentum dan dengung), musuh mati, pintu jeruji turun/naik, pengambilan relic, level-up, detak jantung saat HP rendah, langkah dari arah gelap.
 - **Musik:** dengung ambient gelap berlapis untuk eksplorasi, lapisan perkusi saat pintu terkunci, tema boss yang intens, dan musik singkat di layar akhir.
+- **SFX skill (M3s2):** setiap fase skill punya bunyi khas yang disintesis lewat `ArtSource/scripts/make_sfx_skills.py` (numpy, tanpa unduhan): lempar dan tangkap cakram, sabetan, tarik, "ting", dan lepas busur, desing jatuh dan dentum meteor, raung dan gigitan naga, serta dentum Kobaran. Kalau di playtest terasa kurang, diganti bahan CC0 seperti SFX lain.
 - Booth expo memakai headphone.
 
 ---
@@ -432,6 +439,8 @@ Catatan untuk tim: dengan 20 menit per run, satu laptop booth melayani sekitar 3
 
 **Ditambahkan 26 Nov 2026:** skill senjata M3s (4 skill api, 2 slot), dikerjakan sebelum M3b. Skill ke-5 Api Hitam masuk daftar "jika waktu cukup".
 
+**Diubah 27 Nov 2026 (M3s2):** pool skill menjadi 5 (Cakram Bara, Sabit Bara, Busur Arang, Bintang Runtuh, Naga Timur) dengan efek baru. Naga Timur dikerjakan terakhir dan bisa dikeluarkan dari pool lewat data kalau tidak terbaca sebagai naga.
+
 **Jika waktu cukup (berurutan):** Shrine dan relic terkutuk → class kedua (Frost Warden) dan reaksi Shatter → Shop → 30 relic → Stormcaller → co-op lokal 2 pemain → lantai kedua dengan tema baru.
 
 **Tim (5 orang)**
@@ -481,6 +490,8 @@ Playtest dilakukan minimal sekali seminggu setelah prototipe jalan, terutama di 
 | 25 Nov 2026 | User (anggota tim) | M2.5 Isi Makam (`feature/m2-5-isi-makam`), diuji bersama M2.6 | (2) User sengaja menyalakan Anglo karena tahu Anglo ada, tetapi pemain yang tidak tahu kemungkinan tidak menemukannya. Pertanyaan (1), (3), dan (4) dijawab lewat uji M2.6. | Bara petunjuk unlit berkedip di atas Anglo padam, tanpa Light2D sehingga aturan cahaya tidak berubah, dan satu Anglo dipindah ke (2,5; −1,5), di dalam cahaya awal pemain (spec `2026-11-25-petunjuk-anglo-design.md`) | Belum diuji dengan pemain baru |
 | 25 Nov 2026 | User (anggota tim) | M2.6 Skala dan Efek (`feature/m2-6-skala-dan-efek`) | (1)(2) Kesan arena dan efek sudah lebih baik dari sebelumnya, tetapi masih jauh dibanding Soul Knight. (3) Belum dijawab. | Belum diputuskan; perlu dirinci bagian mana yang paling terasa beda (jumlah dan ragam musuh, senjata dan skill, kepadatan efek, atau isi ruangan) | Belum diuji ulang |
 | 26 Nov 2026 | User (anggota tim) | M3a Musuh Baru dan Sisi Es (`feature/m3a-musuh-es`) | "Sejauh ini sudah oke." Tidak ada masalah yang dilaporkan. Usulan baru dari user: item seperti senjata ala Soul Knight (dibahas lewat brainstorming). | Tidak ada perbaikan | — |
+| 27 Nov 2026 | User (anggota tim) | M3s Skill Senjata, dibahas lewat mockup efek | Efek skill masih tipis; "jangan cuma heboh, tapi juga keren". Semburan Api dan Lentera Terbang kurang bagus. Naga versi pertama terlihat seperti cacing | M3s2 Efek Skill: bahasa efek tanda-aksi-kena-sisa, Cakram Bara dan Bintang Runtuh menggantikan dua skill, Naga Timur (Epik) berbentuk naga, SFX khas | Menunggu uji M3s2 |
+| *(menunggu)* | User | M3s2 Efek Skill (`feature/m3s2-efek-skill`) | Pertanyaan: (1) apakah tiap skill terasa keren dan berbeda; (2) apakah Naga Timur terbaca sebagai naga; (3) apakah Tembakan Sempurna terasa; (4) apakah Bintang Runtuh terlalu kuat; (5) apakah SFX sintesis cukup | | |
 | *(menunggu)* | User | M3s Skill Senjata (`feature/m3s-skill-senjata`) | Pertanyaan: (1) apakah keempat skill terasa berbeda satu sama lain; (2) apakah menukar skill dengan Q/E jelas; (3) apakah Kobaran tetap dipakai; (4) apakah game terasa lebih seru dibanding M3a | | |
 | | | | | | |
 
@@ -504,7 +515,8 @@ Usulan desain dari sesi baseline (belum diputuskan, dibahas lewat brainstorming)
 | 0.8 | 26 Nov 2026 | Seed run: semua keacakan isi run dari satu seed dengan stream per sistem, kode seed 8 karakter dengan checksum, seed tampil di HUD (input seed oleh pemain menyusul). Perbaikan bug: musuh memutari penghalang alih-alih macet mengejar garis lurus |
 | 0.9 | 26 Nov 2026 | M3a Musuh Baru dan Sisi Es: Pelita Sesat (menukik bertelegraph) dan Biarawan Beku (serpih es, genangan saat mati), muatan elemen musuh 4 dtk, Kristal Es yang pecah melukai musuh, gelombang campuran dari budget, relic Mahkota Asap, sprite dari codeart2d |
 | 1.0 | 26 Nov 2026 | M3s Skill Senjata: dua slot skill berelemen api (Q/LT, E/LB) dengan cooldown per skill, empat skill (Semburan Api, Sabit Bara, Lentera Terbang, Busur Arang), pickup dan menukar skill, hadiah ruangan bergantian skill dan relic, sprite codeart2d |
-**Kredit aset:** semua sprite dibuat sendiri lewat script Python. Sejak 25 Nov 2026 sprite baru (petunjuk Anglo, musuh M3a, Kristal Es, serpih es, efek mati, ikon dan efek skill senjata M3s) digambar lewat kode dengan skill codeart2d dari [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (MIT), tanpa model gambar; spesifikasinya di `ArtSource/codeart/`. SFX memakai paket berikut, semuanya berlisensi CC0 (domain publik), dipotong dan dicampur lewat `ArtSource/scripts/make_sfx_cc0.py`:
+| 1.1 | 27 Nov 2026 | M3s2 Efek Skill: bahasa efek tanda-aksi-kena-sisa, pool 5 skill (Cakram Bara dan Bintang Runtuh menggantikan Semburan Api dan Lentera Terbang, Naga Timur Epik), Tembakan Sempurna, Bara sebagai cahaya aturan kecil, pengecualian aturan 2 untuk Naga, pose casting, efek Kobaran baru, aturan keterbacaan untuk sisa di lantai, SFX skill sintesis |
+**Kredit aset:** semua sprite dibuat sendiri lewat script Python. Sejak 25 Nov 2026 sprite baru (petunjuk Anglo, musuh M3a, Kristal Es, serpih es, efek mati, ikon dan efek skill senjata M3s dan M3s2) digambar lewat kode dengan skill codeart2d dari [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (MIT), tanpa model gambar; spesifikasinya di `ArtSource/codeart/`. SFX memakai paket berikut, semuanya berlisensi CC0 (domain publik), dipotong dan dicampur lewat `ArtSource/scripts/make_sfx_cc0.py`:
 
 | Paket | Pembuat | Lisensi | Dipakai untuk |
 |---|---|---|---|
