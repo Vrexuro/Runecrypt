@@ -381,7 +381,89 @@ def blaze_scorch():
     write("blaze_scorch", [g], fps=1, loop=False)
 
 
-ASSETS = {f.__name__: f for f in [blaze_tongues, blaze_shock, blaze_scorch,
+# ---------- Task 10: Naga Timur ----------
+_HEAD_OPEN = [
+    "...hh.......",
+    "....eh......",
+    "..kkkkkk....",
+    ".kooyyookkk.",
+    "koowWoooooook"[:12],
+    "kooyyyoooook",
+    ".kooRRww.w..",
+    "..kkRoooook.",
+    "....kkkkk...",
+]
+_HEAD_SHUT = _HEAD_OPEN[:6] + [".kooRRwwwwk.", "..kkRoooook.", "....kkkkk..."]
+
+
+def dragon_head():
+    # Menghadap kanan: tanduk ke belakang, mata putih panas, rahang terbuka bergigi (frame 0) / tertutup (frame 1).
+    write("dragon_head", [_HEAD_OPEN, _HEAD_SHUT], fps=6)
+
+
+def dragon_seg():
+    # 4 ukuran ruas (radius 3 / 2,5 / 2 / 1,5), kuning dekat kepala -> merah tua di ekor, perut terang di bawah.
+    frames = []
+    for r, body, belly in ((3, "e", "y"), (2.5, "o", "y"), (2, "r", "o"), (1.5, "R", "r")):
+        g = Grid(7, 7)
+        g.disc(3, 3, r + 1, "k")
+        g.disc(3, 3, r, body)
+        g.px(3, 3 + max(1, int(r)) - 1, belly)
+        g.px(3, 3 - max(1, int(r)) + 1, "R" if body != "R" else "k")  # sisik gelap di punggung
+        if r >= 2:  # duri api di punggung (atas sprite = sisi kiri arah gerak)
+            g.px(3, 0, "y")
+            g.px(2, 1, "o")
+        frames.append(g)
+    write("dragon_seg", frames, fps=1, loop=False)
+
+
+def dragon_leg():
+    write("dragon_leg", [
+        ["..y..", "..y..", ".yoy.", "w.y.w", "..w.."],
+        ["..y..", ".y...", ".yoy.", "w.y..", "...ww"],
+    ], fps=8)
+
+
+def dragon_tail():
+    # Jumbai api tiga cabang menghadap kiri (ekor), berkedip.
+    frames = []
+    for f in range(3):
+        g = Grid(8, 7)
+        for k, dy in enumerate((-2, 0, 2)):
+            L = 4 + ((k + f) % 3)
+            for j in range(L):
+                ch = "y" if j < 1 else "o" if j < 3 else "r"
+                g.px(7 - j, 3 + dy * j / max(1, L - 1), ch)
+        frames.append(g)
+    write("dragon_tail", frames, fps=10)
+
+
+def target_mark():
+    frames = []
+    for f in range(2):
+        g = Grid(18, 20)
+        o = f  # berdenyut keluar
+        for cx, cy, sx, sy in ((o, o, 1, 1), (17 - o, o, -1, 1), (o, 19 - o, 1, -1), (17 - o, 19 - o, -1, -1)):
+            for j in range(3):
+                g.px(cx + sx * j, cy, "y")
+                g.px(cx, cy + sy * j, "y")
+        frames.append(g)
+    write("target_mark", frames, fps=8)
+
+
+def skill_dragon():
+    g = Grid(16, 16)
+    pts = [(3 + i, 11 - 3 * math.sin(i / 2.2)) for i in range(9)]
+    for i, (x, y) in enumerate(reversed(pts)):
+        g.disc(x, y, 1.6 if i > 4 else 2, "k")
+    for i, (x, y) in enumerate(reversed(pts)):
+        g.disc(x, y, 0.9 if i > 4 else 1.3, "R" if i < 3 else "o" if i < 6 else "y")
+    g.px(12, 5, "W"); g.px(13, 6, "w"); g.px(11, 3, "h"); g.px(10, 2, "h")
+    write("skill_dragon", [g])
+
+
+ASSETS = {f.__name__: f for f in [dragon_head, dragon_seg, dragon_leg, dragon_tail, target_mark, skill_dragon,
+                                   blaze_tongues, blaze_shock, blaze_scorch,
                                    burn_icon, ember_patch, hand_glow,
                                    skill_star, star_mark, meteor, crater, star_shock, star_shadow,
                                    skill_disc, cinder_disc,

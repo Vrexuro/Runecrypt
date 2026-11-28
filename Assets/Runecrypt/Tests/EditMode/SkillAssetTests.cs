@@ -15,7 +15,7 @@ namespace Runecrypt.Tests
     {
         const string Data = "Assets/Runecrypt/Data/Skills/";
         const string Prefabs = "Assets/Runecrypt/Prefabs/";
-        static readonly string[] EffectPrefabs = { "Skill_SabitBara", "Skill_BusurArang", "CharcoalArrow", "EmberPatch", "Skill_BintangRuntuh", "Skill_CakramBara", "SkillHitSparks", "ArrowStuck", "SlashX", "IceTink" };
+        static readonly string[] EffectPrefabs = { "Skill_SabitBara", "Skill_BusurArang", "CharcoalArrow", "EmberPatch", "Skill_BintangRuntuh", "Skill_CakramBara", "SkillHitSparks", "ArrowStuck", "SlashX", "IceTink", "Skill_NagaTimur" };
         // Cahaya aturan hanya boleh ada di sini (spec Efek Skill §5.1).
         static readonly string[] RuleLightAllowed = { "CharcoalArrow", "EmberPatch", "ArrowStuck" };
 
@@ -48,6 +48,7 @@ namespace Runecrypt.Tests
             Check<CharcoalBow>("BusurArang", 5f, Rarity.Rare);
             Check<FallingStar>("BintangRuntuh", 7f, Rarity.Rare);
             Check<CinderDisc>("CakramBara", 3f, Rarity.Common);
+            Check<EmberDragon>("NagaTimur", 10f, Rarity.Epic);
         }
 
         // Spec Efek Skill §5.2 (revisi M2.6 §5.4): aksi singkat, sisa di lantai boleh lama tapi di lapisan bawah,
@@ -171,7 +172,7 @@ namespace Runecrypt.Tests
             if (closeOnTearDown) opened = EditorSceneManager.OpenScene("Assets/Runecrypt/Scenes/M1_Prototype.unity", OpenSceneMode.Additive);
             var director = opened.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<ArenaDirector>(true)).Single();
             var so = new SerializedObject(director);
-            Assert.AreEqual(4, so.FindProperty("skillPool").arraySize); // M3s2: sementara 5 (T3), lalu 6 (T4), 4 (T8), 5 (T10)
+            Assert.AreEqual(5, so.FindProperty("skillPool").arraySize); // M3s2: sementara 5 (T3), lalu 6 (T4), 4 (T8), 5 (T10)
             Assert.IsNotNull(so.FindProperty("skillPickupPrefab").objectReferenceValue);
         }
     }

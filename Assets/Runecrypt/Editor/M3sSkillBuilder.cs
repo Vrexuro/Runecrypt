@@ -45,6 +45,8 @@ namespace Runecrypt.EditorTools
                     Rarity.Rare, 7f, "skill_star", BuildStar()),
                 Def("CakramBara", "Cakram Bara", "Lempar cakram api yang kembali ke tangan: 4 damage saat pergi dan 4 lagi saat kembali.",
                     Rarity.Common, 3f, "skill_disc", BuildDisc()),
+                Def("NagaTimur", "Naga Timur", "Panggil naga api yang memburu musuh terang (atau terdekat) selama 3 dtk: 3 damage tiap gigitan.",
+                    Rarity.Epic, 10f, "skill_dragon", BuildDragon()),
             };
             var a = new Assets { skills = skills, pickup = BuildPickup(Profile("EmberPickup")) };
             AssetDatabase.SaveAssets();
@@ -158,6 +160,86 @@ namespace Runecrypt.EditorTools
             so.FindProperty("startScale").floatValue = startScale;
             so.FindProperty("targetScale").floatValue = targetScale;
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetArray(Object target, string field, Object[] values)
+        {
+            var so = new SerializedObject(target);
+            var arr = so.FindProperty(field);
+            arr.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Naga Timur (M3s2, spec Efek Skill §5.4): kepala bertanduk, 14 ruas, 4 kaki, ekor berjumbai, kumis, surai.
+        static GameObject BuildDragon()
+        {
+            var go = new GameObject("Skill_NagaTimur");
+            var rune = Child(go, "Rune");
+            rune.transform.localScale = Vector3.one * 0.45f;
+            Sprite(rune, "star_mark_0", 2);
+            Flipbook(rune, "star_mark_", 4, 4f / 0.25f, once: true);
+            rune.SetActive(false);
+
+            var head = Child(go, "Head");
+            Sprite(head, "dragon_head_0", 5);
+            Flipbook(head, "dragon_head_", 2, 6f, once: false);
+            VisualLight(head.transform, "Light", "#FFB060", 1.6f, 0.8f);
+            var mane = AddBurst(Child(head, "Mane"), 0, 0.6f, 1.4f, 0.2f, 0.3f, 0.08f, "#FFF3B0", "#FF5A1F", -0.3f, EffectOrder, 0.12f);
+            mane.transform.localPosition = new Vector3(-0.2f, 0.12f, 0f);
+            var mm = mane.main;
+            mm.loop = true;
+            var me = mane.emission;
+            me.SetBursts(new ParticleSystem.Burst[0]);
+            me.rateOverTime = 30f;
+
+            var segs = new SpriteRenderer[14];
+            for (int i = 0; i < segs.Length; i++)
+                segs[i] = Sprite(Child(go, "Seg" + i), "dragon_seg_" + (i < 4 ? 0 : i < 8 ? 1 : i < 11 ? 2 : 3), EffectOrder);
+            var legs = new Transform[4];
+            for (int i = 0; i < legs.Length; i++)
+            {
+                var leg = Child(go, "Leg" + i);
+                Sprite(leg, "dragon_leg_0", 3);
+                Flipbook(leg, "dragon_leg_", 2, 8f, once: false);
+                legs[i] = leg.transform;
+            }
+            var tail = Child(go, "Tail");
+            Sprite(tail, "dragon_tail_0", EffectOrder);
+            Flipbook(tail, "dragon_tail_", 3, 10f, once: false);
+            var whiskers = new LineRenderer[2];
+            for (int i = 0; i < 2; i++)
+            {
+                var lr = Child(go, "Whisker" + i).AddComponent<LineRenderer>();
+                lr.positionCount = 5;
+                lr.useWorldSpace = true;
+                lr.widthMultiplier = 1f / 16f;
+                lr.sharedMaterial = Unlit;
+                lr.startColor = lr.endColor = M1Builder.Hex("#FFE7A0");
+                lr.sortingOrder = 5;
+                whiskers[i] = lr;
+            }
+            var mark = Child(go, "Target");
+            Sprite(mark, "target_mark_0", 5);
+            Flipbook(mark, "target_mark_", 2, 8f, once: false);
+            mark.SetActive(false);
+
+            var dragon = go.AddComponent<EmberDragon>();
+            Set(dragon, "head", head.transform);
+            Set(dragon, "tail", tail.transform);
+            Set(dragon, "rune", rune);
+            Set(dragon, "targetMark", mark);
+            Set(dragon, "segmentBurst", HitSparksPrefab);
+            SetArray(dragon, "segments", segs);
+            SetArray(dragon, "legs", legs);
+            SetArray(dragon, "whiskers", whiskers);
+            Set(dragon, "summonProfile", Sound(Feedback("DragonSummon", 0f, 0.15f), "sfx_dragon_summon"));
+            Set(dragon, "biteProfile", Sound(HitFeedback("DragonBite", 0.035f, 0.14f), "sfx_dragon_bite"));
+            var end = Feedback("DragonEnd", 0f, 0.2f);
+            end.particlePrefab = HitSparksPrefab;
+            EditorUtility.SetDirty(end);
+            Set(dragon, "endProfile", end);
+            return Save(go, "Skill_NagaTimur");
         }
 
         static GameObject BuildSlash()

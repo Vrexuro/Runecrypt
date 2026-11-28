@@ -52,6 +52,12 @@ DEST = {
     "blaze_tongues": ART / "Skills",
     "blaze_shock": ART / "Skills",
     "blaze_scorch": ART / "Skills",
+    "dragon_head": ART / "Skills",
+    "dragon_seg": ART / "Skills",
+    "dragon_leg": ART / "Skills",
+    "dragon_tail": ART / "Skills",
+    "target_mark": ART / "Skills",
+    "skill_dragon": ART / "Skills",
 }
 
 
