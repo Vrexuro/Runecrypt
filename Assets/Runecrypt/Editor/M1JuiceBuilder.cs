@@ -144,7 +144,7 @@ namespace Runecrypt.EditorTools
         internal static GameObject BuildBlazeSparks()
         {
             var go = new GameObject("BlazeSparks");
-            var ps = AddSparks(go, 18, 5f, 8f, 0.35f, 0.4f);
+            var ps = AddSparks(go, 44, 5f, 9f, 0.35f, 0.4f); // M3s2: 44 percikan memancar
             var shape = ps.shape;
             shape.radius = 0.5f;
             return Save(go, "BlazeSparks");

@@ -200,10 +200,13 @@ namespace Runecrypt.Tests
         {
             foreach (var name in PlayerEffects)
             {
+                // M3s2 (spec Efek Skill §5.2): sisa di lantai (order <= 1) boleh lebih lama dari 0,4 dtk.
                 foreach (var ps in Fx(name).GetComponentsInChildren<ParticleSystem>(true))
-                    Assert.LessOrEqual(ps.main.startLifetime.constantMax, 0.4f, name + "/" + ps.name);
+                    if (ps.GetComponent<ParticleSystemRenderer>().sortingOrder > 1)
+                        Assert.LessOrEqual(ps.main.startLifetime.constantMax, 0.4f, name + "/" + ps.name);
                 foreach (var fade in Fx(name).GetComponentsInChildren<ExpandFade>(true))
-                    Assert.LessOrEqual(Serialized(fade, "duration"), 0.4f, name + "/" + fade.name);
+                    if (fade.GetComponent<SpriteRenderer>().sortingOrder > 1)
+                        Assert.LessOrEqual(Serialized(fade, "duration"), 0.4f, name + "/" + fade.name);
             }
         }
 

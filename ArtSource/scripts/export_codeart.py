@@ -52,6 +52,9 @@ DEST = {
     "scythe_sweep": ART / "Skills",
     "slash_x": ART / "Skills",
     "ice_tink": ART / "Skills",
+    "blaze_tongues": ART / "Skills",
+    "blaze_shock": ART / "Skills",
+    "blaze_scorch": ART / "Skills",
 }
 
 

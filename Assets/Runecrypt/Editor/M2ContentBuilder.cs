@@ -82,17 +82,8 @@ namespace Runecrypt.EditorTools
         static BlazeRing BuildBlaze()
         {
             var go = new GameObject("BlazeRing");
-            var ring = new GameObject("Ring");
-            ring.transform.SetParent(go.transform, false);
-            var sr = ring.AddComponent<SpriteRenderer>();
-            sr.sprite = Sprite("blaze_ring");
-            sr.sharedMaterial = Mat(UnlitMat);
-            sr.sortingOrder = 4;
-            var fade = ring.AddComponent<ExpandFade>();
-            var so = new SerializedObject(fade);
-            so.FindProperty("duration").floatValue = 0.25f;
-            so.FindProperty("targetScale").floatValue = 5f / 3f; // sprite 48 px = 3 unit
-            so.ApplyModifiedPropertiesWithoutUndo();
+            // M3s2 (spec Efek Skill §5.5): lidah api, gelombang kejut, lingkar hangus, asap, bara sisa.
+            M3sSkillBuilder.DressBlaze(go);
 
             var light = M1Builder.MakePointLight("Light", go.transform, "#FF8A3D", 4.5f);
             light.gameObject.SetActive(false); // dinyalakan BlazeRing.Init sebelum damage
@@ -105,6 +96,9 @@ namespace Runecrypt.EditorTools
             var blaze = go.AddComponent<BlazeRing>();
             Set(blaze, "lightSource", light.GetComponent<LightSourceBehaviour>());
             Set(blaze, "burstProfile", burst);
+            var lso = new SerializedObject(blaze);
+            lso.FindProperty("lifetime").floatValue = 1.8f; // M3s2: lingkar hangus 1,6 dtk ikut objek ini
+            lso.ApplyModifiedPropertiesWithoutUndo();
             return Save(go, "BlazeRing").GetComponent<BlazeRing>();
         }
 

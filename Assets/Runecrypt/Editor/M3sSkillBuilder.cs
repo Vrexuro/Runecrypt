@@ -147,6 +147,38 @@ namespace Runecrypt.EditorTools
             return Save(go, "Skill_SabitBara");
         }
 
+        // Kobaran (M3s2, spec Efek Skill §5.5): sprite 96 px dengan cincin di radius 40 px = 2,5 tile (skala 1).
+        public static void DressBlaze(GameObject go)
+        {
+            var tongues = Child(go, "Tongues");
+            Sprite(tongues, "blaze_tongues_0", EffectOrder);
+            Flipbook(tongues, "blaze_tongues_", 3, 24f, once: false);
+            Fade(tongues, 0.35f, 0.25f, 1f);
+            var shock = Child(go, "Shock");
+            Sprite(shock, "blaze_shock_0", EffectOrder);
+            Fade(shock, 0.22f, 0.15f, 1.05f);
+            var scorch = Child(go, "Scorch");
+            Sprite(scorch, "blaze_scorch_0", RemnantOrder);
+            Fade(scorch, 1.6f, 1f, 1f);
+            foreach (var ps in new[] {
+                AddBurst(Child(scorch, "Embers"), 24, 0.05f, 0.2f, 0.8f, 1.4f, 0.07f, "#FFD060", "#FF7A2A", 0f, RemnantOrder, 2.5f),
+                AddBurst(Child(scorch, "Smoke"), 18, 0.3f, 0.7f, 0.7f, 0.9f, 0.45f, "#4A4048", "#2A2428", -0.1f, RemnantOrder, 2.5f) })
+            {
+                var shape = ps.shape;
+                shape.radiusThickness = 0f; // dari tepi cincin
+            }
+        }
+
+        static void Fade(GameObject go, float duration, float startScale, float targetScale)
+        {
+            var fade = go.AddComponent<ExpandFade>();
+            var so = new SerializedObject(fade);
+            so.FindProperty("duration").floatValue = duration;
+            so.FindProperty("startScale").floatValue = startScale;
+            so.FindProperty("targetScale").floatValue = targetScale;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         static GameObject BuildSlash()
         {
             var go = new GameObject("SlashX");

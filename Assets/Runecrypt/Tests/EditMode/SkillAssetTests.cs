@@ -80,6 +80,18 @@ namespace Runecrypt.Tests
             Assert.IsNotNull(bow.FindProperty("arrowPrefab").objectReferenceValue, "anak panah terpasang");
         }
 
+        // M3s2 Task 7: Kobaran baru (spec Efek Skill §5.5).
+        [Test]
+        public void Blaze_HasTonguesShockAndScorch()
+        {
+            var blaze = Prefab("BlazeRing").transform;
+            Assert.IsNotNull(blaze.Find("Tongues"), "cincin lidah api");
+            Assert.IsNotNull(blaze.Find("Shock"), "gelombang kejut");
+            var scorch = blaze.Find("Scorch");
+            Assert.IsNotNull(scorch, "lingkar hangus");
+            Assert.LessOrEqual(scorch.GetComponent<SpriteRenderer>().sortingOrder, 1, "sisa di lantai");
+        }
+
         // M3s2: ikon api kecil menyala bersama burnLight musuh (spec Efek Skill §5.1).
         [Test]
         public void Enemies_HaveBurnIconUnderBurnLight()

@@ -144,6 +144,7 @@ namespace Runecrypt.Game
             if (g.Blaze.WasPressedThisFrame() && blaze.IsReady(now) && blazePrefab != null)
             {
                 blaze.Start(now);
+                if (Pose != null) Pose.Kick(Vector2.zero, 1.5f, 0.15f); // M3s2: memampat, tanpa jeda input
                 var shot = Stats.Shot(fireballPrefab.Defaults);
                 Instantiate(blazePrefab, body.position, Quaternion.identity)
                     .Init(Stats.Get(Stat.BlazeDamage, blazeDamage), blazeRadius, shot.BurnDuration, shot.BurnDamagePerTick);
