@@ -128,6 +128,7 @@ MonoBehaviour:
   light2D: {fileID: 6904570643954432565}
   sprite: {fileID: 1075878273493990321}
   radius: 1.5
+  autoLife: 0
 --- !u!1 &3471907293805529771
 GameObject:
   m_ObjectHideFlags: 0
