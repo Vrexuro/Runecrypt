@@ -43,7 +43,7 @@ namespace Runecrypt.Tests
             yield return new EnterPlayMode();
             Vector2 o = new Vector2(X, Y);
             var dark = ProjectilePlayModeTests.MakeEnemy(o + new Vector2(2f, 0f), 50f);
-            var lit = ProjectilePlayModeTests.MakeEnemy(o + new Vector2(-5f, 0f), 50f);
+            var lit = ProjectilePlayModeTests.MakeEnemy(o + new Vector2(-4f, 0f), 50f); // dalam jangkauan tali kekang
             var patch = Object.Instantiate(AssetDatabase.LoadAssetAtPath<EmberPatch>("Assets/Runecrypt/Prefabs/EmberPatch.prefab"), lit.transform.position, Quaternion.identity);
             patch.Init(5f);
             yield return null;
@@ -52,6 +52,24 @@ namespace Runecrypt.Tests
             yield return FirstBitten(new[] { dark, lit }, 2.5f, i => first = i);
             yield return new ExitPlayMode();
             Assert.AreEqual(1, first, "musuh terang (di belakang) digigit lebih dulu daripada musuh gelap di depan");
+        }
+
+        // Review akhir Important 1: musuh terang di luar jangkauan tali kekang tidak boleh mengunci naga.
+        [UnityTest]
+        public IEnumerator Dragon_UnreachableLit_BitesReachableDark()
+        {
+            yield return new EnterPlayMode();
+            Vector2 o = new Vector2(X + 150f, Y);
+            var dark = ProjectilePlayModeTests.MakeEnemy(o + new Vector2(-2f, 0f), 50f);
+            var farLit = ProjectilePlayModeTests.MakeEnemy(o + new Vector2(6.5f, 0f), 50f);
+            var patch = Object.Instantiate(AssetDatabase.LoadAssetAtPath<EmberPatch>("Assets/Runecrypt/Prefabs/EmberPatch.prefab"), farLit.transform.position, Quaternion.identity);
+            patch.Init(5f);
+            yield return null;
+            Summon(o, Vector2.right);
+            int first = -2;
+            yield return FirstBitten(new[] { dark, farLit }, 2.5f, i => first = i);
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0, first, "musuh gelap yang terjangkau digigit, bukan musuh terang di luar tali kekang");
         }
 
         [UnityTest]

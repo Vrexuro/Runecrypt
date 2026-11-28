@@ -116,12 +116,17 @@ namespace Runecrypt.Game
         {
             var enemies = Enemy.Active;
             points.Clear(); lit.Clear(); resting.Clear();
-            foreach (var e in enemies)
+            // Tali kekang membelokkan naga pulang di leash - 1, jadi musuh lebih jauh dari ini tak pernah tergigit
+            // (review akhir Important 1): anggap "resting" supaya naga tidak terkunci padanya.
+            float reach = leash - 1f + biteRadius;
+            Vector2 anchor = Anchor;
+            for (int k = 0; k < enemies.Count; k++)
             {
+                var e = enemies[k];
                 Vector2 p = e.transform.position;
                 points.Add(p);
                 lit.Add(LightFieldHost.Field.IsLit(p)); // naga tanpa cahaya aturan, jadi tidak menyingkap sasarannya
-                resting.Add(restUntil.TryGetValue(e, out float until) && now < until);
+                resting.Add((restUntil.TryGetValue(e, out float until) && now < until) || Vector2.Distance(p, anchor) > reach);
             }
             int i = DragonTargeting.Pick(pos, points, lit, resting, litRange);
             return i >= 0 ? enemies[i] : null;
