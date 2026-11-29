@@ -1,6 +1,6 @@
 """SFX skill M3s2 versi hibrida (spec Efek Skill §5.6, laporan reports/SFX skill api Runecrypt.md).
 
-Badan bunyi dari rekaman CC0, sintesis hanya untuk sub rendah, ting, dan senar busur. WAV 44,1 kHz mono 16-bit,
+Badan bunyi dari rekaman CC0, sintesis hanya untuk sub rendah. WAV 44,1 kHz mono 16-bit,
 puncak -6 dBFS. Acak memakai seed tetap supaya hasil sama setiap kali dibuat ulang.
 
     python ArtSource/scripts/make_sfx_skills.py ArtSource/cc0_raw Assets/Runecrypt/Audio
@@ -13,6 +13,9 @@ Paket CC0 (unduh, ekstrak ke <folder_cc0_raw>/<nama folder>/; kredit di Docs/GDD
   creature80/ 80 CC0 creature SFX, rubberduck         https://opengameart.org/content/80-cc0-creature-sfx
   swishes/    Swishes Sound Pack, artisticdude        https://opengameart.org/content/swishes-sound-pack
   ice_shatter/ Ice breaking/shattering, IgnasD        https://opengameart.org/content/ice-breakingshattering
+  freesound_bow_star/  preview HQ Freesound (CC0), nama file fs<id>_<judul>.mp3, https://freesound.org/s/<id>/:
+      878247, 882268 Qvantor; 734609, 802725 Vrymaa; 394185, 391444 saturdaysoundguy; 542517 matthewHoldenSound;
+      496908 Quezthepoet; 506313 Daleonfire (536068 EminYILDIRIM, 268914 blukotek: cadangan)
 """
 import subprocess
 import sys
@@ -51,11 +54,6 @@ def cut(x, start=0.0, dur=None, fade=0.03, fade_in=0.0):
     if fi:
         x[:fi] *= np.linspace(0, 1, fi)
     return x / (np.max(np.abs(x)) + 1e-12)
-
-
-def tail(x, dur):
-    """Ambil dur detik terakhir (untuk bahan yang memuncak di ujung)."""
-    return x[-int(dur * SR):].copy()
 
 
 def pitch(x, ratio):
@@ -106,17 +104,6 @@ def sweep_sine(f0, f1, sec, curve=1.0):
 
 def sub_boom(f0, f1, sec, decay):
     return sweep_sine(f0, f1, sec, 0.4) * np.exp(-t(sec) * decay)
-
-
-def string_pluck(freq, sec, damp=0.996):
-    """Karplus-Strong: senar busur yang dipetik."""
-    n, p = int(SR * sec), int(SR / freq)
-    buf = rng.uniform(-1, 1, p)
-    out = np.empty(n)
-    for i in range(n):
-        out[i] = buf[i % p]
-        buf[i % p] = damp * 0.5 * (buf[i % p] + buf[(i + 1) % p])
-    return out
 
 
 def save(out, name, x):
@@ -190,34 +177,54 @@ def bow_draw():
     return fit(mix((creak, 0, 1.0), (hiss, 0, 0.25), (grab, 0, 0.4)), sec, 0.08)
 
 
+def stretch(x, rate, n=2048, hop=512):
+    """Phase vocoder: ubah durasi tanpa mengubah pitch (rate > 1 lebih pendek)."""
+    win = np.hanning(n)
+    spec = np.array([np.fft.rfft(win * x[i:i + n]) for i in range(0, len(x) - n, hop)]).T
+    omega = 2 * np.pi * hop * np.arange(spec.shape[0]) / n
+    phase = np.angle(spec[:, 0])
+    steps = np.arange(0, spec.shape[1] - 1, rate)
+    out = np.zeros(len(steps) * hop + n)
+    for k, s in enumerate(steps):
+        i, a = int(s), s - int(s)
+        mag = (1 - a) * np.abs(spec[:, i]) + a * np.abs(spec[:, i + 1])
+        out[k * hop:k * hop + n] += win * np.fft.irfft(mag * np.exp(1j * phase), n)
+        d = np.angle(spec[:, i + 1]) - np.angle(spec[:, i]) - omega
+        phase += omega + d - 2 * np.pi * np.round(d / (2 * np.pi))
+    return out / (np.max(np.abs(out)) + 1e-12)
+
+
 def bow_full():
-    # Dipertahankan dari versi sintesis: ting 2,4 kHz yang selalu sama (laporan: "pertahankan").
-    tt = t(0.4)
-    x = np.sin(2 * np.pi * 2400 * tt) + 0.5 * np.sin(2 * np.pi * 3600 * tt) + 0.25 * np.sin(2 * np.pi * 4800 * tt)
-    e = np.exp(-tt * 9)
-    e[:int(0.002 * SR)] *= np.linspace(0, 1, int(0.002 * SR))
-    return x * e
+    # Ping kaca + lonceng kecil berkilau (rekaman Qvantor), dibuka "krek" tali menegang. Selalu sama (pitchJitter 0).
+    ping = cut(load("fs878247_glass_ping.mp3"), fade=0.02)
+    bell = lowpass(cut(load("fs882268_wink_ting.mp3"), dur=0.45, fade=0.2), 9000)
+    creak = highpass(cut(load("fs734609_bow_manipulation.mp3"), start=4.4, dur=0.08, fade=0.04), 1500)
+    return fit(mix((creak, 0, 0.3), (ping, 0.015, 1.0), (bell, 0.015, 0.55)), 0.45, 0.15)
 
 
 def bow_release():
-    # Senar dipetik (Karplus-Strong 110 Hz) + wush panah tipis + "fwip" api.
-    twang = string_pluck(110, 0.3, 0.994) * np.exp(-t(0.3) * 9)
-    whoosh = pitch(cut(load("swish-12.wav")), 1.2)
-    return fit(mix((lowpass(twang, 3500), 0, 1.0), (whoosh, 0.008, 0.7),
-                   (crackle(7, 0.25, 5000), 0.01, 0.35)), 0.3)
+    # Twang longbow asli (saturdaysoundguy) + "thwang" senar yang lebih berbobot + wush panah + desis bara tipis.
+    twang = cut(load("fs394185_arrow_loose.mp3"), fade=0.05)
+    body = cut(load("fs542517_owi_bow_string2.mp3"), dur=0.2, fade=0.08)
+    whoosh = cut(load("fs391444_arrow_whoosh2.mp3"), start=0.3, dur=0.25, fade=0.1, fade_in=0.02)
+    return fit(mix((twang, 0, 1.0), (body, 0, 0.55), (whoosh, 0.02, 0.5),
+                   (crackle(7, 0.2, 5000), 0.02, 0.2)), 0.3)
 
 
 def star_fall():
-    # 0,6 dtk dari tanda sampai hantaman: ujung Fire Staff 14 yang memuncak + siul jatuh menurun + gemuruh.
+    # 0,6 dtk dari tanda sampai hantaman, memuncak tepat di hantaman: gemuruh meteor yang mendekat (Quezthepoet),
+    # wush api yang turun (Vrymaa), dan siul bom jatuh (Daleonfire) yang dipadatkan ke 0,6 dtk tanpa mengubah pitch.
     sec = 0.6
-    rush = tail(load(FS.format(14)), sec)
-    rush = rush / (np.max(np.abs(rush)) + 1e-12)
-    rise = np.linspace(0, 1, int(sec * SR)) ** 1.6
-    whistle = sweep_sine(1800, 650, sec, 0.8) * rise
-    rumble = lowpass(rng.uniform(-1, 1, int(sec * SR)), 350) * rise
-    x = mix((rush, 0, 1.0), (whistle, 0, 0.18), (rumble, 0, 0.5))
-    x[:int(0.08 * SR)] *= np.linspace(0, 1, int(0.08 * SR))
-    return x[:int(sec * SR)]
+    n = int(sec * SR)
+    rumble = load("fs496908_falling_meteor.mp3")[int(2.0 * SR):int(2.6 * SR)]  # bagian yang naik ke puncak
+    rumble = rumble / (np.max(np.abs(rumble)) + 1e-12)
+    fire = cut(load("fs802725_magic_whoosh.mp3"), start=4.6, dur=sec, fade=0.05)
+    whistle = stretch(load("fs506313_falling_bomb.mp3")[int(0.3 * SR):int(2.4 * SR)], 3.5)[:n]
+    whistle = whistle * np.linspace(0.3, 1, len(whistle)) ** 1.5
+    x = mix((rumble, 0, 1.0), (fire, 0, 0.6), (whistle, 0, 0.35))[:n]
+    x *= np.linspace(0.35, 1, len(x))  # makin keras sampai hantaman
+    x[:int(0.06 * SR)] *= np.linspace(0, 1, int(0.06 * SR))
+    return x
 
 
 def star_impact():
