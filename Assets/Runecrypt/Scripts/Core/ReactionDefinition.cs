@@ -13,6 +13,10 @@ namespace Runecrypt.Core
         public float damagePerTick;
         public float tickInterval;
         public float blindDuration;
+        [Tooltip("Stun pada musuh yang terkena (Ledakan Cahaya, GDD §5.1).")]
+        public float stunDuration;
+        [Tooltip("Lama seluruh ruangan terang (Ledakan Cahaya, GDD §5.1).")]
+        public float roomFlashDuration;
         public GameObject effectPrefab;
         public FeedbackProfile spawnProfile;
 

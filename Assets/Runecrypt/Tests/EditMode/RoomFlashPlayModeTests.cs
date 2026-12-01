@@ -15,7 +15,7 @@ namespace Runecrypt.Tests
         const float BaseIntensity = 0.1f, FlashIntensity = 0.9f, Fade = 0.4f;
         static readonly Vector2 DarkPoint = new Vector2(100f, 50f);
 
-        static Light2D MakeFlash()
+        internal static Light2D MakeFlash()
         {
             var lightGo = new GameObject("Global Light 2D");
             var light = lightGo.AddComponent<Light2D>();
