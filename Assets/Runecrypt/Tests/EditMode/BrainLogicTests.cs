@@ -128,5 +128,44 @@ namespace Runecrypt.Tests
             Assert.AreEqual(4, same.Length);
             foreach (var p in same) Assert.AreEqual(4f, p.magnitude, 1e-4f, "posisi sama dengan pemain tetap valid");
         }
+
+        // ---------- M3b Task 6: Mimik (perilaku di MimicPlayModeTests) ----------
+        // Mark 0,4 + Jump 0,35, tiga kali, lalu Rest 1,2 (GDD); lompatan paling jauh 3 tile.
+        [Test]
+        public void HopCycle_ThreeHopsThenRest1_2()
+        {
+            var h = new HopCycle(0.4f, 0.35f, 1.2f, 3, 3f);
+            h.Reset(0f);
+            Vector2 self = Vector2.zero, player = new Vector2(2f, 0f);
+            Assert.AreEqual(Vector2.zero, h.Tick(0.1f, self, player, 1f));
+            Assert.AreEqual(HopPhase.Mark, h.Phase);
+            Assert.AreEqual(player, h.LockedTarget, "tanda di posisi pemain saat Mark");
+            Vector2 v = h.Tick(0.5f, self, player, 1f);
+            Assert.AreEqual(HopPhase.Jump, h.Phase);
+            Assert.AreEqual(2f / 0.35f, v.x, 1e-3f, "mendarat tepat di tanda pada akhir lompatan");
+            h.Tick(0.8f, self, player, 1f);
+            Assert.AreEqual(HopPhase.Mark, h.Phase, "lompatan kedua");
+            h.Tick(1.2f, self, player, 1f);
+            h.Tick(1.6f, self, player, 1f);
+            h.Tick(2.0f, self, player, 1f);
+            Assert.AreEqual(HopPhase.Jump, h.Phase, "lompatan ketiga");
+            Assert.AreEqual(Vector2.zero, h.Tick(2.3f, self, player, 1f));
+            Assert.AreEqual(HopPhase.Rest, h.Phase, "diam setelah 3 lompatan");
+            h.Tick(3.4f, self, player, 1f);
+            Assert.AreEqual(HopPhase.Rest, h.Phase, "diam 1,2 dtk");
+            h.Tick(3.5f, self, player, 1f);
+            Assert.AreEqual(HopPhase.Mark, h.Phase, "siklus berulang");
+        }
+
+        [Test]
+        public void HopCycle_TargetClampedToMaxDistance()
+        {
+            var h = new HopCycle(0.4f, 0.35f, 1.2f, 3, 3f);
+            h.Reset(0f);
+            h.Tick(0.1f, Vector2.zero, new Vector2(10f, 0f), 2f);
+            Assert.AreEqual(new Vector2(3f, 0f), h.LockedTarget);
+            Vector2 v = h.Tick(0.5f, Vector2.zero, new Vector2(10f, 0f), 2f);
+            Assert.AreEqual(3f / 0.35f / 2f, v.x, 1e-3f, "dalam satuan moveSpeed");
+        }
     }
 }
