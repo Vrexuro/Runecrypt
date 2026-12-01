@@ -37,7 +37,7 @@ namespace Runecrypt.EditorTools
             return a;
         }
 
-        // GDD §5.2 relic 1–11. Relic 12–15 butuh perilaku baru di luar stat, menyusul di M3b/M4.
+        // GDD §5.2 relic 1–12. Relic 13–15 butuh perilaku baru di luar stat, menyusul di M4.
         static List<RelicDefinition> BuildRelics() => new List<RelicDefinition>
         {
             Relic("BaraKembar", "Bara Kembar", "Setiap tembakan mengeluarkan 2 bola api yang menyebar 10°.", false,
@@ -64,6 +64,9 @@ namespace Runecrypt.EditorTools
             // M3a: relic 11 (GDD §5.2).
             Relic("MahkotaAsap", "Mahkota Asap", "Radius dan durasi Uap +50%.", false,
                 M(Stat.SteamRadius, StatOp.Percent, 0.5f), M(Stat.SteamDuration, StatOp.Percent, 0.5f)),
+            // M3b: relic 12 (GDD §5.2).
+            Relic("GemaGuntur", "Gema Guntur", "Ledakan Cahaya: radius +1 tile, terang +1 detik.", false,
+                M(Stat.LightBurstRadius, StatOp.Add, 1f), M(Stat.LightBurstDuration, StatOp.Add, 1f)),
         };
 
         static StatMod M(Stat s, StatOp op, float v) => new StatMod { stat = s, op = op, value = v };
