@@ -1,0 +1,63 @@
+using Runecrypt.Core;
+using UnityEngine;
+
+namespace Runecrypt.Game
+{
+    // Mimik (GDD §6.1): tanda pendaratan, lompat ke tanda 3 kali, lalu diam 1,2 dtk. Stun, buta, atau mati:
+    // siklus mulai dari awal dan tanda disembunyikan. Angka selain 3 lompatan dan 1,2 dtk keputusan Claude.
+    [RequireComponent(typeof(Enemy))]
+    public class HopBrain : MonoBehaviour, IEnemyBrain
+    {
+        [SerializeField] float mark = 0.4f, jump = 0.35f, rest = 1.2f, maxDistance = 3f;
+        [SerializeField] int hops = 3;
+        [Tooltip("Tanda pendaratan. Unlit, sorting order 9 (keterbacaan M2.6). Dilepas dari badan saat Awake.")]
+        [SerializeField] SpriteRenderer marker;
+
+        Enemy enemy;
+        HopCycle cycle;
+
+        internal HopPhase Phase => cycle.Phase;
+        internal bool MarkerShown => marker != null && marker.enabled;
+
+        void Awake()
+        {
+            enemy = GetComponent<Enemy>();
+            cycle = new HopCycle(mark, jump, rest, hops, maxDistance);
+            cycle.Reset(Time.time);
+            if (marker != null)
+            {
+                marker.transform.SetParent(null, true);
+                marker.enabled = false;
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (marker != null) Destroy(marker.gameObject);
+        }
+
+        void Update()
+        {
+            if (!enemy.enabled || enemy.IsStunnedOrBlind)
+            {
+                cycle.Reset(Time.time);
+                SetMarker(false);
+                return;
+            }
+            bool show = cycle.Phase != HopPhase.Rest && cycle.HasTarget;
+            if (show && marker != null) marker.transform.position = cycle.LockedTarget;
+            SetMarker(show);
+        }
+
+        public Vector2 Steer(in EnemyContext c)
+        {
+            if (!c.PlayerAlive) return Vector2.zero;
+            return cycle.Tick(c.Now, c.Position, c.Position + c.ToPlayer, enemy.Definition.moveSpeed);
+        }
+
+        void SetMarker(bool shown)
+        {
+            if (marker != null && marker.enabled != shown) marker.enabled = shown;
+        }
+    }
+}

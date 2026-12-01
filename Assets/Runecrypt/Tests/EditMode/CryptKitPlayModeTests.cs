@@ -54,6 +54,27 @@ namespace Runecrypt.Tests
             return (director, template);
         }
 
+        // M3b Task 5: musuh yang tidak dimunculkan arena (Mimik dari peti) tidak mengubah hitungan gelombang.
+        [UnityTest]
+        public IEnumerator NonWaveEnemyDeath_DoesNotAdvanceWave()
+        {
+            yield return new EnterPlayMode();
+            var (director, template) = MakeDirector();
+            director.gameObject.SetActive(true);
+            System.Func<Enemy[]> live = () => FindAll().Where(e => e != template && e.enabled).ToArray();
+            yield return WaitUntilOrTimeout(() => live().Length > 0 && director.Pending == 0, 5f);
+            float settle = Time.realtimeSinceStartup + 0.6f; // tunggu fade masuk selesai
+            while (Time.realtimeSinceStartup < settle) yield return null;
+            int aliveBefore = director.Alive;
+            var outsider = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 50f, 0f), hp: 5f);
+            outsider.TakeHit(new HitInfo(999f, Element.None, false, outsider.transform.position));
+            yield return null;
+            int aliveAfter = director.Alive;
+            yield return new ExitPlayMode();
+            Assert.Greater(aliveBefore, 0);
+            Assert.AreEqual(aliveBefore, aliveAfter, "kematian musuh di luar gelombang tidak dihitung");
+        }
+
         // M2.6 Task 3: satu ruangan = 3 gelombang; Started hanya di awal ruangan.
         [UnityTest]
         public IEnumerator ArenaDirector_RaisesRoomStartedEachRoom()

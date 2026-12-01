@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cf18ae8ee0c68c4fa1d0f6d7199ae94, type: 3}
+  m_Name: Mimik
+  m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.EnemyDefinition
+  displayName: Mimik
+  maxHp: 36
+  moveSpeed: 1
+  contactDamage: 1
+  contactInterval: 0.8
+  element: 0
+  chargeCooldown: 4
+  dropOnDeath: {fileID: 4490816338517265367, guid: cae8289ad3a801b4b9dd8443d8c83c8c, type: 3}
+  cost: 3
+  hitLit: {fileID: 11400000, guid: f59e5c82c8053a6499c6630040857afe, type: 2}
+  hitDark: {fileID: 11400000, guid: c5d57477351240a4590a219051d37d18, type: 2}
+  deathProfile: {fileID: 11400000, guid: d2d921c4c8c97e647848974093d548ec, type: 2}
+  deathEffect: {fileID: 4304849921677179820, guid: b63b3e5c7146d074cac9d16f03330f36, type: 3}
+  remains: {fileID: 2325616425108492311, guid: a299f5ce978f429479ed1e29367f17a1, type: 3}

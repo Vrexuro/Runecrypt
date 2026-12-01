@@ -320,5 +320,86 @@ namespace Runecrypt.Tests
             Assert.IsTrue(aliveMid, "masih tampil di tengah animasi");
             Assert.IsTrue(goneAfter, "hilang setelah frame terakhir (3 frame / 2 fps = 1,5 dtk)");
         }
+
+        // ---------- M3b Task 3: Tiang Petir ----------
+        static (ReactiveProp prop, LightSourceBehaviour light) MakePillar(Vector2 pos)
+        {
+            var go = new GameObject("LightningPillar");
+            go.SetActive(false);
+            go.transform.position = pos;
+            go.AddComponent<SpriteRenderer>();
+            go.AddComponent<BoxCollider2D>().size = new Vector2(0.8f, 0.8f);
+            var lightGo = new GameObject("ChargedLight");
+            lightGo.transform.SetParent(go.transform, false);
+            var light = lightGo.AddComponent<LightSourceBehaviour>();
+            light.Radius = 1.25f;
+            var prop = go.AddComponent<ReactiveProp>();
+            var so = new SerializedObject(prop);
+            so.FindProperty("element").enumValueIndex = (int)Element.Lightning;
+            var book = so.FindProperty("reactionBook");
+            book.arraySize = 1;
+            book.GetArrayElementAtIndex(0).objectReferenceValue = LightBurstPlayModeTests.MakeDef();
+            so.FindProperty("respawnSeconds").floatValue = 5f;
+            so.FindProperty("permanent").boolValue = true;
+            so.FindProperty("chargedLight").objectReferenceValue = light;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            go.SetActive(true);
+            return (prop, light);
+        }
+
+        [UnityTest]
+        public IEnumerator LightningPillar_FireHit_SpawnsBurst_ThenRecharges5s()
+        {
+            yield return new EnterPlayMode();
+            var (pillar, _) = MakePillar(new Vector2(X, 0f));
+            pillar.TakeHit(FireAt(new Vector2(X, 0f)));
+            int first = Object.FindObjectsByType<LightBurst>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length - 1;
+            yield return WaitGameSeconds(1f);
+            int before2 = Object.FindObjectsByType<LightBurst>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length - 1;
+            pillar.TakeHit(FireAt(new Vector2(X, 0f)));
+            int after2 = Object.FindObjectsByType<LightBurst>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length - 1;
+            yield return WaitGameSeconds(4.1f);
+            int before3 = Object.FindObjectsByType<LightBurst>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length - 1;
+            pillar.TakeHit(FireAt(new Vector2(X, 0f)));
+            int after3 = Object.FindObjectsByType<LightBurst>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length - 1;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1, first, "tembakan pertama memicu Ledakan Cahaya");
+            Assert.AreEqual(before2, after2, "selama mengisi tidak ada ledakan baru");
+            Assert.AreEqual(before3 + 1, after3, "setelah 5 dtk meledak lagi");
+        }
+
+        [UnityTest]
+        public IEnumerator LightningPillar_StaysSolidAfterReaction()
+        {
+            yield return new EnterPlayMode();
+            var (pillar, _) = MakePillar(new Vector2(X, 0f));
+            pillar.TakeHit(FireAt(new Vector2(X, 0f)));
+            yield return null;
+            bool colOn = pillar.GetComponent<Collider2D>().enabled;
+            bool srOn = pillar.GetComponent<SpriteRenderer>().enabled;
+            bool alive = pillar != null;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(alive, "tiang tidak hancur");
+            Assert.IsTrue(colOn, "tiang tetap padat, bola api tetap berhenti");
+            Assert.IsTrue(srOn, "tiang tetap terlihat");
+        }
+
+        [UnityTest]
+        public IEnumerator LightningPillar_ChargedLight_OnlyWhenReady()
+        {
+            yield return new EnterPlayMode();
+            var (pillar, light) = MakePillar(new Vector2(X, 0f));
+            yield return null;
+            bool onReady = light.IsOn;
+            pillar.TakeHit(FireAt(new Vector2(X, 0f)));
+            yield return null;
+            bool onCharging = light.IsOn;
+            yield return WaitGameSeconds(5.1f);
+            bool onRecharged = light.IsOn;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(onReady, "tiang bermuatan adalah sumber cahaya kecil");
+            Assert.IsFalse(onCharging, "padam selama mengisi");
+            Assert.IsTrue(onRecharged, "menyala lagi setelah 5 dtk");
+        }
     }
 }
