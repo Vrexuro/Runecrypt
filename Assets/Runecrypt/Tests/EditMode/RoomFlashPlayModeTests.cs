@@ -13,6 +13,7 @@ namespace Runecrypt.Tests
     public class RoomFlashPlayModeTests
     {
         const float BaseIntensity = 0.1f, FlashIntensity = 0.9f, Fade = 0.4f;
+        static readonly Color BaseColor = new Color(0.2f, 0.16f, 0.32f), FlashColor = new Color(0.85f, 0.82f, 1f);
         static readonly Vector2 DarkPoint = new Vector2(100f, 50f);
 
         internal static Light2D MakeFlash()
@@ -21,6 +22,7 @@ namespace Runecrypt.Tests
             var light = lightGo.AddComponent<Light2D>();
             light.lightType = Light2D.LightType.Global;
             light.intensity = BaseIntensity;
+            light.color = BaseColor;
             var go = new GameObject("RoomFlash");
             go.SetActive(false);
             var flash = go.AddComponent<RoomFlash>();
@@ -28,6 +30,7 @@ namespace Runecrypt.Tests
             so.FindProperty("globalLight").objectReferenceValue = light;
             so.FindProperty("flashIntensity").floatValue = FlashIntensity;
             so.FindProperty("fadeSeconds").floatValue = Fade;
+            so.FindProperty("flashColor").colorValue = FlashColor;
             so.ApplyModifiedPropertiesWithoutUndo();
             go.SetActive(true);
             return light;
@@ -53,15 +56,19 @@ namespace Runecrypt.Tests
             yield return null;
             bool litDuring = Lit();
             float during = light.intensity;
+            Color duringColor = light.color;
             yield return WaitGameSeconds(1.6f);
             bool litAfter = Lit();
             float after = light.intensity;
+            Color afterColor = light.color;
             yield return new ExitPlayMode();
             Assert.IsFalse(litBefore, "titik jauh gelap sebelum kilat");
             Assert.IsTrue(litDuring, "seluruh ruangan terang selama kilat");
             Assert.AreEqual(FlashIntensity, during, 1e-3f);
             Assert.IsFalse(litAfter, "gelap lagi setelah 1,5 dtk");
             Assert.AreEqual(BaseIntensity, after, 1e-4f, "Global Light kembali tepat ke nilai awal");
+            Assert.AreEqual(FlashColor, duringColor, "warna terang, bukan ungu gelap Global Light (Build All)");
+            Assert.AreEqual(BaseColor, afterColor, "warna kembali ke awal");
         }
 
         [UnityTest]

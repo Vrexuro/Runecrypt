@@ -13,12 +13,15 @@ namespace Runecrypt.Game
         [SerializeField] Light2D globalLight;
         [Tooltip("Intensitas Global Light saat kilat penuh. Keputusan Claude, disetel saat playtest.")]
         [SerializeField] float flashIntensity = 0.9f;
+        [Tooltip("Warna Global Light saat kilat. Global Light arena ungu gelap, jadi intensitas saja tidak membuatnya terang.")]
+        [SerializeField] Color flashColor = new Color(0.85f, 0.82f, 1f);
         [Tooltip("Lama pudar di ujung kilat (keputusan user 1 Des 2026: memudar, tapi tidak lama).")]
         [SerializeField] float fadeSeconds = 0.4f;
 
         static RoomFlash instance;
         readonly RoomLight roomLight = new RoomLight();
         float baseIntensity;
+        Color baseColor;
 
         public static bool IsActive => instance != null && instance.roomLight.IsOn;
 
@@ -32,7 +35,9 @@ namespace Runecrypt.Game
 
         void Awake()
         {
-            if (globalLight != null) baseIntensity = globalLight.intensity;
+            if (globalLight == null) return;
+            baseIntensity = globalLight.intensity;
+            baseColor = globalLight.color;
         }
 
         void OnEnable()
@@ -46,20 +51,21 @@ namespace Runecrypt.Game
         {
             LightFieldHost.Field.Unregister(roomLight);
             if (instance == this) instance = null;
-            if (globalLight != null) globalLight.intensity = baseIntensity;
+            if (globalLight == null) return;
+            globalLight.intensity = baseIntensity;
+            globalLight.color = baseColor;
         }
 
         void Update()
         {
             if (globalLight == null) return;
             float remaining = roomLight.EndTime - Time.time;
-            float target = baseIntensity;
-            if (remaining > 0f)
-            {
-                float t = fadeSeconds > 0f ? Mathf.Clamp01(remaining / fadeSeconds) : 1f;
-                target = Mathf.Lerp(baseIntensity, flashIntensity, Mathf.SmoothStep(0f, 1f, t));
-            }
-            if (!Mathf.Approximately(globalLight.intensity, target)) globalLight.intensity = target;
+            float k = 0f;
+            if (remaining > 0f) k = Mathf.SmoothStep(0f, 1f, fadeSeconds > 0f ? Mathf.Clamp01(remaining / fadeSeconds) : 1f);
+            float intensity = Mathf.Lerp(baseIntensity, flashIntensity, k);
+            if (!Mathf.Approximately(globalLight.intensity, intensity)) globalLight.intensity = intensity;
+            var color = k <= 0f ? baseColor : Color.Lerp(baseColor, flashColor, k);
+            if (globalLight.color != color) globalLight.color = color;
         }
 
         class RoomLight : ILightSource

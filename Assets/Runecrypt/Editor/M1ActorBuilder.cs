@@ -70,8 +70,10 @@ namespace Runecrypt.EditorTools
             var puddle = BuildPuddlePrefab(uap);
             // M3a: Pelita Sesat, Biarawan Beku, serpih es, Kristal Es.
             var m3a = M3aContentBuilder.Build(juice, rules, uap, puddle);
+            // M3b: Ledakan Cahaya, Tiang Petir, Jubah Guntur, Mimik dan peti tidurnya.
+            var m3b = M3bContentBuilder.Build(juice, rules, m2);
 
-            foreach (var name in new[] { "TestLight", "SkeletonDummy", "Player", "TulangPenjaga", "FrostPuddle", "IceCrystal", "ArenaDirector", "Feedback" })
+            foreach (var name in new[] { "TestLight", "SkeletonDummy", "Player", "TulangPenjaga", "FrostPuddle", "IceCrystal", "ArenaDirector", "Feedback", "LightningPillar", "MimicSleeper", "RoomFlash" })
                 foreach (var go in Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None).Where(g => g != null && g.name == name && g.transform.parent == null).ToList())
                     Object.DestroyImmediate(go);
 
@@ -81,7 +83,13 @@ namespace Runecrypt.EditorTools
             // M3a: dua Kristal Es, >= 1,5 tile dari posisi awal, titik spawn, dan benda lain (keputusan Claude).
             Place(m3a.crystal, new Vector3(-9.5f, 4.5f, 0f));
             Place(m3a.crystal, new Vector3(11f, -5.5f, 0f));
-            BuildArenaDirector(new[] { enemy, m3a.pelita, m3a.biarawan }, m2);
+            // M3b: dua Tiang Petir dan satu peti tidur Mimik, jauh dari posisi awal, titik spawn, dan benda lain
+            // (keputusan Claude). Mimik tidak ikut gelombang.
+            Place(m3b.pillar, new Vector3(-4.5f, -2.5f, 0f));
+            Place(m3b.pillar, new Vector3(11.5f, 3.5f, 0f));
+            Place(m3b.sleeper, new Vector3(-12.5f, -4.5f, 0f));
+            M3bContentBuilder.BuildRoomFlash();
+            BuildArenaDirector(new[] { enemy, m3a.pelita, m3a.biarawan, m3b.jubah }, m2);
             M1JuiceBuilder.BuildSceneServices();
             // M2.5: kit makam (lantai, dinding, dekorasi, Anglo, Guci, nisan, debu, ambien).
             M25CryptBuilder.DressArena(M25CryptBuilder.BuildAssets());
