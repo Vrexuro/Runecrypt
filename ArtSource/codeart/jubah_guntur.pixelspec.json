@@ -1,0 +1,178 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "jubah_guntur",
+  "canvas": [
+    16,
+    16
+  ],
+  "anchor_px": [
+    8,
+    15
+  ],
+  "palette": {
+    "k": "#1A1420",
+    "s": "#0E0A14",
+    "d": "#342852",
+    "m": "#544280",
+    "l": "#8A78C8",
+    "y": "#C9B8FF",
+    "W": "#F6F2FF"
+  },
+  "layers": [
+    {
+      "name": "art",
+      "z": 0,
+      "origin": [
+        0,
+        0
+      ],
+      "rows": [
+        "................",
+        "......kkkk......",
+        ".....kmmmmk.W...",
+        "....kmllmmmk....",
+        "....kmsssmmk....",
+        "..Wkmssssslmk...",
+        "...kmsssssmmk...",
+        "...kmmssslmmk...",
+        "..kmmmmmmmlmmk..",
+        "..kmdmmmmmmlmW..",
+        "..kmdmmmmmmmmk..",
+        ".kmddmmmmmmmlmk.",
+        ".kmddmmmmmmmmmk.",
+        ".kmdddmmmmmmmmk.",
+        "..kddkmmdkmmdk..",
+        "...kk..kk..kk..."
+      ]
+    }
+  ],
+  "poses": {
+    "f0": [
+      "................",
+      "......kkkk......",
+      ".....kmmmmk.W...",
+      "....kmllmmmk....",
+      "....kmsssmmk....",
+      "..Wkmssssslmk...",
+      "...kmsssssmmk...",
+      "...kmmssslmmk...",
+      "..kmmmmmmmlmmk..",
+      "..kmdmmmmmmlmW..",
+      "..kmdmmmmmmmmk..",
+      ".kmddmmmmmmmlmk.",
+      ".kmddmmmmmmmmmk.",
+      ".kmdddmmmmmmmmk.",
+      "..kddkmmdkmmdk..",
+      "...kk..kk..kk..."
+    ],
+    "f1": [
+      "................",
+      "......kkkk......",
+      ".....kmmmmk.....",
+      "....kmllmmmk....",
+      "....kmsssmmk..W.",
+      "...kmssssslmk...",
+      "...kmsssssmmk...",
+      "...kmmssslmmk...",
+      "..kmmmmmmmlmmk..",
+      "..kmdmmmmmmlmk..",
+      ".Wkmdmmmmmmmmk..",
+      ".kmddmmmmmmmlmk.",
+      ".kmddmmmmmmmmmk.",
+      ".kmdddmmmmmmmmk.",
+      "..kddkmmdkmmdk..",
+      "...kk..kk..kk..."
+    ],
+    "f2": [
+      "................",
+      "......kkkk......",
+      "...W.kmmmmk.....",
+      "....kmllmmmk....",
+      "....kmsssmmk....",
+      "...kmssssslmk...",
+      "...kmsssssmmk...",
+      "...kmmssslmmk.W.",
+      "..kmmmmmmmlmmk..",
+      "..kmdmmmmmmlmk..",
+      "..kmdmmmmmmmmk..",
+      ".kmddmmmmmmmlmk.",
+      ".kmddmmmmmmmWmk.",
+      ".kmdddmmmmmmmmk.",
+      "..kddkmmdkmmdk..",
+      "...kk..kk..kk..."
+    ],
+    "f3": [
+      "................",
+      "......kkkk......",
+      ".....kmmmmk.....",
+      "....kmllmmmk....",
+      "....kmsssmmk....",
+      "...kmssssslmk...",
+      "...kmsssssmmk...",
+      ".W.kmmssslmmk...",
+      "..kmmmmmmmlmmk..",
+      "..kmdmmmmmmlmk..",
+      "..kmdmmmmmmmmk..",
+      ".kmddmmmmmmmlmk.",
+      ".kmddmmmmmmmmmk.",
+      ".kmdddmmmmmmmWk.",
+      "..kddkmmdkmmdk..",
+      "...kk..kk..kk..."
+    ]
+  },
+  "frames": [
+    {
+      "name": "f0",
+      "layers": {
+        "art": {
+          "rows": "f0",
+          "dy": 0
+        }
+      }
+    },
+    {
+      "name": "f1",
+      "layers": {
+        "art": {
+          "rows": "f1",
+          "dy": 0
+        }
+      }
+    },
+    {
+      "name": "f2",
+      "layers": {
+        "art": {
+          "rows": "f2",
+          "dy": 0
+        }
+      }
+    },
+    {
+      "name": "f3",
+      "layers": {
+        "art": {
+          "rows": "f3",
+          "dy": 0
+        }
+      }
+    }
+  ],
+  "clips": {
+    "loop": {
+      "frames": [
+        "f0",
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "duration_ms": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "loop": true
+    }
+  }
+}
