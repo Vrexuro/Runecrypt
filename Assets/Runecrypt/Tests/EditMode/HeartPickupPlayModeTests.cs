@@ -125,6 +125,26 @@ namespace Runecrypt.Tests
             Assert.IsTrue(gone);
         }
 
+        // Review akhir (Important 1): dorongan HP penuh tidak boleh memasukkan hati ke dinding; hati tetap bisa diambil.
+        [UnityTest]
+        public IEnumerator Heart_FullHpNudge_StaysOutOfWall()
+        {
+            yield return new EnterPlayMode();
+            var wall = new GameObject("Wall") { layer = LayerMask.NameToLayer("Walls") };
+            wall.transform.position = new Vector2(X + 1.25f, 0f); // muka dinding di X + 0,75
+            wall.AddComponent<BoxCollider2D>().size = Vector2.one;
+            var p = Player(new Vector2(X, 0f));
+            var heart = Heart(new Vector2(X + 0.45f, 0f)); // di antara pemain dan dinding, dalam jangkauan dorongan
+            yield return WaitScaled(1f);
+            bool inWall = Physics2D.OverlapCircle(heart.transform.position, 0.1f, LayerMask.GetMask("Walls")) != null;
+            p.Health.TakeDamage(1f);
+            yield return WaitScaled(1f);
+            float hp = p.Health.Current;
+            yield return new ExitPlayMode();
+            Assert.IsFalse(inWall, "dorongan berhenti sebelum dinding");
+            Assert.AreEqual(6f, hp, 1e-4f, "hati tetap bisa diambil setelah terluka");
+        }
+
         [UnityTest]
         public IEnumerator Heart_DoesNotExpire()
         {

@@ -18,18 +18,22 @@ namespace Runecrypt.Game
         [SerializeField] FeedbackProfile pickupProfile;
         [SerializeField] FeedbackProfile fullProfile;
 
-        const float PopSeconds = 0.1f;
+        const float PopSeconds = 0.1f, WallGap = 0.3f;
         static readonly Color FullTextColor = new Color32(0xD9, 0xD1, 0xBD, 255);
 
         Vector2 from, to;
         float launchedAt = float.NegativeInfinity, nextFullTouch;
-        int wallMask;
+        int wallMask, blockMask;
         bool taken;
 
         public bool Landed => Time.time >= launchedAt + flightSeconds;
         public bool Collectable => Time.time >= launchedAt + flightSeconds + settleSeconds;
 
-        void Awake() => wallMask = LayerMask.GetMask("Walls");
+        void Awake()
+        {
+            wallMask = LayerMask.GetMask("Walls");
+            blockMask = LayerMask.GetMask("Walls", "Props");
+        }
 
         // offset: arah lontaran dikali jaraknya (dipilih dan dipendekkan dari dinding oleh pelempar).
         public void Launch(Vector2 origin, Vector2 offset)
@@ -82,8 +86,10 @@ namespace Runecrypt.Game
             nextFullTouch = Time.time + fullCooldown;
             Vector2 away = me - player;
             if (away.sqrMagnitude < 1e-4f) away = Vector2.up;
-            // shortcut: dorongan tidak dicek terhadap dinding (0,35 tile); tambahkan Linecast bila hati tersangkut.
-            transform.position = me + away.normalized * fullNudge;
+            // Dipendekkan sebelum dinding atau penghalang, supaya hati tidak terdorong ke tempat yang tak terjangkau.
+            var hit = Physics2D.Raycast(me, away.normalized, fullNudge + WallGap, blockMask);
+            float push = hit.collider != null ? Mathf.Max(0f, hit.distance - WallGap) : fullNudge;
+            transform.position = me + away.normalized * push;
             FeedbackPlayer.Play(fullProfile, me);
             FloatingLabel.Show("HP penuh", me + Vector2.up * 0.5f, FullTextColor, 8);
         }
