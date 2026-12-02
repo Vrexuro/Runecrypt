@@ -91,7 +91,10 @@ namespace Runecrypt.Tests
             gate.Locked = true;
             int exits = 0;
             gate.PlayerExited += _ => exits++;
-            CryptKitPlayModeTests.MakePlayer(gate.transform.position); // berdiri di celah pintu
+            var waiting = CryptKitPlayModeTests.MakePlayer(gate.transform.position); // berdiri di celah pintu
+            // Pemain uji Kinematic (pemain sungguhan Dynamic): tanpa ini kontak pemicu dengan pintu statis tidak
+            // dijamin dilaporkan, dan test gagal bergantung urutan di suite penuh.
+            waiting.GetComponent<Rigidbody2D>().useFullKinematicContacts = true;
             for (int i = 0; i < 5; i++) yield return new WaitForFixedUpdate();
             int whileLocked = exits;
             gate.Locked = false;
