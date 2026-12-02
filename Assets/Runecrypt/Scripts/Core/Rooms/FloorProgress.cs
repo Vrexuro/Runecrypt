@@ -22,6 +22,7 @@ namespace Runecrypt.Core
         readonly float growth, miniBossMultiplier;
 
         public int Cleared { get; private set; }
+        public int EnemyRooms => enemyRooms;
         public bool BossUnlocked => Cleared >= enemyRooms;
         public int RoomNumber => Math.Min(Cleared + 1, enemyRooms);
 
