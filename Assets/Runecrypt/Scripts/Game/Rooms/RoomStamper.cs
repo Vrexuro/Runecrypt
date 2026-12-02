@@ -168,15 +168,15 @@ namespace Runecrypt.Game
             var barsGo = new GameObject("Bars");
             barsGo.layer = wallLayer;
             barsGo.transform.SetParent(go.transform, false);
+            barsGo.transform.localScale = new Vector3(size.x, size.y, 1f); // sprite 1 tile direntangkan selebar celah
             var bars = barsGo.AddComponent<BoxCollider2D>();
-            bars.size = size;
+            bars.size = Vector2.one;
             SpriteRenderer sr = null;
             if (palette.doorBarsSprite != null)
             {
                 sr = barsGo.AddComponent<SpriteRenderer>();
                 sr.sprite = palette.doorBarsSprite;
-                sr.drawMode = SpriteDrawMode.Tiled;
-                sr.size = size;
+                sr.color = new Color(0.55f, 0.45f, 0.5f); // jeruji sementara lebih gelap dari tembok
             }
             var gate = go.AddComponent<DoorGate>();
             gate.Init(side, bars, sr);
