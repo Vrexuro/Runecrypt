@@ -15,12 +15,16 @@ namespace Runecrypt.Core
         public bool IsRoomStart => WaveInRoom == 1;
         bool LastInRoom => WaveInRoom == wavesPerRoom;
 
-        public WaveSchedule(int wavesPerRoom = 3, int nextWaveAtAlive = 4, int maxAlive = 12, int maxPerWave = 8)
+        readonly Func<int, int> waveSizeInRoom; // M4a: ukuran dari jadwal lantai (gelombang ke-n dalam ruangan)
+
+        public WaveSchedule(int wavesPerRoom = 3, int nextWaveAtAlive = 4, int maxAlive = 12, int maxPerWave = 8,
+            Func<int, int> waveSizeInRoom = null)
         {
             this.wavesPerRoom = wavesPerRoom;
             this.nextWaveAtAlive = nextWaveAtAlive;
             this.maxAlive = maxAlive;
             this.maxPerWave = maxPerWave;
+            this.waveSizeInRoom = waveSizeInRoom;
         }
 
         // Ukuran gelombang berikutnya: naik satu per gelombang dan per ruangan; ruangan 1 = 3 + 4 + 5.
@@ -28,6 +32,7 @@ namespace Runecrypt.Core
         {
             int next = Wave + 1;
             int room = (next - 1) / wavesPerRoom + 1, inRoom = (next - 1) % wavesPerRoom + 1;
+            if (waveSizeInRoom != null) return waveSizeInRoom(inRoom);
             return Math.Min(1 + room + inRoom, maxPerWave);
         }
 
