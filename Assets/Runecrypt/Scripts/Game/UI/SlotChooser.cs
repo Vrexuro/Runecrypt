@@ -9,7 +9,7 @@ namespace Runecrypt.Game
     // aksi Skill1/Skill2 memilih slot, Interact atau Esc membatalkan. Dibangun sendiri saat pertama dibuka.
     public class SlotChooser : MonoBehaviour
     {
-        static readonly Color Dim = new Color(0.04f, 0.03f, 0.06f, 0.65f), Panel = new Color32(0x1A, 0x14, 0x20, 245),
+        static readonly Color Dim = new Color(0.04f, 0.03f, 0.06f, 0.65f), Panel = new Color32(0x1A, 0x14, 0x20, 255),
             Edge = new Color32(0xFF, 0x8A, 0x3D, 255), Bone = new Color32(0xD9, 0xD1, 0xBD, 255),
             Muted = new Color32(0x9A, 0x90, 0xA8, 255), Gold = new Color32(0xFF, 0xCC, 0x66, 255);
 
