@@ -181,5 +181,39 @@ namespace Runecrypt.Tests
             Assert.AreEqual(5, so.FindProperty("skillPool").arraySize); // M3s2: sementara 5 (T3), lalu 6 (T4), 4 (T8), 5 (T10)
             Assert.IsNotNull(so.FindProperty("skillPickupPrefab").objectReferenceValue);
         }
+
+        // Spec Pickup §5.7: lima ikon baru 16×16 sebagai satu set; tepi luar tiap bentuk bergaris #1A1420,
+        // tanpa titik merah mata musuh (#E0474C) yang berdiri sendiri; terpasang di SkillDefinition.icon.
+        [Test]
+        public void SkillIcons_AreSixteenAndOutlined()
+        {
+            var outline = new Color32(0x1A, 0x14, 0x20, 255);
+            var defs = new[] { ("CakramBara", "disc"), ("SabitBara", "scythe"), ("BusurArang", "bow"), ("BintangRuntuh", "star"), ("NagaTimur", "dragon") };
+            foreach (var (def, file) in defs)
+            {
+                string path = $"Assets/Runecrypt/Art/Skills/skill_{file}_0.png";
+                Assert.AreEqual(path, AssetDatabase.GetAssetPath(Def(def).icon), def + " memakai ikon baru");
+                var tex = new Texture2D(2, 2);
+                Assert.IsTrue(ImageConversion.LoadImage(tex, System.IO.File.ReadAllBytes(path)));
+                Assert.AreEqual(16, tex.width, file);
+                Assert.AreEqual(16, tex.height, file);
+                Color32 At(int x, int y) => x < 0 || y < 0 || x >= 16 || y >= 16 ? default : (Color32)tex.GetPixel(x, y);
+                bool Red(Color32 c) => c.a > 0 && c.r == 0xE0 && c.g == 0x47 && c.b == 0x4C;
+                int opaque = 0;
+                for (int y = 0; y < 16; y++)
+                for (int x = 0; x < 16; x++)
+                {
+                    var c = At(x, y);
+                    if (c.a == 0) continue;
+                    opaque++;
+                    bool edge = At(x - 1, y).a == 0 || At(x + 1, y).a == 0 || At(x, y - 1).a == 0 || At(x, y + 1).a == 0;
+                    if (edge) Assert.AreEqual(outline, c, $"{file}: tepi luar ({x},{y}) harus garis gelap");
+                    bool lonelyRed = Red(c) && !Red(At(x - 1, y)) && !Red(At(x + 1, y)) && !Red(At(x, y - 1)) && !Red(At(x, y + 1));
+                    Assert.IsFalse(lonelyRed, $"{file}: titik #E0474C di ({x},{y}) mirip mata musuh");
+                }
+                Assert.Greater(opaque, 40, file + " berisi bentuk");
+                Object.DestroyImmediate(tex);
+            }
+        }
     }
 }
