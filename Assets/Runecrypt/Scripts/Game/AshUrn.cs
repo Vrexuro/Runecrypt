@@ -4,13 +4,13 @@ using UnityEngine;
 
 namespace Runecrypt.Game
 {
-    // Guci Abu (spec Isi Makam §5.3): pecah oleh pukulan, kadang menjatuhkan Bara Pemulih, utuh lagi saat ruangan
-    // dimulai ulang. Musuh tidak memukul guci, jadi hadiahnya milik pemain.
+    // Guci Abu (spec Isi Makam §5.3): pecah oleh pukulan, kadang melempar hati kecil (spec Pickup §5.1–5.2), utuh lagi
+    // saat ruangan dimulai ulang. Musuh tidak memukul guci, jadi hadiahnya milik pemain.
     public class AshUrn : MonoBehaviour, IDamageable
     {
         [SerializeField] float maxHp = 3f;
-        [SerializeField, Range(0f, 1f)] float dropChance = 0.35f; // 2 Des 2026: dinaikkan dari 15% atas permintaan user
-        [SerializeField] HealingEmber emberPrefab;
+        [SerializeField] HeartPickup heartPrefab;
+        [SerializeField] float minThrow = 0.8f, maxThrow = 1.2f, wallGap = 0.3f;
         [SerializeField] SpriteRenderer body;
         [SerializeField] Sprite wholeSprite;
         [SerializeField] Sprite brokenSprite;
@@ -23,6 +23,10 @@ namespace Runecrypt.Game
 
         // Undian ke-n run ini dari stream "loot" (mengikuti seed). Bisa diganti test.
         internal Func<float> random = () => (float)Run.Random.Stream("loot").NextDouble();
+
+        // Satu penghitung jaminan per run (spec §5.1); dibuat ulang saat Run.Random berganti.
+        static HeartDropper dropper;
+        static RunRandom dropperRun;
 
         BreakableState state;
         bool restorePending;
@@ -57,7 +61,26 @@ namespace Runecrypt.Game
             body.sortingOrder = BrokenOrder;
             solid.enabled = false;
             FeedbackPlayer.Play(breakProfile, pos);
-            if (emberPrefab != null && Loot.Roll(dropChance, random())) Instantiate(emberPrefab, pos, Quaternion.identity);
+            if (heartPrefab != null && RollHeart()) ThrowHeart(pos);
+        }
+
+        bool RollHeart()
+        {
+            if (dropperRun != Run.Random) { dropper = new HeartDropper(); dropperRun = Run.Random; }
+            var hp = PlayerController.Instance != null ? PlayerController.Instance.Health : null;
+            return hp == null ? Loot.Roll(HeartDrop.Chance(1f, 1f), random()) : dropper.Roll(hp.Current, hp.Max, random());
+        }
+
+        // Arah acak menjauhi pusat guci, diperpendek bila mengenai dinding atau penghalang (spec §5.2).
+        void ThrowHeart(Vector2 pos)
+        {
+            float angle = random() * Mathf.PI * 2f;
+            float dist = Mathf.Lerp(minThrow, maxThrow, random());
+            var dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            var hit = Physics2D.Raycast(pos, dir, dist + wallGap, LayerMask.GetMask("Walls", "Props"));
+            if (hit.collider != null) dist = Mathf.Max(0f, hit.distance - wallGap);
+            // Anak dari induk guci (ruangan), supaya ikut nonaktif dan tetap ada saat pemain kembali (spec §5.8).
+            Instantiate(heartPrefab, pos, Quaternion.identity, transform.parent).Launch(pos, dir * dist);
         }
 
         void OnRoomStarted()

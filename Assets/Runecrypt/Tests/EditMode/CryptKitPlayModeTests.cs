@@ -340,59 +340,6 @@ namespace Runecrypt.Tests
         }
 
         [UnityTest]
-        public IEnumerator Urn_DropsEmberWhenRollUnderChance()
-        {
-            yield return new EnterPlayMode();
-            var lucky = Spawn<AshUrn>("AshUrn", new Vector2(X, 0f));
-            lucky.random = () => 0.1f;
-            lucky.TakeHit(Hit(Element.Fire, lucky.transform.position));
-            var unlucky = Spawn<AshUrn>("AshUrn", new Vector2(X + 10f, 0f));
-            unlucky.random = () => 0.5f;
-            unlucky.TakeHit(Hit(Element.Fire, unlucky.transform.position));
-            var embers = Object.FindObjectsByType<HealingEmber>(FindObjectsSortMode.None);
-            int nearLucky = embers.Count(e => Vector2.Distance(e.transform.position, lucky.transform.position) < 1f);
-            int nearUnlucky = embers.Count(e => Vector2.Distance(e.transform.position, unlucky.transform.position) < 1f);
-            yield return new ExitPlayMode();
-            Assert.AreEqual(1, nearLucky, "undian 0,1 < 0,15: jatuh");
-            Assert.AreEqual(0, nearUnlucky, "undian 0,5: tidak jatuh");
-        }
-
-        [UnityTest]
-        public IEnumerator HealingEmber_HealsOneCappedAtMax()
-        {
-            yield return new EnterPlayMode();
-            var hurt = PlayerAt(new Vector2(X + 20f, 0f));
-            hurt.Health.TakeDamage(2f);                                   // 4/6
-            var full = PlayerAt(new Vector2(X + 30f, 0f));                // 6/6
-            var e1 = Spawn<HealingEmber>("HealingEmber", hurt.transform.position);
-            var e2 = Spawn<HealingEmber>("HealingEmber", full.transform.position);
-            yield return ProjectilePlayModeTests.Steps(3);
-            float hurtHp = hurt.Health.Current, fullHp = full.Health.Current;
-            bool gone1 = e1 == null, gone2 = e2 == null;
-            yield return new ExitPlayMode();
-            Assert.AreEqual(5f, hurtHp, 1e-4f);
-            Assert.AreEqual(6f, fullHp, 1e-4f, "tidak melewati HP maksimal");
-            Assert.IsTrue(gone1 && gone2, "bara habis saat diambil");
-        }
-
-        [UnityTest]
-        public IEnumerator HealingEmber_ExpiresAfterTenSeconds()
-        {
-            var prefab = AssetDatabase.LoadAssetAtPath<HealingEmber>(Prefabs + "HealingEmber.prefab");
-            float lifetime = new SerializedObject(prefab).FindProperty("lifetime").floatValue;
-            yield return new EnterPlayMode();
-            var ember = Spawn<HealingEmber>("HealingEmber", new Vector2(X, 0f));
-            var so = new SerializedObject(ember);
-            so.FindProperty("lifetime").floatValue = 0.2f; // diperpendek supaya test cepat
-            so.ApplyModifiedPropertiesWithoutUndo();
-            yield return WaitUntilOrTimeout(() => ember == null, 3f);
-            bool gone = ember == null;
-            yield return new ExitPlayMode();
-            Assert.AreEqual(10f, lifetime, 1e-4f, "spec §5.3: 10 detik");
-            Assert.IsTrue(gone);
-        }
-
-        [UnityTest]
         public IEnumerator RoomStarted_RestoresUrn()
         {
             yield return new EnterPlayMode();
@@ -531,19 +478,6 @@ namespace Runecrypt.Tests
             bool lit = LightFieldHost.Field.IsLit(new Vector2(X + 0.5f, 0f));
             yield return new ExitPlayMode();
             Assert.IsFalse(lit);
-        }
-
-        // Review Focus 4: musuh yang menyentuh Bara Pemulih tidak menghabiskannya.
-        [UnityTest]
-        public IEnumerator HealingEmber_IgnoresEnemies()
-        {
-            yield return new EnterPlayMode();
-            var ember = Spawn<HealingEmber>("HealingEmber", new Vector2(X, 0f));
-            ProjectilePlayModeTests.MakeEnemy(new Vector2(X, 0f), 10f);
-            yield return ProjectilePlayModeTests.Steps(5);
-            bool present = ember != null;
-            yield return new ExitPlayMode();
-            Assert.IsTrue(present);
         }
     }
 }

@@ -15,6 +15,7 @@ namespace Runecrypt.EditorTools
     public static class M25CryptBuilder
     {
         const string CryptArt = "Assets/Runecrypt/Art/Crypt/";
+        const string UiArt = "Assets/Runecrypt/Art/UI/";
         const string PrefabDir = "Assets/Runecrypt/Prefabs/";
         const string FeedbackDir = "Assets/Runecrypt/Data/Feedback/";
         const string UnlitMat = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
@@ -24,7 +25,7 @@ namespace Runecrypt.EditorTools
         {
             public Brazier brazier;
             public AshUrn urn;
-            public HealingEmber ember;
+            public HeartPickup heart;
             public GameObject tombstone;
             public GameObject sarcophagus;
             public Sprite pillarSprite;
@@ -34,10 +35,10 @@ namespace Runecrypt.EditorTools
         public static Assets BuildAssets()
         {
             Directory.CreateDirectory(PrefabDir);
-            var ember = BuildEmber();
+            var heart = BuildHeart();
             var a = new Assets
             {
-                brazier = BuildBrazier(), ember = ember, urn = BuildUrn(ember),
+                brazier = BuildBrazier(), heart = heart, urn = BuildUrn(heart),
                 tombstone = BuildCover("Tombstone", "tombstone", new Vector2(0.75f, 0.8f), new Vector2(0f, -0.05f)),
                 sarcophagus = BuildCover("Sarcophagus", "sarcophagus", new Vector2(1.85f, 0.8f), new Vector2(0f, -0.05f)),
                 pillarSprite = Sprite("pillar"),
@@ -64,35 +65,35 @@ namespace Runecrypt.EditorTools
             return p;
         }
 
-        static void SetFrames(SpriteFlipbook fb, string prefix, int count, float fps)
+        // Hati kecil 8x8 (spec Pickup §5.2) menggantikan Bara Pemulih. Sprite unlit di anak "Visual" yang naik-turun
+        // saat terlempar; akar tetap di lantai untuk hitungan jarak.
+        static HeartPickup BuildHeart()
         {
-            var so = new SerializedObject(fb);
-            var frames = so.FindProperty("frames");
-            frames.arraySize = count;
-            for (int i = 0; i < count; i++) frames.GetArrayElementAtIndex(i).objectReferenceValue = Sprite($"{prefix}{i}");
-            so.FindProperty("fps").floatValue = fps;
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        static HealingEmber BuildEmber()
-        {
-            var go = new GameObject("HealingEmber");
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = Sprite("ember_pickup_0");
-            sr.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(UnlitMat); // berpendar tanpa memancarkan cahaya
+            var go = new GameObject("HeartPickup");
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(go.transform, false);
+            var sr = visual.AddComponent<SpriteRenderer>();
+            sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(UiArt + "pickup_heart_0.png");
+            sr.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(UnlitMat); // terlihat di gelap tanpa menerangi musuh
             sr.sortingOrder = 1;
-            SetFrames(go.AddComponent<SpriteFlipbook>(), "ember_pickup_", 2, 3f);
-            var col = go.AddComponent<CircleCollider2D>();
-            col.isTrigger = true;
-            col.radius = 0.35f;
-            var e = go.AddComponent<HealingEmber>();
-            var so = new SerializedObject(e);
-            so.FindProperty("pickupProfile").objectReferenceValue = Profile("EmberPickup", 0f, 0.8f, "sfx_ember_pickup");
+            var fb = visual.AddComponent<SpriteFlipbook>();
+            var fso = new SerializedObject(fb);
+            var frames = fso.FindProperty("frames");
+            frames.arraySize = 2;
+            for (int i = 0; i < 2; i++)
+                frames.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(UiArt + $"pickup_heart_{i}.png");
+            fso.FindProperty("fps").floatValue = 2f; // denyut pelan
+            fso.ApplyModifiedPropertiesWithoutUndo();
+            var h = go.AddComponent<HeartPickup>();
+            var so = new SerializedObject(h);
+            so.FindProperty("visual").objectReferenceValue = visual.transform;
+            so.FindProperty("pickupProfile").objectReferenceValue = Profile("HeartPickup", 0f, 0.8f, "sfx_ember_pickup");
+            so.FindProperty("fullProfile").objectReferenceValue = Profile("HeartFull", 0f, 0.3f, "sfx_ember_pickup");
             so.ApplyModifiedPropertiesWithoutUndo();
-            return Save(go).GetComponent<HealingEmber>();
+            return Save(go).GetComponent<HeartPickup>();
         }
 
-        static AshUrn BuildUrn(HealingEmber ember)
+        static AshUrn BuildUrn(HeartPickup heart)
         {
             var go = new GameObject("AshUrn") { layer = LayerMask.NameToLayer("Props") };
             var body = go.AddComponent<SpriteRenderer>();
@@ -106,14 +107,13 @@ namespace Runecrypt.EditorTools
             EditorUtility.SetDirty(breakProfile);
             var urn = go.AddComponent<AshUrn>();
             var so = new SerializedObject(urn);
-            so.FindProperty("emberPrefab").objectReferenceValue = ember;
+            so.FindProperty("heartPrefab").objectReferenceValue = heart;
             so.FindProperty("body").objectReferenceValue = body;
             so.FindProperty("wholeSprite").objectReferenceValue = Sprite("urn_a");
             so.FindProperty("brokenSprite").objectReferenceValue = Sprite("urn_broken");
             so.FindProperty("solid").objectReferenceValue = box;
             so.FindProperty("hitFlash").objectReferenceValue = flash;
             so.FindProperty("breakProfile").objectReferenceValue = breakProfile;
-            so.FindProperty("dropChance").floatValue = 0.35f; // peluang Bara Pemulih (user, 2 Des 2026)
             so.ApplyModifiedPropertiesWithoutUndo();
             return Save(go).GetComponent<AshUrn>();
         }

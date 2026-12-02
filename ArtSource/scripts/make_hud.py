@@ -63,6 +63,35 @@ def frame():
     return img
 
 
+# Pickup hati 8x8 (spec Pickup §5.2): garis gelap, tepi jingga, inti putih hangat; bukan merah mata musuh.
+# Frame 1 = denyut: tepi kuning dan kilau di kiri atas.
+WARM = "#FFE296"
+PICKUP = [
+    "........",
+    ".##.##..",
+    "#oo#oo#.",
+    "#owwwo#.",
+    "#owwwo#.",
+    ".#owo#..",
+    "..#o#...",
+    "...#....",
+]
+
+
+def pickup_heart(pulse):
+    img = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
+    for y, row in enumerate(PICKUP):
+        for x, ch in enumerate(row):
+            color = {"#": DARK, "o": YELLOW if pulse else ORANGE, "w": WARM}.get(ch)
+            if color:
+                img.putpixel((x, y), Image.new("RGB", (1, 1), color).getpixel((0, 0)) + (255,))
+    if pulse:
+        img.putpixel((1, 2), (255, 255, 255, 255))  # kilau
+    return img
+
+
+pickup_heart(False).save(OUT / "pickup_heart_0.png")
+pickup_heart(True).save(OUT / "pickup_heart_1.png")
 heart(True, True).save(OUT / "hud_heart_full.png")
 heart(True, False).save(OUT / "hud_heart_half.png")
 heart(False, False).save(OUT / "hud_heart_empty.png")
