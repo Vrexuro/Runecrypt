@@ -1,0 +1,99 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using Runecrypt.Core;
+using Runecrypt.Game;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.TestTools;
+using UnityEngine.Tilemaps;
+
+namespace Runecrypt.Tests
+{
+    // M4a Task 5: pengecap ruangan dari peta teks (spec M4a §5 pendekatan B, §6.4).
+    public class RoomStamperPlayModeTests
+    {
+        static readonly Vector2Int Origin = new Vector2Int(200, 0);
+
+        internal static RoomPalette TestPalette()
+        {
+            var p = ScriptableObject.CreateInstance<RoomPalette>();
+            p.floorTiles = new TileBase[] { ScriptableObject.CreateInstance<Tile>() };
+            var wall = ScriptableObject.CreateInstance<Tile>();
+            wall.colliderType = Tile.ColliderType.Grid; // tile uji tanpa sprite: collider dari sel grid
+            p.wallTile = wall;
+            return p;
+        }
+
+        static RoomInstance StampKapel(params DoorSide[] open) =>
+            RoomStamper.Stamp(RoomMap.Parse(RoomMapTests.Kapel), TestPalette(), Origin, null, "UjiKapel", open);
+
+        static Collider2D SolidAt(Vector2 world) =>
+            Physics2D.OverlapPointAll(world).FirstOrDefault(c => !c.isTrigger);
+
+        [UnityTest]
+        public IEnumerator Stamp_PillarBlocksAndCastsShadow()
+        {
+            yield return new EnterPlayMode();
+            StampKapel(DoorSide.Up);
+            yield return new WaitForFixedUpdate();
+            var hit = SolidAt(new Vector2(Origin.x + 8.5f, Origin.y + 11.5f)); // tengah pilar kiri atas
+            bool shadow = hit != null && hit.GetComponentInParent<ShadowCaster2D>() != null;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(shadow, "pilar padat dan berbayangan");
+        }
+
+        [UnityTest]
+        public IEnumerator Stamp_ClosedSidesAreWalls()
+        {
+            yield return new EnterPlayMode();
+            StampKapel(DoorSide.Up);
+            yield return new WaitForFixedUpdate();
+            bool leftClosed = SolidAt(new Vector2(Origin.x + 0.5f, Origin.y + 8.5f)) != null;
+            bool upOpen = SolidAt(new Vector2(Origin.x + 15f, Origin.y + 16.5f)) == null;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(leftClosed, "pintu kiri tidak terhubung = tembok");
+            Assert.IsTrue(upOpen, "pintu atas terbuka");
+        }
+
+        [UnityTest]
+        public IEnumerator Stamp_SpawnCountMatchesMap()
+        {
+            yield return new EnterPlayMode();
+            int n = StampKapel(DoorSide.Up).Spawns.Count;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(6, n);
+        }
+
+        [UnityTest]
+        public IEnumerator Gate_LockedBlocksDoorway()
+        {
+            yield return new EnterPlayMode();
+            var room = StampKapel(DoorSide.Up);
+            room.Gate(DoorSide.Up).Locked = true;
+            yield return new WaitForFixedUpdate();
+            bool blocked = SolidAt(new Vector2(Origin.x + 15f, Origin.y + 16.5f)) != null;
+            room.Gate(DoorSide.Up).Locked = false;
+            yield return new WaitForFixedUpdate();
+            bool open = SolidAt(new Vector2(Origin.x + 15f, Origin.y + 16.5f)) == null;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(blocked, "terkunci menghalangi");
+            Assert.IsTrue(open, "terbuka bisa dilewati");
+        }
+
+        [UnityTest]
+        public IEnumerator SetLive_False_DisablesContent()
+        {
+            yield return new EnterPlayMode();
+            var room = StampKapel(DoorSide.Up);
+            room.SetLive(false);
+            yield return new WaitForFixedUpdate();
+            bool gone = SolidAt(new Vector2(Origin.x + 8.5f, Origin.y + 11.5f)) == null;
+            room.SetLive(true);
+            yield return new WaitForFixedUpdate();
+            bool back = SolidAt(new Vector2(Origin.x + 8.5f, Origin.y + 11.5f)) != null;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(gone && back);
+        }
+    }
+}

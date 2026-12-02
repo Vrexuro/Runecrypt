@@ -51,7 +51,7 @@ namespace Runecrypt.Core
         }
 
         // Tembok dalam yang tersambung ke tembok tepi adalah bentuk ruangan (pengisi sudut), bukan penghalang.
-        static bool[,] ShapeWalls(RoomMap map)
+        public static bool[,] ShapeWalls(RoomMap map)
         {
             var shape = new bool[RoomMap.Width, RoomMap.Height];
             var q = new Queue<Vector2Int>();
