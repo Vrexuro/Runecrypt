@@ -27,6 +27,20 @@ DEST = {
     "ice_crystal": ART / "Enemies",
     "pelita_death": ART / "Enemies",
     "biarawan_death": ART / "Enemies",
+    # M3b (Docs/plans/2026-12-01-m3b-sisi-petir.md Task 8)
+    "jubah_guntur": ART / "Enemies",
+    "jubah_eyes": ART / "Enemies",
+    "jubah_death": ART / "Enemies",
+    "lightning_pillar": ART / "Enemies",
+    "light_burst": ART / "Enemies",
+    "bolt_telegraph": ART / "Enemies",
+    "bolt": ART / "Enemies",
+    "mimik_sleep": ART / "Enemies",
+    "mimik": ART / "Enemies",
+    "mimik_eyes": ART / "Enemies",
+    "mimik_death": ART / "Enemies",
+    "blood_remains": ART / "Enemies",
+    "hop_marker": ART / "Enemies",
 }
 
 
@@ -44,10 +58,14 @@ def export(spec_path: Path) -> bool:
         print(f"[gagal] {name}: render exit {r.returncode}\n{r.stdout[-800:]}{r.stderr[-800:]}")
         return False
     # Renderer hanya menulis frame pertama dari frame yang identik; duplikat disalin dari frame itu.
+    # Kunci duplikat memakai isi baris pose, bukan namanya: dua pose bernama beda tapi identik juga digabung.
+    spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    poses = spec.get("poses", {})
     first_with = {}
     sources = []
-    for f in json.loads(spec_path.read_text(encoding="utf-8"))["frames"]:
-        key = json.dumps(f["layers"], sort_keys=True)
+    for f in spec["frames"]:
+        resolved = {k: dict(v, rows=poses.get(v.get("rows"), v.get("rows"))) for k, v in f["layers"].items()}
+        key = json.dumps(resolved, sort_keys=True)
         sources.append(first_with.setdefault(key, f["name"]))
     DEST[name].mkdir(parents=True, exist_ok=True)
     for i, frame in enumerate(sources):

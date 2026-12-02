@@ -15,6 +15,15 @@ namespace Runecrypt.Tests
 
         static LightField Open() => new LightField((a, b) => false);
 
+        // M3b: kilat ruangan Ledakan Cahaya menerangi seluruh ruangan, termasuk di balik pilar (GDD §5.1).
+        [Test]
+        public void InfiniteRadiusSource_LightsPointBehindWall()
+        {
+            var f = new LightField((a, b) => true);
+            f.Register(new FakeSource { Radius = float.PositiveInfinity });
+            Assert.IsTrue(f.IsLit(new Vector2(100, 100)));
+        }
+
         [Test]
         public void IsLit_InsideRadius()
         {

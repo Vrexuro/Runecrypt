@@ -39,7 +39,10 @@ namespace Runecrypt.Game
         WaveSchedule schedule;
         int alive;   // termasuk musuh yang sedang fade masuk
         readonly Queue<Enemy> pending = new Queue<Enemy>(); // belum keluar karena batas musuh hidup
+        // Hanya musuh yang dimunculkan arena yang dihitung; Mimik dari peti (M3b) dan musuh lain tidak.
+        readonly HashSet<Enemy> spawned = new HashSet<Enemy>();
 
+        internal int Alive => alive;
         internal int Wave => schedule.Wave;
         internal int Pending => pending.Count;
         internal Enemy[] PendingTypes => pending.ToArray();
@@ -120,6 +123,7 @@ namespace Runecrypt.Game
         IEnumerator SpawnAfterFade(Enemy prefab, Vector3 pos)
         {
             var enemy = Instantiate(prefab, pos, Quaternion.identity);
+            spawned.Add(enemy);
             var body = enemy.GetComponent<Rigidbody2D>();
             var renderers = enemy.GetComponentsInChildren<SpriteRenderer>();
             enemy.enabled = false;
@@ -137,6 +141,7 @@ namespace Runecrypt.Game
 
         void OnEnemyDied(Enemy e)
         {
+            if (!spawned.Remove(e)) return;
             alive = Mathf.Max(0, alive - 1);
             if (schedule.RoomDone(alive, pending.Count))
             {

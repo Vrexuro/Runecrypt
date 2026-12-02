@@ -12,6 +12,8 @@ namespace Runecrypt.Game
 
     // Benda reaksi (GDD §5.1). Genangan Beku: memicu reaksi saat kena elemen lain, hilang, lalu muncul lagi.
     // Kristal Es (M3a): singleUse, pecah setelah bereaksi dan pecahannya melukai musuh di dekatnya, tidak pemain.
+    // Tiang Petir (M3b): permanent, tetap padat dan terlihat selama mengisi; ujungnya menjadi sumber cahaya
+    // kecil (chargedLight) hanya saat muatan penuh (GDD §5.1, §5.5).
     public class ReactiveProp : MonoBehaviour, IDamageable
     {
         [SerializeField] Element element = Element.Ice;
@@ -20,22 +22,37 @@ namespace Runecrypt.Game
         [SerializeField] bool singleUse;
         [SerializeField] float shatterDamage;
         [SerializeField] float shatterRadius = 1.5f;
+        [SerializeField] bool permanent;
+        [Tooltip("Sumber cahaya yang aktif hanya saat muatan siap (Tiang Petir).")]
+        [SerializeField] LightSourceBehaviour chargedLight;
+        [Tooltip("Sprite selama mengisi muatan (benda permanen). Kosong = sprite tidak berganti.")]
+        [SerializeField] Sprite emptySprite;
 
         Cooldown cooldown;
         SpriteRenderer sr;
         Collider2D col;
+        Sprite readySprite;
+        bool shownReady = true;
 
         void Awake()
         {
             cooldown = new Cooldown(respawnSeconds);
             sr = GetComponent<SpriteRenderer>();
             col = GetComponent<Collider2D>();
+            readySprite = sr.sprite;
         }
 
         void Update()
         {
             bool ready = cooldown.IsReady(Time.time);
-            if (sr.enabled == ready) return;
+            if (ready == shownReady) return;
+            shownReady = ready;
+            if (chargedLight != null) chargedLight.gameObject.SetActive(ready);
+            if (permanent)
+            {
+                if (emptySprite != null) sr.sprite = ready ? readySprite : emptySprite;
+                return;
+            }
             sr.enabled = ready;
             col.enabled = ready;
         }
@@ -48,8 +65,7 @@ namespace Runecrypt.Game
             if (def == null || def.effectPrefab == null) return;
             cooldown.Start(now); // sebelum spawn: tembakan lain di frame yang sama tidak memicu dua kali
             ReactionSpawner.Spawn(def, transform.position);
-            sr.enabled = false;
-            col.enabled = false;
+            Update(); // tampilan kosong pada frame yang sama, termasuk cahaya ujung yang padam
             if (!singleUse) return;
             Shatter();
             Destroy(gameObject);

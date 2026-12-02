@@ -176,3 +176,6 @@ MonoBehaviour:
   singleUse: 1
   shatterDamage: 4
   shatterRadius: 1.5
+  permanent: 0
+  chargedLight: {fileID: 0}
+  emptySprite: {fileID: 0}

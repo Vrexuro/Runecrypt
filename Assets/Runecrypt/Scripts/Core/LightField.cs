@@ -35,6 +35,8 @@ namespace Runecrypt.Core
             foreach (var s in sources)
             {
                 if (!s.IsOn || s == ignore) continue;
+                // Radius tak terhingga = kilat seluruh ruangan (Ledakan Cahaya), tidak terhalang dinding.
+                if (float.IsPositiveInfinity(s.Radius)) return true;
                 if ((point - s.Position).sqrMagnitude > s.Radius * s.Radius) continue;
                 if (!isBlocked(s.Position, point)) return true;
             }

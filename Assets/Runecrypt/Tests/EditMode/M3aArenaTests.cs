@@ -50,13 +50,14 @@ namespace Runecrypt.Tests
             s.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<T>(true)).ToArray();
 
         [Test]
-        public void Arena_HasThreeEnemyTypes()
+        public void Arena_HasFourEnemyTypes()
         {
+            // M3b menambah Jubah Guntur ke gelombang (Mimik hanya dari peti).
             var director = InScene<ArenaDirector>(OpenArena()).Single();
             var prefabs = new SerializedObject(director).FindProperty("enemyPrefabs");
-            Assert.AreEqual(3, prefabs.arraySize);
-            var defs = Enumerable.Range(0, 3).Select(i => ((Enemy)prefabs.GetArrayElementAtIndex(i).objectReferenceValue).Definition).ToList();
-            Assert.AreEqual(3, defs.Distinct().Count(), "tiga jenis musuh berbeda");
+            Assert.AreEqual(4, prefabs.arraySize);
+            var defs = Enumerable.Range(0, 4).Select(i => ((Enemy)prefabs.GetArrayElementAtIndex(i).objectReferenceValue).Definition).ToList();
+            Assert.AreEqual(4, defs.Distinct().Count(), "empat jenis musuh berbeda");
         }
 
         [Test]
