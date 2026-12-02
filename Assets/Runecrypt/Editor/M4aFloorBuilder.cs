@@ -89,6 +89,9 @@ namespace Runecrypt.EditorTools
         [MenuItem("Runecrypt/M4a/Build Lantai")]
         public static void BuildScene()
         {
+            // Build All hanya menandai arena kotor; simpan dulu supaya hasilnya tidak dibuang saat scene lain dibuka.
+            var active = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (active.path == M1Builder.ScenePath && active.isDirty) UnityEditor.SceneManagement.EditorSceneManager.SaveScene(active);
             // Pool relic, skill, dan pickup diambil dari arena M1 supaya satu sumber kebenaran.
             UnityEditor.SceneManagement.EditorSceneManager.OpenScene(M1Builder.ScenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
             var arena = new SerializedObject(Object.FindFirstObjectByType<ArenaDirector>());
@@ -97,8 +100,13 @@ namespace Runecrypt.EditorTools
             var relicPickup = arena.FindProperty("relicPickupPrefab").objectReferenceValue;
             var skillPickup = arena.FindProperty("skillPickupPrefab").objectReferenceValue;
 
-            AssetDatabase.DeleteAsset(ScenePath);
-            AssetDatabase.CopyAsset(M1Builder.ScenePath, ScenePath);
+            // Timpa isi file tanpa mengganti .meta, supaya GUID scene lantai tetap (Build Settings dan git stabil).
+            if (File.Exists(ScenePath))
+            {
+                File.Copy(M1Builder.ScenePath, ScenePath, true);
+                AssetDatabase.ImportAsset(ScenePath, ImportAssetOptions.ForceUpdate);
+            }
+            else AssetDatabase.CopyAsset(M1Builder.ScenePath, ScenePath);
             var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ScenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
             foreach (var root in scene.GetRootGameObjects())
                 if (System.Array.IndexOf(Keep, root.name) < 0) Object.DestroyImmediate(root);
@@ -146,6 +154,18 @@ namespace Runecrypt.EditorTools
             for (int i = 0; i < values.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
         }
 
+        // Objek DontSave bertahan walau scene berganti; tanpa ini pratinjau mengganggu GameObject.Find di test arena.
+        [InitializeOnLoadMethod]
+        static void HookPreviewCleanup() =>
+            UnityEditor.SceneManagement.EditorSceneManager.sceneOpened += (_, __) => ClosePreview();
+
+        [MenuItem("Runecrypt/Ruangan/Tutup Pratinjau")]
+        static void ClosePreview()
+        {
+            var old = GameObject.Find("RoomPreview");
+            if (old != null) Object.DestroyImmediate(old);
+        }
+
         // Pratinjau: cap peta teks yang dipilih ke scene aktif, tanpa ikut tersimpan (spec M4a §5).
         [MenuItem("Runecrypt/Ruangan/Pratinjau")]
         static void Preview()
@@ -153,8 +173,7 @@ namespace Runecrypt.EditorTools
             // Tanpa pilihan: peta pertama di folder, supaya menu tetap berguna.
             var text = Selection.activeObject as TextAsset
                        ?? AssetDatabase.LoadAssetAtPath<TextAsset>(MapsDir + "mudah_kapel_empat_pilar.txt");
-            var old = GameObject.Find("RoomPreview");
-            if (old != null) Object.DestroyImmediate(old);
+            ClosePreview();
             var room = RoomStamper.Stamp(RoomMap.Parse(text.text), BuildPalette(), new Vector2Int(0, 40), null, "RoomPreview",
                 new[] { DoorSide.Up, DoorSide.Down, DoorSide.Left, DoorSide.Right });
             foreach (var t in room.GetComponentsInChildren<Transform>(true)) t.gameObject.hideFlags = HideFlags.DontSave;
