@@ -17,7 +17,9 @@ namespace Runecrypt.Game
         RunecryptControls controls;
         PickupCard card;
         IDisposable anyButton;
-        bool gamepadLast;
+
+        // Glyph tombol mengikuti perangkat terakhir yang dipakai.
+        public static bool GamepadLast { get; private set; }
 
         public Interactable Focused { get; private set; }
         internal bool CardVisible => card != null && card.Visible;
@@ -32,8 +34,7 @@ namespace Runecrypt.Game
             Instance = this;
             controls = new RunecryptControls();
             card = PickupCard.Create(transform);
-            // Glyph tombol mengikuti perangkat terakhir yang dipakai.
-            anyButton = InputSystem.onAnyButtonPress.Call(c => gamepadLast = c.device is Gamepad);
+            anyButton = InputSystem.onAnyButtonPress.Call(c => GamepadLast = c.device is Gamepad);
         }
 
         void OnEnable() => controls.Enable();
@@ -49,12 +50,13 @@ namespace Runecrypt.Game
         void Update()
         {
             Refocus();
-            if (controls.Gameplay.Interact.WasPressedThisFrame()) TryInteract();
+            // F yang menutup panel slot di frame ini tidak langsung membukanya lagi.
+            if (controls.Gameplay.Interact.WasPressedThisFrame() && Time.frameCount != SlotChooser.ClosedFrame) TryInteract();
         }
 
         void LateUpdate()
         {
-            if (Focused != null) card.Show(Focused.Card, Focused.transform.position, gamepadLast);
+            if (Focused != null) card.Show(Focused.Card, Focused.transform.position, GamepadLast);
             else card.Hide();
         }
 
@@ -71,7 +73,7 @@ namespace Runecrypt.Game
         void Refocus()
         {
             var player = PlayerController.Instance;
-            if (player == null || player.Health.IsDead || !player.isActiveAndEnabled) { Focused = null; return; }
+            if (player == null || player.Health.IsDead || !player.isActiveAndEnabled || SlotChooser.IsOpen) { Focused = null; return; }
             Vector2 p = player.transform.position;
             Interactable nearest = null;
             float best = EnterRadius;

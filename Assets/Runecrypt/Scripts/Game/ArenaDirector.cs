@@ -223,8 +223,6 @@ namespace Runecrypt.Game
                     string state = s == null ? "kosong" : $"{s.displayName} ({(left > 0f ? left.ToString("0.0") + " dtk" : "siap")})";
                     GUI.Label(new Rect(16, 68 + i * 28, 1000, 30), $"{keys[i]}: {state}", style);
                 }
-                if (player.SkillUnderfoot != null && player.Skills.IsFull)
-                    GUI.Label(new Rect(16, 124, 1200, 30), $"Tukar dengan {player.SkillUnderfoot.Skill.displayName}: tekan Q atau E", style);
             }
             if (player != null && player.Relics.Count > 0)
                 GUI.Label(new Rect(16, 40, 1200, 30), "Relic: " + string.Join(", ", player.Relics.Select(r => r.displayName)), style);

@@ -44,8 +44,6 @@ namespace Runecrypt.Game
         public IReadOnlyList<RelicDefinition> Relics => relics;
         // M3s: dua slot skill senjata (Q/LT, E/LB). Skill baru cukup data + prefab SkillEffect.
         public SkillLoadout Skills { get; } = new SkillLoadout();
-        // Pickup skill yang sedang diinjak saat kedua slot penuh: Q/E menukar, bukan memakai (spec §5.2).
-        public SkillPickup SkillUnderfoot { get; internal set; }
         // M3s2: pose casting (null pada pemain uji tanpa komponen ini).
         public PlayerPose Pose { get; private set; }
 
@@ -114,6 +112,7 @@ namespace Runecrypt.Game
 
         void Update()
         {
+            if (SlotChooser.IsOpen) return; // waktu berhenti; Q/E milik panel pilih slot (spec Pickup §5.4)
             var g = controls.Gameplay;
             float now = Time.time;
 
@@ -214,12 +213,7 @@ namespace Runecrypt.Game
 
         internal bool PressSkill(int slot, float now)
         {
-            if (Health.IsDead || swapLock[slot]) return false;
-            if (SkillUnderfoot != null && Skills.IsFull)
-            {
-                SkillUnderfoot.TakeSwap(SwapSkill(slot, SkillUnderfoot.Skill, now));
-                return false;
-            }
+            if (Health.IsDead || swapLock[slot] || SlotChooser.IsOpen) return false;
             if (held[slot] != null || !Skills.IsReady(slot, now)) return false;
             var prefab = Skills.Get(slot).effectPrefab;
             if (prefab == null) return false;
@@ -244,8 +238,8 @@ namespace Runecrypt.Game
             Skills.StartCooldown(slot, now);
         }
 
-        // Menukar skill di slot (pickup). Efek yang sedang ditahan dibatalkan tetapi cooldown-nya tetap berjalan,
-        // dan tombol slot itu baru memakai skill lagi setelah dilepas (spec §5.2).
+        // Memasang skill di slot (panel pilih slot). Efek yang sedang ditahan dibatalkan tetapi cooldown-nya tetap
+        // berjalan, dan tombol slot itu baru memakai skill lagi setelah dilepas (spec Skill Senjata §5.2).
         internal SkillDefinition SwapSkill(int slot, SkillDefinition s, float now)
         {
             CancelHeld(slot, now);

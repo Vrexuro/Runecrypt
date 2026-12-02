@@ -18,7 +18,7 @@ namespace Runecrypt.Game
 
         Font font;
         RectTransform root, hearts, mapRoot;
-        Text roomLabel, banner, seed, swapHint;
+        Text roomLabel, banner, seed;
         CanvasGroup bannerGroup;
         readonly List<Image> heartImages = new List<Image>();
         readonly Image[] slotIcons = new Image[SkillLoadout.Slots], slotCooldown = new Image[SkillLoadout.Slots];
@@ -54,7 +54,6 @@ namespace Runecrypt.Game
             bannerGroup.alpha = 0f;
             seed = Label("Seed", root, new Vector2(1f, 0f), new Vector2(-4f, 3f), 6, TextAnchor.LowerRight);
             seed.color = Purple;
-            swapHint = Label("SwapHint", root, new Vector2(0f, 0f), new Vector2(6f, 44f), 7, TextAnchor.LowerLeft);
             for (int i = 0; i < SkillLoadout.Slots; i++) BuildSlot(i);
             mapRoot = Rect("Minimap", root, new Vector2(1f, 1f), new Vector2(-4f, -4f), Vector2.zero);
         }
@@ -134,8 +133,6 @@ namespace Runecrypt.Game
                 float left = s != null ? player.Skills.Remaining(i, Time.time) : 0f;
                 slotCooldown[i].fillAmount = s != null && s.cooldown > 0f ? Mathf.Clamp01(left / s.cooldown) : 0f;
             }
-            swapHint.text = player.SkillUnderfoot != null && player.Skills.IsFull && player.SkillUnderfoot.Skill != null
-                ? $"Tukar dengan {player.SkillUnderfoot.Skill.displayName}: Q atau E" : "";
         }
 
         public void ShowBanner(int wave, int total)

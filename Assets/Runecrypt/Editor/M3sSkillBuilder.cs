@@ -622,6 +622,8 @@ namespace Runecrypt.EditorTools
             var icon = new GameObject("Icon");
             icon.transform.SetParent(go.transform, false);
             var iconSr = Sprite(icon, "skill_disc_0", 2);
+            // Spec Pickup §5.6: sprite di lantai ±60%; cahaya titik tetap supaya terbaca di gelap.
+            glow.transform.localScale = icon.transform.localScale = Vector3.one * 0.6f;
             var pickup = go.AddComponent<SkillPickup>();
             Set(pickup, "icon", iconSr);
             Set(pickup, "glow", glowSr);

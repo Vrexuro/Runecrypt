@@ -149,55 +149,6 @@ namespace Runecrypt.Tests
         }
 
         [UnityTest]
-        public IEnumerator SkillPickup_AutoTakesIntoEmptySlot()
-        {
-            yield return new EnterPlayMode();
-            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 0f));
-            var s = TestSkill();
-            var pickup = MakePickup(s, new Vector2(X, 0f));
-            pickup.Touch(player);
-            yield return null;
-            bool gone = pickup == null;
-            var slot0 = player.Skills.Get(0);
-            yield return new ExitPlayMode();
-            Assert.AreSame(s, slot0);
-            Assert.IsTrue(gone, "pickup hilang setelah diambil");
-        }
-
-        // Review Focus 1: Q/E di atas pickup dengan slot penuh menukar, tidak memakai; tombol terkunci sampai dilepas.
-        [UnityTest]
-        public IEnumerator SkillPickup_FullSlots_SetsUnderfootAndSwapDropsOld()
-        {
-            yield return new EnterPlayMode();
-            TestSkillEffect.ResetCounts();
-            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 0f));
-            SkillDefinition a = TestSkill(name: "A"), b = TestSkill(name: "B"), c = TestSkill(name: "C");
-            player.Skills.TryAdd(a);
-            player.Skills.TryAdd(b);
-            var pickup = MakePickup(c, new Vector2(X, 0f));
-            pickup.Touch(player);
-            bool underfoot = player.SkillUnderfoot == pickup;
-            float now = Time.time;
-            bool castOnSwap = player.PressSkill(0, now);
-            var slot0 = player.Skills.Get(0);
-            var dropped = pickup.Skill;
-            bool castWhileLocked = player.PressSkill(0, now + 0.1f);
-            player.ReleaseSkill(0, now + 0.2f);
-            pickup.Leave(player);
-            bool castAfterRelease = player.PressSkill(0, now + 0.3f);
-            bool underfootCleared = player.SkillUnderfoot == null;
-            yield return new ExitPlayMode();
-            Assert.IsTrue(underfoot, "slot penuh: pickup menunggu tombol tukar");
-            Assert.IsFalse(castOnSwap, "menukar, bukan memakai");
-            Assert.AreSame(c, slot0);
-            Assert.AreSame(a, dropped, "skill lama jatuh di tempat");
-            Assert.IsFalse(castWhileLocked);
-            Assert.IsTrue(castAfterRelease);
-            Assert.IsTrue(underfootCleared);
-            Assert.AreEqual(1, TestSkillEffect.Begun, "hanya satu pemakaian: setelah tombol dilepas");
-        }
-
-        [UnityTest]
         public IEnumerator SkillPickup_VanishesOnRoomStarted()
         {
             yield return new EnterPlayMode();

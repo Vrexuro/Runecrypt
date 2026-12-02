@@ -4,10 +4,10 @@ using UnityEngine;
 
 namespace Runecrypt.Game
 {
-    // Skill senjata yang tergeletak (spec Skill Senjata §5.2). Slot kosong: langsung masuk. Slot penuh: pemain
-    // menukar dengan Q/E selama berdiri di atasnya, dan skill lama jatuh di tempat (pickup ini berganti isi).
+    // Skill senjata yang tergeletak (spec Skill Senjata §5.2, spec Pickup §5.3–5.4). Kartu info saat didekati;
+    // F membuka panel pilih slot. Skill lama dari slot yang dipilih jatuh di tempat (pickup ini berganti isi).
     // Hilang saat ruangan berikutnya dimulai, supaya pemain tidak menukar tanpa sengaja di tengah gelombang baru.
-    public class SkillPickup : MonoBehaviour
+    public class SkillPickup : Interactable
     {
         [SerializeField] SkillDefinition skill;
         [SerializeField] SpriteRenderer icon;
@@ -25,52 +25,36 @@ namespace Runecrypt.Game
             Refresh();
         }
 
-        void OnEnable()
+        protected override void OnEnable()
         {
+            base.OnEnable();
             onFloor.Add(this);
             RoomEvents.Started += Vanish;
             Refresh();
         }
 
-        void OnDisable()
+        protected override void OnDisable()
         {
+            base.OnDisable();
             onFloor.Remove(this);
             RoomEvents.Started -= Vanish;
         }
 
         void Vanish() => Destroy(gameObject);
 
-        void OnTriggerEnter2D(Collider2D other)
-        {
-            var player = other.GetComponentInParent<PlayerController>();
-            if (player != null) Touch(player);
-        }
+        public override bool CanInteract => skill != null;
 
-        void OnTriggerExit2D(Collider2D other)
+        public override PickupCardData Card => new PickupCardData
         {
-            var player = other.GetComponentInParent<PlayerController>();
-            if (player != null) Leave(player);
-        }
+            Title = skill != null ? skill.displayName : "",
+            TitleColor = skill != null ? RarityColor(skill.rarity) : Color.white,
+            Kind = skill != null ? $"Skill · {RarityName(skill.rarity)} · cooldown {skill.cooldown:0.#} dtk" : "",
+            Body = skill != null ? skill.description : "",
+        };
 
-        internal void Touch(PlayerController player)
-        {
-            if (skill == null || player.Health.IsDead) return;
-            if (player.Skills.TryAdd(skill))
-            {
-                FeedbackPlayer.Play(pickupProfile, transform.position);
-                if (player.SkillUnderfoot == this) player.SkillUnderfoot = null;
-                Destroy(gameObject);
-                return;
-            }
-            player.SkillUnderfoot = this;
-        }
+        public override void Interact(PlayerController player) => SlotChooser.Open(this, player);
 
-        internal void Leave(PlayerController player)
-        {
-            if (player.SkillUnderfoot == this) player.SkillUnderfoot = null;
-        }
-
-        // Dipanggil saat pemain menukar: pickup ini kini berisi skill lama.
+        // Dipanggil saat pemain memilih slot yang berisi: pickup ini kini berisi skill lama.
         internal void TakeSwap(SkillDefinition old)
         {
             skill = old;
@@ -85,6 +69,8 @@ namespace Runecrypt.Game
             Rarity.Epic => new Color32(0xFF, 0x8A, 0x3D, 255),
             _ => new Color32(0xD9, 0xD1, 0xBD, 255),
         };
+
+        static string RarityName(Rarity r) => r switch { Rarity.Rare => "Langka", Rarity.Epic => "Epik", _ => "Umum" };
 
         void Refresh()
         {
