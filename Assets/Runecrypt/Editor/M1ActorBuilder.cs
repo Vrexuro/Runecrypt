@@ -20,6 +20,7 @@ namespace Runecrypt.EditorTools
         {
             M1Builder.BuildRoom();
             BuildActors();
+            M4aFloorBuilder.BuildScene(); // M4a: scene lantai disalin dari arena yang baru dibangun
         }
 
         [MenuItem("Runecrypt/M1/2 Build Actors")]

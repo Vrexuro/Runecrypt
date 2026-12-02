@@ -53,6 +53,99 @@ namespace Runecrypt.EditorTools
 
         static GameObject Load(string name) => AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + name + ".prefab");
 
+        public const string ScenePath = "Assets/Runecrypt/Scenes/M4_Lantai.unity";
+        const string LayoutsDir = RoomsDir + "Layouts/";
+        // Akar scene arena yang dibawa ke scene lantai; sisanya (tilemap, pilar, props, ArenaDirector) dibuang.
+        static readonly string[] Keep = { "CameraRig", "LightFieldHost", "Global Light 2D", "Player", "Feedback", "RoomFlash" };
+        static readonly string[] Enemies = { "TulangPenjaga", "PelitaSesat", "BiarawanBeku", "JubahGuntur" };
+
+        // Definisi layout dari setiap peta teks; jenis dan tingkat dari awalan nama file.
+        public static RoomLayoutDefinition[] BuildLayouts()
+        {
+            Directory.CreateDirectory(LayoutsDir);
+            var result = new System.Collections.Generic.List<RoomLayoutDefinition>();
+            foreach (var file in Directory.GetFiles(MapsDir, "*.txt"))
+            {
+                string name = Path.GetFileNameWithoutExtension(file);
+                string path = LayoutsDir + name + ".asset";
+                var def = AssetDatabase.LoadAssetAtPath<RoomLayoutDefinition>(path);
+                if (def == null)
+                {
+                    def = ScriptableObject.CreateInstance<RoomLayoutDefinition>();
+                    AssetDatabase.CreateAsset(def, path);
+                }
+                def.map = AssetDatabase.LoadAssetAtPath<TextAsset>(MapsDir + name + ".txt");
+                def.kind = name == "khusus_awal" ? RoomKind.Start : name == "khusus_harta" ? RoomKind.Treasure
+                    : name == "khusus_boss" ? RoomKind.Boss : RoomKind.Enemy;
+                def.tier = name.StartsWith("sulit_") ? RoomTier.Hard : name.StartsWith("sedang_") ? RoomTier.Medium : RoomTier.Easy;
+                def.displayName = name.Substring(name.IndexOf('_') + 1).Replace('_', ' ');
+                EditorUtility.SetDirty(def);
+                result.Add(def);
+            }
+            AssetDatabase.SaveAssets();
+            return result.ToArray();
+        }
+
+        [MenuItem("Runecrypt/M4a/Build Lantai")]
+        public static void BuildScene()
+        {
+            // Pool relic, skill, dan pickup diambil dari arena M1 supaya satu sumber kebenaran.
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(M1Builder.ScenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+            var arena = new SerializedObject(Object.FindFirstObjectByType<ArenaDirector>());
+            var relics = Refs(arena, "relicPool");
+            var skills = Refs(arena, "skillPool");
+            var relicPickup = arena.FindProperty("relicPickupPrefab").objectReferenceValue;
+            var skillPickup = arena.FindProperty("skillPickupPrefab").objectReferenceValue;
+
+            AssetDatabase.DeleteAsset(ScenePath);
+            AssetDatabase.CopyAsset(M1Builder.ScenePath, ScenePath);
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ScenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+            foreach (var root in scene.GetRootGameObjects())
+                if (System.Array.IndexOf(Keep, root.name) < 0) Object.DestroyImmediate(root);
+            // Setelah OpenScene: membuka scene membongkar aset yang dimuat sebelumnya (referensi jadi kosong).
+            var palette = BuildPalette();
+            var layouts = BuildLayouts();
+
+            var floor = new GameObject("FloorDirector").AddComponent<FloorDirector>();
+            var so = new SerializedObject(floor);
+            SetRefs(so, "layouts", layouts);
+            so.FindProperty("palette").objectReferenceValue = palette;
+            SetRefs(so, "enemyPrefabs", System.Array.ConvertAll(Enemies, n => (Object)Load(n).GetComponent<Enemy>()));
+            SetRefs(so, "relicPool", relics);
+            SetRefs(so, "skillPool", skills);
+            so.FindProperty("relicPickupPrefab").objectReferenceValue = relicPickup;
+            so.FindProperty("skillPickupPrefab").objectReferenceValue = skillPickup;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            var hud = new GameObject("HUD").AddComponent<HudView>();
+            var hso = new SerializedObject(hud);
+            foreach (var (field, file) in new[] { ("heartFull", "hud_heart_full"), ("heartHalf", "hud_heart_half"),
+                         ("heartEmpty", "hud_heart_empty"), ("slotFrame", "hud_slot_frame"), ("pixel", "hud_pixel") })
+                hso.FindProperty(field).objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Runecrypt/Art/UI/" + file + ".png");
+            hso.ApplyModifiedPropertiesWithoutUndo();
+
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+            var others = System.Linq.Enumerable.Where(EditorBuildSettings.scenes, s => s.path != ScenePath);
+            EditorBuildSettings.scenes = System.Linq.Enumerable.ToArray(
+                System.Linq.Enumerable.Concat(new[] { new EditorBuildSettingsScene(ScenePath, true) }, others));
+            Debug.Log("[M4aFloorBuilder] Lantai: " + ScenePath);
+        }
+
+        static Object[] Refs(SerializedObject so, string field)
+        {
+            var p = so.FindProperty(field);
+            var result = new Object[p.arraySize];
+            for (int i = 0; i < p.arraySize; i++) result[i] = p.GetArrayElementAtIndex(i).objectReferenceValue;
+            return result;
+        }
+
+        static void SetRefs(SerializedObject so, string field, Object[] values)
+        {
+            var p = so.FindProperty(field);
+            p.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+        }
+
         // Pratinjau: cap peta teks yang dipilih ke scene aktif, tanpa ikut tersimpan (spec M4a §5).
         [MenuItem("Runecrypt/Ruangan/Pratinjau")]
         static void Preview()
