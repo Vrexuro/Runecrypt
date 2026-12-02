@@ -65,6 +65,16 @@ namespace Runecrypt.EditorTools
             return p;
         }
 
+        // Profil efek ambil (spec Pickup §5.5): hit-stop dan klip dipasang ulang setiap build, tanpa guncangan layar.
+        internal static FeedbackProfile TakeProfile(string name, float hitStop, float volume, string clip)
+        {
+            var p = Profile(name, 0f, volume, clip);
+            p.hitStop = hitStop;
+            p.shakeTrauma = 0f;
+            EditorUtility.SetDirty(p);
+            return p;
+        }
+
         // Hati kecil 8x8 (spec Pickup §5.2) menggantikan Bara Pemulih. Sprite unlit di anak "Visual" yang naik-turun
         // saat terlempar; akar tetap di lantai untuk hitungan jarak.
         static HeartPickup BuildHeart()
@@ -87,8 +97,10 @@ namespace Runecrypt.EditorTools
             var h = go.AddComponent<HeartPickup>();
             var so = new SerializedObject(h);
             so.FindProperty("visual").objectReferenceValue = visual.transform;
-            so.FindProperty("pickupProfile").objectReferenceValue = Profile("HeartPickup", 0f, 0.8f, "sfx_ember_pickup");
-            so.FindProperty("fullProfile").objectReferenceValue = Profile("HeartFull", 0f, 0.3f, "sfx_ember_pickup");
+            var take = TakeProfile("HeartPickup", 0f, 0.8f, "sfx_heart_pickup");
+            take.particlePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "EmberBurst.prefab"); // percikan hangat
+            so.FindProperty("pickupProfile").objectReferenceValue = take;
+            so.FindProperty("fullProfile").objectReferenceValue = TakeProfile("HeartFull", 0f, 0.3f, "sfx_heart_pickup");
             so.ApplyModifiedPropertiesWithoutUndo();
             return Save(go).GetComponent<HeartPickup>();
         }

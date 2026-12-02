@@ -13,11 +13,13 @@ namespace Runecrypt.Game
         [SerializeField] SpriteRenderer icon;
         [SerializeField] SpriteRenderer glow;
         [SerializeField] FeedbackProfile pickupProfile;
+        [SerializeField] FeedbackProfile takeProfile; // dipasang ke slot: hit-stop 60 ms + bunyi pasang (spec Pickup §5.5)
 
         static readonly List<SkillPickup> onFloor = new List<SkillPickup>();
         public static IReadOnlyList<SkillPickup> OnFloor => onFloor;
 
         public SkillDefinition Skill => skill;
+        internal FeedbackProfile TakeProfile => takeProfile;
 
         public void Init(SkillDefinition s)
         {

@@ -18,8 +18,8 @@ namespace Runecrypt.Game
 
         Font font;
         RectTransform root, hearts, mapRoot;
-        Text roomLabel, banner, seed;
-        CanvasGroup bannerGroup;
+        Text roomLabel, banner, seed, itemBanner, plusOne;
+        CanvasGroup bannerGroup, itemGroup, plusGroup;
         readonly List<Image> heartImages = new List<Image>();
         readonly Image[] slotIcons = new Image[SkillLoadout.Slots], slotCooldown = new Image[SkillLoadout.Slots];
         readonly Text[] slotNames = new Text[SkillLoadout.Slots];
@@ -28,13 +28,26 @@ namespace Runecrypt.Game
         FloorDirector director;
         PlayerController player;
         MinimapModel minimap;
-        Coroutine bannerRoutine;
+        Coroutine bannerRoutine, itemRoutine, plusRoutine;
+        readonly Coroutine[] pulses = new Coroutine[16];
+        readonly List<GameObject> flying = new List<GameObject>();
+
+        public static HudView Instance { get; private set; }
 
         public string BannerText => banner.text;
         public float BannerAlpha => bannerGroup.alpha;
+        internal string ItemBannerText => itemBanner.text;
+        internal float ItemBannerAlpha => itemGroup.alpha;
+        internal float PlusOneAlpha => plusGroup.alpha;
+        internal float HeartScale(int i) => i < heartImages.Count ? heartImages[i].rectTransform.localScale.x : 1f;
+        internal int FlyingIcons { get { flying.RemoveAll(g => g == null); return flying.Count; } }
+        // Tujuan ikon terbang: slot skill, atau deretan hati untuk relic (belum ada daftar relic di HUD).
+        internal RectTransform SlotTarget(int slot) => slotIcons[slot].rectTransform;
+        internal RectTransform RelicTarget => hearts;
 
         void Awake()
         {
+            Instance = this;
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var canvas = gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -52,6 +65,15 @@ namespace Runecrypt.Game
             banner.color = Gold;
             bannerGroup = banner.gameObject.AddComponent<CanvasGroup>();
             bannerGroup.alpha = 0f;
+            itemBanner = Label("ItemBanner", root, new Vector2(0.5f, 1f), new Vector2(0f, -86f), 14, TextAnchor.UpperCenter);
+            itemBanner.supportRichText = true;
+            itemGroup = itemBanner.gameObject.AddComponent<CanvasGroup>();
+            itemGroup.alpha = 0f;
+            plusOne = Label("PlusOne", root, new Vector2(0f, 1f), new Vector2(6f, -5f), 9, TextAnchor.UpperLeft);
+            plusOne.text = "+1";
+            plusOne.color = Hex("#FFE296");
+            plusGroup = plusOne.gameObject.AddComponent<CanvasGroup>();
+            plusGroup.alpha = 0f;
             seed = Label("Seed", root, new Vector2(1f, 0f), new Vector2(-4f, 3f), 6, TextAnchor.LowerRight);
             seed.color = Purple;
             for (int i = 0; i < SkillLoadout.Slots; i++) BuildSlot(i);
@@ -72,6 +94,7 @@ namespace Runecrypt.Game
 
         void OnDestroy()
         {
+            if (Instance == this) Instance = null;
             if (director == null) return;
             director.WaveStarted -= ShowBanner;
             director.RoomEntered -= OnRoomEntered;
@@ -93,7 +116,8 @@ namespace Runecrypt.Game
             int n = HeartMath.Count(player.Health.Max);
             while (heartImages.Count < n)
             {
-                var img = Image("Heart", hearts, new Vector2(0f, 1f), new Vector2(heartImages.Count * 17f, 0f), new Vector2(16f, 16f), heartFull);
+                var img = Image("Heart", hearts, new Vector2(0f, 1f), new Vector2(heartImages.Count * 17f + 8f, -8f), new Vector2(16f, 16f), heartFull);
+                img.rectTransform.pivot = new Vector2(0.5f, 0.5f); // membesar dari tengah saat berdenyut
                 heartImages.Add(img);
             }
             for (int i = 0; i < heartImages.Count; i++)
@@ -149,6 +173,79 @@ namespace Runecrypt.Game
             for (float t = 0f; t < bannerSeconds; t += Time.unscaledDeltaTime) yield return null;
             for (float t = 0f; t < bannerFade; t += Time.unscaledDeltaTime) { bannerGroup.alpha = 1f - t / bannerFade; yield return null; }
             bannerGroup.alpha = 0f;
+        }
+
+        // ---------- efek ambil (spec Pickup §5.5), semua dengan waktu tak berskala ----------
+        public void ShowItemBanner(string title, string body, Color color, float seconds)
+        {
+            itemBanner.color = color;
+            itemBanner.text = string.IsNullOrEmpty(body) ? title : $"{title}\n<size=8><color=#D9D1BD>{body}</color></size>";
+            if (itemRoutine != null) StopCoroutine(itemRoutine);
+            itemRoutine = StartCoroutine(Fade(itemGroup, seconds, 0.3f));
+        }
+
+        public void PulseHeart(int index)
+        {
+            UpdateHearts(); // ikon hati dibuat saat Update pertama
+            if (index < 0 || index >= heartImages.Count || index >= pulses.Length) return;
+            if (pulses[index] != null) StopCoroutine(pulses[index]);
+            pulses[index] = StartCoroutine(Pulse(heartImages[index].rectTransform, 1.3f, 0.15f));
+            plusOne.rectTransform.anchoredPosition = new Vector2(heartImages.Count * 17f + 4f, -8f);
+            if (plusRoutine != null) StopCoroutine(plusRoutine);
+            plusRoutine = StartCoroutine(Fade(plusGroup, 0.4f, 0.4f));
+        }
+
+        public void FlyIcon(Sprite sprite, Vector2 worldFrom, RectTransform target, float seconds)
+        {
+            if (sprite == null || target == null) return;
+            var img = Image("FlyingIcon", root, Vector2.zero, Vector2.zero, new Vector2(16f, 16f), sprite);
+            img.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            flying.Add(img.gameObject);
+            var cam = Camera.main;
+            Vector3 from = cam != null ? cam.WorldToScreenPoint(worldFrom) : new Vector3(Screen.width / 2f, Screen.height / 2f);
+            StartCoroutine(Fly(img.rectTransform, from, target, seconds));
+        }
+
+        // Pindah ruangan: efek yang masih berjalan dihentikan (Review Focus 4).
+        public void ClearFx()
+        {
+            if (itemRoutine != null) StopCoroutine(itemRoutine);
+            if (plusRoutine != null) StopCoroutine(plusRoutine);
+            itemGroup.alpha = plusGroup.alpha = 0f;
+            for (int i = 0; i < pulses.Length; i++) if (pulses[i] != null) StopCoroutine(pulses[i]);
+            foreach (var h in heartImages) h.rectTransform.localScale = Vector3.one;
+            foreach (var g in flying) if (g != null) Destroy(g);
+            flying.Clear();
+        }
+
+        static IEnumerator Fade(CanvasGroup g, float hold, float fade)
+        {
+            g.alpha = 1f;
+            for (float t = 0f; t < hold; t += Time.unscaledDeltaTime) yield return null;
+            for (float t = 0f; t < fade; t += Time.unscaledDeltaTime) { g.alpha = 1f - t / fade; yield return null; }
+            g.alpha = 0f;
+        }
+
+        static IEnumerator Pulse(RectTransform rt, float peak, float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                rt.localScale = Vector3.one * (1f + (peak - 1f) * Mathf.Sin(Mathf.PI * t / seconds));
+                yield return null;
+            }
+            rt.localScale = Vector3.one;
+        }
+
+        static IEnumerator Fly(RectTransform rt, Vector3 from, RectTransform target, float seconds)
+        {
+            for (float t = 0f; t < seconds && rt != null && target != null; t += Time.unscaledDeltaTime)
+            {
+                float k = 1f - (1f - t / seconds) * (1f - t / seconds); // melambat di akhir
+                rt.position = Vector3.Lerp(from, target.TransformPoint(target.rect.center), k);
+                rt.localScale = Vector3.one * Mathf.Lerp(1.5f, 1f, k);
+                yield return null;
+            }
+            if (rt != null) Destroy(rt.gameObject);
         }
 
         void BuildMinimap(FloorLayout layout)

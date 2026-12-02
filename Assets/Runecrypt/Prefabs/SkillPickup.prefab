@@ -369,3 +369,4 @@ MonoBehaviour:
   icon: {fileID: 7353497320621640898}
   glow: {fileID: 8428279527989473045}
   pickupProfile: {fileID: 11400000, guid: 67d63e7290f35c843aeca103963cec8d, type: 2}
+  takeProfile: {fileID: 11400000, guid: e453812feffd7dc44b8705eff27c7832, type: 2}

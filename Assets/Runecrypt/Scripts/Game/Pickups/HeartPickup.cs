@@ -18,6 +18,7 @@ namespace Runecrypt.Game
         [SerializeField] FeedbackProfile pickupProfile;
         [SerializeField] FeedbackProfile fullProfile;
 
+        const float PopSeconds = 0.1f;
         static readonly Color FullTextColor = new Color32(0xD9, 0xD1, 0xBD, 255);
 
         Vector2 from, to;
@@ -91,7 +92,18 @@ namespace Runecrypt.Game
         {
             taken = true;
             player.Health.Heal(heal);
-            FeedbackPlayer.Play(pickupProfile, transform.position);
+            PickupFx.Heart(player, transform.position, pickupProfile);
+            StartCoroutine(Pop());
+        }
+
+        // Pop 1,4× ±100 ms lalu hilang; percikan hangat dari partikel profil (spec §5.5).
+        System.Collections.IEnumerator Pop()
+        {
+            for (float t = 0f; t < PopSeconds && visual != null; t += Time.deltaTime)
+            {
+                visual.localScale = Vector3.one * Mathf.Lerp(1f, 1.4f, t / PopSeconds);
+                yield return null;
+            }
             Destroy(gameObject);
         }
 

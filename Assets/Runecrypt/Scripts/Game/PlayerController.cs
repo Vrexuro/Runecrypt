@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using Runecrypt.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 
 namespace Runecrypt.Game
 {
@@ -64,6 +66,9 @@ namespace Runecrypt.Game
         const float AimReach = 4.5f;
         Vector2 mouseAimPoint;
         bool aimFromMouse;
+        // Pose mengangkat relic (spec Pickup §5.5): input mati, bisa dilewati setelah jeda singkat.
+        float poseUntil, poseSkippableAt;
+        Coroutine widen;
 
         void Awake()
         {
@@ -114,6 +119,12 @@ namespace Runecrypt.Game
         {
             if (SlotChooser.IsOpen) return; // waktu berhenti; Q/E milik panel pilih slot (spec Pickup §5.4)
             var g = controls.Gameplay;
+            if (poseUntil > 0f && !InPose) EndPose(); // pose selesai dengan sendirinya: tangan turun
+            if (InPose)
+            {
+                if (AnyButtonPressed(g)) TrySkipPose();
+                if (InPose) return;
+            }
             float now = Time.time;
 
             // M3s2: skill yang ditahan mengikuti bidikan dan lama tahan terbaru (spec Efek Skill §5.3).
@@ -178,7 +189,7 @@ namespace Runecrypt.Game
 
         void FixedUpdate()
         {
-            body.linearVelocity = Time.time < dashUntil
+            body.linearVelocity = InPose ? Vector2.zero : Time.time < dashUntil
                 ? dashVelocity
                 : Vector2.ClampMagnitude(controls.Gameplay.Move.ReadValue<Vector2>(), 1f) * speed * MoveMultiplier;
         }
@@ -267,6 +278,61 @@ namespace Runecrypt.Game
                 BurnDuration = fireballPrefab != null ? burn.BurnDuration : 2f,
                 BurnDamagePerTick = fireballPrefab != null ? burn.BurnDamagePerTick : 1f,
             };
+        }
+
+        // ---------- efek ambil (spec Pickup §5.5) ----------
+        internal bool InPose => Time.time < poseUntil;
+
+        public void BeginPose(float seconds, float skippableAfter)
+        {
+            poseUntil = Time.time + seconds;
+            poseSkippableAt = Time.time + skippableAfter;
+            invulnerableUntil = Mathf.Max(invulnerableUntil, poseUntil); // tidak dihukum karena input dimatikan
+            if (Pose != null) Pose.SetHand(HandPose.Raised, 1f);
+        }
+
+        internal void TrySkipPose()
+        {
+            if (InPose && Time.time >= poseSkippableAt) EndPose();
+        }
+
+        internal void EndPose()
+        {
+            bool was = poseUntil > 0f;
+            poseUntil = 0f;
+            if (widen != null) { StopCoroutine(widen); widen = null; }
+            RestoreLight();
+            if (was && Pose != null && Array.TrueForAll(held, h => h == null)) Pose.SetHand(HandPose.Hidden, 0f);
+        }
+
+        static bool AnyButtonPressed(RunecryptControls.GameplayActions g) =>
+            (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) || g.Fire.WasPressedThisFrame()
+            || g.Dash.WasPressedThisFrame() || g.Interact.WasPressedThisFrame() || g.Skill1.WasPressedThisFrame()
+            || g.Skill2.WasPressedThisFrame() || g.Blaze.WasPressedThisFrame();
+
+        // Hanya Light2D yang melebar; radius aturan cahaya (LightSourceBehaviour.Radius) tidak berubah.
+        public void WidenLight(float factor, float seconds)
+        {
+            if (lightSource == null || lightSource.GetComponent<Light2D>() == null) return;
+            if (widen != null) StopCoroutine(widen);
+            widen = StartCoroutine(Widen(lightSource.GetComponent<Light2D>(), factor, seconds));
+        }
+
+        System.Collections.IEnumerator Widen(Light2D light, float factor, float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                light.pointLightOuterRadius = lightSource.Radius * (1f + (factor - 1f) * Mathf.Sin(Mathf.PI * t / seconds));
+                yield return null;
+            }
+            widen = null;
+            RestoreLight();
+        }
+
+        void RestoreLight()
+        {
+            var light = lightSource != null ? lightSource.GetComponent<Light2D>() : null;
+            if (light != null) light.pointLightOuterRadius = lightSource.Radius;
         }
 
         void SetBodyAlpha(float a)

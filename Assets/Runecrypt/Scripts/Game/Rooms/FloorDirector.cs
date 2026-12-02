@@ -171,6 +171,7 @@ namespace Runecrypt.Game
 
         void Arrive(FloorRoom target, DoorSide? via)
         {
+            PickupFx.ClearAll(); // pose, banner, dan ikon terbang tidak terbawa ke ruangan lain
             if (Current != null) instances[Current].SetLive(false);
             Current = target;
             var inst = instances[target];

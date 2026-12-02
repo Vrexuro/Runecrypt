@@ -89,7 +89,9 @@ namespace Runecrypt.Game
             var p = pickup;
             var who = player;
             Close();
-            var old = who.SwapSkill(slot, p.Skill, Time.time);
+            var chosen = p.Skill;
+            var old = who.SwapSkill(slot, chosen, Time.time);
+            PickupFx.Skill(chosen, slot, p.transform.position, p.TakeProfile); // hit-stop setelah waktu jalan lagi
             if (old != null) p.TakeSwap(old);
             else Destroy(p.gameObject);
         }

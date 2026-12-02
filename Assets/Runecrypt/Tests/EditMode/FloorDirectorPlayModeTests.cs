@@ -24,7 +24,7 @@ namespace Runecrypt.Tests
             return d;
         }
 
-        static FloorDirector Make(int enemyRooms = 2, float fade = 0.05f)
+        internal static FloorDirector Make(int enemyRooms = 2, float fade = 0.05f)
         {
             CryptKitPlayModeTests.MakePlayer(new Vector2(-500f, 0f));
             var template = ProjectilePlayModeTests.MakeEnemy(new Vector2(-900f, 0f), hp: 5f);
@@ -48,13 +48,13 @@ namespace Runecrypt.Tests
             return d;
         }
 
-        static IEnumerator Until(System.Func<bool> done, float seconds = 8f)
+        internal static IEnumerator Until(System.Func<bool> done, float seconds = 8f)
         {
             float end = Time.realtimeSinceStartup + seconds;
             while (!done() && Time.realtimeSinceStartup < end) yield return null;
         }
 
-        static FloorRoom FirstOf(FloorDirector d, RoomKind kind) =>
+        internal static FloorRoom FirstOf(FloorDirector d, RoomKind kind) =>
             d.Layout.Rooms.Where(r => r.Kind == kind).OrderBy(r => r.Distance).First();
 
         // Bunuh semua musuh gelombang sampai ruangan bersih.

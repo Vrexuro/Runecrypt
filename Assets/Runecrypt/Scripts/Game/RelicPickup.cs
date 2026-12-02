@@ -32,7 +32,7 @@ namespace Runecrypt.Game
             if (!CanInteract || player.Health.IsDead) return;
             taken = true;
             player.AddRelic(relic);
-            FeedbackPlayer.Play(pickupProfile, transform.position);
+            PickupFx.Relic(player, relic, transform.position, pickupProfile);
             Destroy(gameObject);
         }
     }

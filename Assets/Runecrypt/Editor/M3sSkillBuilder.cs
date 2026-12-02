@@ -628,6 +628,7 @@ namespace Runecrypt.EditorTools
             Set(pickup, "icon", iconSr);
             Set(pickup, "glow", glowSr);
             Set(pickup, "pickupProfile", profile);
+            Set(pickup, "takeProfile", M25CryptBuilder.TakeProfile("SkillTake", 0.06f, 0.9f, "sfx_skill_equip"));
             M1Builder.MakePointLight("Light", go.transform, "#FFCC66", 1f).shadowsEnabled = false;
             return Save(go, "SkillPickup").GetComponent<SkillPickup>();
         }

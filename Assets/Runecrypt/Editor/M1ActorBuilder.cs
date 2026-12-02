@@ -50,7 +50,7 @@ namespace Runecrypt.EditorTools
             EditorUtility.SetDirty(tulang);
 
             // M2: relic, Kobaran, pickup, dan material garis tepi.
-            var m2 = M2ContentBuilder.BuildAssets(juice.shot);
+            var m2 = M2ContentBuilder.BuildAssets(M25CryptBuilder.TakeProfile("RelicTake", 0f, 0.9f, "sfx_relic_jingle"));
 
             var fireball = BuildFireballPrefab();
             var player = BuildPlayerPrefab(fireball, juice, m2);
