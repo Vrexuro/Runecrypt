@@ -89,6 +89,17 @@ namespace Runecrypt.EditorTools
         [MenuItem("Runecrypt/M4a/Build Lantai")]
         public static void BuildScene()
         {
+            var loaded = new System.Collections.Generic.List<(string, bool)>();
+            for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
+            {
+                var s = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i);
+                loaded.Add((s.path, s.isDirty));
+            }
+            if (!SceneSafety.SafeToReplaceScenes(loaded, M1Builder.ScenePath))
+            {
+                Debug.LogError("[M4aFloorBuilder] Ada scene yang belum disimpan. Simpan dulu, lalu jalankan lagi Build Lantai.");
+                return;
+            }
             // Build All hanya menandai arena kotor; simpan dulu supaya hasilnya tidak dibuang saat scene lain dibuka.
             var active = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             if (active.path == M1Builder.ScenePath && active.isDirty) UnityEditor.SceneManagement.EditorSceneManager.SaveScene(active);

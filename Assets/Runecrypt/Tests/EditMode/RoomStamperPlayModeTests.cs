@@ -81,6 +81,27 @@ namespace Runecrypt.Tests
             Assert.IsTrue(open, "terbuka bisa dilewati");
         }
 
+        // Review akhir M4a (Important 1): pemain yang menempel di pintu terkunci tetap bisa keluar begitu pintu dibuka.
+        [UnityTest]
+        public IEnumerator Gate_PlayerWaitingInDoorway_ExitsWhenUnlocked()
+        {
+            yield return new EnterPlayMode();
+            var room = StampKapel(DoorSide.Up);
+            var gate = room.Gate(DoorSide.Up);
+            gate.Locked = true;
+            int exits = 0;
+            gate.PlayerExited += _ => exits++;
+            CryptKitPlayModeTests.MakePlayer(gate.transform.position); // berdiri di celah pintu
+            for (int i = 0; i < 5; i++) yield return new WaitForFixedUpdate();
+            int whileLocked = exits;
+            gate.Locked = false;
+            for (int i = 0; i < 5; i++) yield return new WaitForFixedUpdate();
+            int afterUnlock = exits;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0, whileLocked, "terkunci: tidak keluar");
+            Assert.Greater(afterUnlock, 0, "dibuka: keluar tanpa harus mundur dulu");
+        }
+
         [UnityTest]
         public IEnumerator SetLive_False_DisablesContent()
         {

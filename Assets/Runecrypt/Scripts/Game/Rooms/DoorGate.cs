@@ -35,7 +35,12 @@ namespace Runecrypt.Game
             Locked = false;
         }
 
-        void OnTriggerEnter2D(Collider2D other)
+        // Stay, bukan hanya Enter: pemain yang menunggu di depan jeruji sudah menyentuh pemicu sebelum pintu dibuka
+        // (review akhir M4a, Important 1). Pengatur lantai mengabaikan panggilan ulang selama pindah ruangan.
+        void OnTriggerEnter2D(Collider2D other) => TryExit(other);
+        void OnTriggerStay2D(Collider2D other) => TryExit(other);
+
+        void TryExit(Collider2D other)
         {
             if (locked || other.GetComponentInParent<PlayerController>() == null) return;
             PlayerExited?.Invoke(this);
