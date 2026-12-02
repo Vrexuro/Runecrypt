@@ -113,6 +113,7 @@ namespace Runecrypt.EditorTools
             so.FindProperty("solid").objectReferenceValue = box;
             so.FindProperty("hitFlash").objectReferenceValue = flash;
             so.FindProperty("breakProfile").objectReferenceValue = breakProfile;
+            so.FindProperty("dropChance").floatValue = 0.35f; // peluang Bara Pemulih (user, 2 Des 2026)
             so.ApplyModifiedPropertiesWithoutUndo();
             return Save(go).GetComponent<AshUrn>();
         }

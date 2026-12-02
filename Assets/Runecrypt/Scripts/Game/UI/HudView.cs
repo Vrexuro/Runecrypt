@@ -14,7 +14,7 @@ namespace Runecrypt.Game
         [SerializeField] float bannerSeconds = 1.5f, bannerFade = 0.5f;
 
         static readonly Color Gold = Hex("#FFCC66"), Purple = Hex("#544280"), Red = Hex("#E0474C"), Bone = Hex("#D9D1BD");
-        const int Cell = 7, CellH = 4, Gap = 1;
+        const int Cell = 10, CellH = 6, Gap = 1; // minimap tetap seukuran sebelum acuan HUD diperbesar
 
         Font font;
         RectTransform root, hearts, mapRoot;
@@ -41,13 +41,14 @@ namespace Runecrypt.Game
             canvas.sortingOrder = 10;
             var scaler = gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(320f, 180f);
+            // 480x270: hati, slot skill, dan tulisan ruang ±2/3 ukuran semula (user, 2 Des 2026); skala 4x di 1080p.
+            scaler.referenceResolution = new Vector2(480f, 270f);
             scaler.matchWidthOrHeight = 0.5f;
             root = (RectTransform)transform;
 
             hearts = Rect("Hearts", root, new Vector2(0f, 1f), new Vector2(6f, -5f), Vector2.zero);
             roomLabel = Label("Room", root, new Vector2(0f, 1f), new Vector2(6f, -22f), 8, TextAnchor.UpperLeft);
-            banner = Label("Banner", root, new Vector2(0.5f, 1f), new Vector2(0f, -34f), 16, TextAnchor.UpperCenter);
+            banner = Label("Banner", root, new Vector2(0.5f, 1f), new Vector2(0f, -50f), 24, TextAnchor.UpperCenter);
             banner.color = Gold;
             bannerGroup = banner.gameObject.AddComponent<CanvasGroup>();
             bannerGroup.alpha = 0f;
@@ -139,7 +140,7 @@ namespace Runecrypt.Game
 
         public void ShowBanner(int wave, int total)
         {
-            banner.text = $"GELOMBANG {wave}\n<size=8>dari {total}</size>";
+            banner.text = $"GELOMBANG {wave}\n<size=12>dari {total}</size>";
             banner.supportRichText = true;
             if (bannerRoutine != null) StopCoroutine(bannerRoutine);
             bannerRoutine = StartCoroutine(BannerRoutine());

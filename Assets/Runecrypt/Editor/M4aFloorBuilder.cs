@@ -147,6 +147,7 @@ namespace Runecrypt.EditorTools
             var others = System.Linq.Enumerable.Where(EditorBuildSettings.scenes, s => s.path != ScenePath);
             EditorBuildSettings.scenes = System.Linq.Enumerable.ToArray(
                 System.Linq.Enumerable.Concat(new[] { new EditorBuildSettingsScene(ScenePath, true) }, others));
+            AssetDatabase.SaveAssets(); // tulis urutan Build Settings ke disk sekarang, bukan nanti
             Debug.Log("[M4aFloorBuilder] Lantai: " + ScenePath);
         }
 

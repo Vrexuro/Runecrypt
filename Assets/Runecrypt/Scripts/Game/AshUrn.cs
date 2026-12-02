@@ -9,7 +9,7 @@ namespace Runecrypt.Game
     public class AshUrn : MonoBehaviour, IDamageable
     {
         [SerializeField] float maxHp = 3f;
-        [SerializeField, Range(0f, 1f)] float dropChance = 0.15f;
+        [SerializeField, Range(0f, 1f)] float dropChance = 0.35f; // 2 Des 2026: dinaikkan dari 15% atas permintaan user
         [SerializeField] HealingEmber emberPrefab;
         [SerializeField] SpriteRenderer body;
         [SerializeField] Sprite wholeSprite;

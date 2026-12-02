@@ -258,7 +258,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.AshUrn
   maxHp: 3
-  dropChance: 0.15
+  dropChance: 0.35
   emberPrefab: {fileID: 3991778801589478923, guid: 2e9da18e61ce95248bfdd4f27ef4b066, type: 3}
   body: {fileID: 7125043528903945989}
   wholeSprite: {fileID: 21300000, guid: 94824e2e848f72c4db611ff14c72d40b, type: 3}
