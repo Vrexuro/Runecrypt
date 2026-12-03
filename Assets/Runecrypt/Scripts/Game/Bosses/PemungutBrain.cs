@@ -12,7 +12,9 @@ namespace Runecrypt.Game
     {
         [SerializeField] float minRange = 2f, maxRange = 4f;
         [SerializeField] float swingRange = 1.8f;
-        [SerializeField] float firstSnuff = 5f, snuffInterval = 10f, snuffReach = 1.2f, snuffGiveUp = 4f;
+        [SerializeField] float firstSnuff = 5f, snuffInterval = 10f, snuffGiveUp = 4f;
+        [Tooltip("Jarak pusat Pemungut ke pusat sasaran untuk mulai memungut. Anglo padat 0,8 + tubuh r 0,8 → pusat tidak bisa lebih dekat dari ±1,2.")]
+        [SerializeField] float snuffReach = 2f, standOff = 1.5f;
         [SerializeField] float staggerSeconds = 1f;
         [SerializeField] Enemy summonPrefab;
         [SerializeField] int summonCount = 2;
@@ -56,7 +58,8 @@ namespace Runecrypt.Game
         public Vector2 Steer(in EnemyContext c)
         {
             if (boss.InIntro || Staggered || Busy || !c.PlayerAlive) return Vector2.zero;
-            if (Approaching) return EnemyNav.Direction(c.Position, snuffAt, 0.5f);
+            // Menuju titik berdiri di depan sasaran, bukan pusatnya: Anglo padat menghalangi garis pandang ke pusatnya sendiri.
+            if (Approaching) return EnemyNav.Direction(c.Position, snuffAt + (c.Position - snuffAt).normalized * standOff, 0.5f);
             float d = RangeKeeper.Direction(c.ToPlayer.magnitude, minRange, maxRange);
             // Mendekat memutari penghalang; menjauh lurus berlawanan arah pemain (seperti RangedBrain).
             return d > 0f ? c.ChaseDir : c.ToPlayer.normalized * d;

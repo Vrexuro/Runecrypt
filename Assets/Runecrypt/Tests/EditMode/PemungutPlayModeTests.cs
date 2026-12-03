@@ -81,17 +81,47 @@ namespace Runecrypt.Tests
             Assert.LessOrEqual(took, 10f);
         }
 
+        // Review akhir I1: Anglo asli punya collider padat di layer Props; Pemungut tidak bisa menempel ke pusatnya.
+        [UnityTest]
+        public IEnumerator Snuffs_RealBrazierPrefab_WithinTenSeconds()
+        {
+            yield return new EnterPlayMode();
+            CryptKitPlayModeTests.MakePlayer(new Vector2(X + 30f, 30f));
+            var pos = new Vector2(X + 4f, 0f);
+            var prefab = AssetDatabase.LoadAssetAtPath<Brazier>("Assets/Runecrypt/Prefabs/Brazier.prefab");
+            var brazier = Object.Instantiate(prefab, pos, Quaternion.identity);
+            brazier.gameObject.SetActive(true);
+            brazier.TakeHit(new HitInfo(3f, Element.Fire, false, pos));
+            bool litAtStart = brazier.IsLit;
+            Spawn(new Vector2(X, 0f));
+            float t0 = Time.time;
+            yield return FloorDirectorPlayModeTests.Until(() => !brazier.IsLit, 12f);
+            float took = Time.time - t0;
+            bool lit = brazier.IsLit;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(litAtStart);
+            Assert.IsFalse(lit, "Anglo asli dipadamkan");
+            Assert.LessOrEqual(took, 10f);
+        }
+
+        // Review akhir I2: ayunan harus tetap terjadi SESUDAH jadwal memungut pertama (5 dtk) yang dilewati.
         [UnityTest]
         public IEnumerator NoLitTarget_KeepsSwinging()
         {
             yield return new EnterPlayMode();
             var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X + 1.2f, 0f));
             var boss = Spawn(new Vector2(X, 0f));
-            float hp0 = player.Health.Current;
-            yield return SkillPlayModeTests.WaitGameSeconds(6f); // lewat jadwal memungut pertama tanpa sasaran
-            float hp = player.Health.Current;
+            var swing = boss.GetComponent<ArcSwing>();
+            float t0 = Time.time;
+            int after = 0;
+            swing.Finished += () => { if (Time.time > t0 + 5.5f) after++; };
+            while (Time.time < t0 + 10f)
+            {
+                player.transform.position = (Vector2)boss.transform.position + new Vector2(1.2f, 0f); // pemain tetap dalam jangkauan galah
+                yield return null;
+            }
             yield return new ExitPlayMode();
-            Assert.Less(hp, hp0, "tetap mengayun galah");
+            Assert.Greater(after, 0, "tetap mengayun galah setelah memungut dilewati");
             LogAssert.NoUnexpectedReceived();
         }
 

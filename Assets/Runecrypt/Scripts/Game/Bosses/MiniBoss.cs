@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Runecrypt.Core;
 using UnityEngine;
@@ -71,22 +72,54 @@ namespace Runecrypt.Game
             }
         }
 
-        // Memanggil sampai `count` musuh melingkari boss; dibatasi supaya musuh hidup ≤ 12. Mengembalikan jumlah yang muncul.
+        // Memanggil sampai `count` musuh melingkari boss; dibatasi supaya musuh hidup ≤ 12. Titik di dalam dinding/penghalang
+        // atau terlalu dekat pemain dilewati, jadi bisa lebih sedikit. Mengembalikan jumlah yang muncul.
         public int Summon(Enemy prefab, int count, float radius = 1.5f)
         {
             if (prefab == null) return 0;
             int n = Mathf.Min(count, MaxAlive - Enemy.Active.Count);
             Vector2 at = transform.position;
+            var player = PlayerController.Instance;
             float offset = UnityEngine.Random.Range(0f, 360f);
-            for (int i = 0; i < n; i++)
+            int made = 0;
+            // 8 arah di dua cincin; dicoba berselang supaya panggilan tetap tersebar.
+            for (int ring = 0; ring < 2 && made < n; ring++)
+                for (int i = 0; i < Directions && made < n; i++)
+                {
+                    float a = (offset + 360f * ((i * 3) % Directions) / Directions) * Mathf.Deg2Rad;
+                    var pos = at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (radius + ring);
+                    if (Physics2D.OverlapCircle(pos, ClearRadius, LayerMask.GetMask("Walls", "Props")) != null) continue;
+                    if (player != null && Vector2.Distance(pos, player.transform.position) < PlayerGap) continue;
+                    var s = Instantiate(prefab, pos, Quaternion.identity, transform.parent);
+                    s.gameObject.SetActive(true);
+                    summoned.Add(s);
+                    StartCoroutine(FadeIn(s));
+                    made++;
+                }
+            return made;
+        }
+
+        const int Directions = 8;
+        const float ClearRadius = 0.35f, PlayerGap = 1.5f, FadeSeconds = 0.5f;
+
+        // Seperti musuh gelombang (FloorDirector.SpawnAfterFade): memudar masuk tanpa fisika, jadi belum bisa menyentuh
+        // atau dikenai. Enemy tetap aktif supaya batas 12 dan CollapseSummoned tetap menghitungnya.
+        IEnumerator FadeIn(Enemy e)
+        {
+            var body = e.GetComponent<Rigidbody2D>();
+            var renderers = e.GetComponentsInChildren<SpriteRenderer>();
+            var colors = new Color[renderers.Length];
+            for (int i = 0; i < renderers.Length; i++) colors[i] = renderers[i].color;
+            if (body != null) body.simulated = false;
+            for (float t = 0f; t < FadeSeconds && e != null; t += Time.deltaTime)
             {
-                float a = (offset + 360f * i / n) * Mathf.Deg2Rad;
-                var pos = at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius;
-                var s = Instantiate(prefab, pos, Quaternion.identity, transform.parent);
-                s.gameObject.SetActive(true);
-                summoned.Add(s);
+                for (int i = 0; i < renderers.Length; i++)
+                    if (renderers[i] != null) renderers[i].color = new Color(colors[i].r, colors[i].g, colors[i].b, colors[i].a * t / FadeSeconds);
+                yield return null;
             }
-            return Mathf.Max(0, n);
+            if (e == null) yield break;
+            for (int i = 0; i < renderers.Length; i++) if (renderers[i] != null) renderers[i].color = colors[i];
+            if (body != null) body.simulated = true;
         }
 
         public void CollapseSummoned()

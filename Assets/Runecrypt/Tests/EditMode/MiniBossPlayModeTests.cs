@@ -117,6 +117,33 @@ namespace Runecrypt.Tests
             Assert.AreEqual(3, tracked);
         }
 
+        // Review akhir I3: panggilan tidak muncul di atas pemain atau di dalam dinding, dan memudar masuk 0,5 dtk
+        // tanpa fisika (tidak bisa melukai) seperti musuh gelombang.
+        [UnityTest]
+        public IEnumerator Summon_AvoidsPlayerAndWalls_FadesIn()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X + 1.5f, 0f));
+            var wall = new GameObject("Wall") { layer = LayerMask.NameToLayer("Walls") };
+            wall.transform.position = new Vector2(X - 2f, 0f);
+            wall.AddComponent<BoxCollider2D>().size = new Vector2(1.5f, 6f);
+            yield return new WaitForFixedUpdate();
+            var boss = MakeBoss(new Vector2(X, 0f));
+            int n = boss.Summon(Template(), 2);
+            var adds = new List<Enemy>(boss.Summoned);
+            var posFar = adds.TrueForAll(a => Vector2.Distance(a.transform.position, player.transform.position) >= 1.5f);
+            var posFree = adds.TrueForAll(a => Physics2D.OverlapCircle(a.transform.position, 0.35f, LayerMask.GetMask("Walls")) == null);
+            bool simulatedAtOnce = adds.Exists(a => a.GetComponent<Rigidbody2D>().simulated);
+            yield return SkillPlayModeTests.WaitGameSeconds(0.6f);
+            bool simulatedLater = adds.TrueForAll(a => a.GetComponent<Rigidbody2D>().simulated);
+            yield return new ExitPlayMode();
+            Assert.AreEqual(2, n);
+            Assert.IsTrue(posFar, "tidak muncul di dekat pemain");
+            Assert.IsTrue(posFree, "tidak muncul di dalam dinding");
+            Assert.IsFalse(simulatedAtOnce, "belum bisa melukai saat memudar masuk");
+            Assert.IsTrue(simulatedLater);
+        }
+
         [UnityTest]
         public IEnumerator Death_CollapsesSummoned_DropsOneFullHeart_RaisesDefeatedOnce()
         {
