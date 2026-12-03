@@ -1,4 +1,5 @@
 """SFX ambil pickup (spec Pickup §5.5): denting hati, bunyi pasang skill, jingle naik relic.
+Ditambah SFX ruangan terang (spec 2026-12-03 §5.7): desir roh naik, wuss obor menyala, dan nada hangat ruangan terang.
 
 Sintesis murni (tanpa rekaman), WAV 44,1 kHz mono 16-bit, puncak -6 dBFS.
 
@@ -67,7 +68,38 @@ def relic_jingle():
     return place(1.1, *layers)
 
 
-SOUNDS = {"sfx_heart_pickup": heart, "sfx_skill_equip": skill_equip, "sfx_relic_jingle": relic_jingle}
+def spirit_rise():
+    # Desir lembut: derau yang disaring naik pelan plus nada tipis yang naik.
+    rng = np.random.default_rng(11)
+    tt = t(0.5)
+    noise = rng.normal(0, 1, len(tt))
+    smooth = np.convolve(noise, np.ones(40) / 40, mode="same")  # lowpass kasar
+    env = np.sin(np.pi * tt / 0.5) ** 2
+    tone = np.sin(2 * np.pi * np.cumsum(600 + 500 * tt / 0.5) / SR) * 0.15
+    return (smooth * 3 + tone) * env
+
+
+def torch_ignite():
+    # Wuss api pendek: derau dengan serangan cepat dan ekor gemeretak, ditambah dentum rendah.
+    rng = np.random.default_rng(23)
+    tt = t(0.4)
+    noise = rng.normal(0, 1, len(tt))
+    whoosh = np.convolve(noise, np.ones(12) / 12, mode="same") * np.minimum(1, tt / 0.02) * np.exp(-tt * 7)
+    crackle = (rng.random(len(tt)) > 0.995) * rng.normal(0, 1, len(tt)) * np.exp(-tt * 4)
+    thump = np.sin(2 * np.pi * np.cumsum(140 - 80 * tt / 0.4) / SR) * np.exp(-tt * 14) * 0.6
+    return whoosh * 2 + crackle + thump
+
+
+def room_lit():
+    # Nada hangat rendah: akor C3-G3-C4 yang mengembang pelan.
+    tt = t(1.0)
+    env = np.minimum(1, tt / 0.25) * np.exp(-tt * 2.2)
+    chord = sum(a * np.sin(2 * np.pi * f * tt) for f, a in ((130.81, 1.0), (196.0, 0.6), (261.63, 0.4)))
+    return chord * env
+
+
+SOUNDS = {"sfx_heart_pickup": heart, "sfx_skill_equip": skill_equip, "sfx_relic_jingle": relic_jingle,
+          "sfx_spirit_rise": spirit_rise, "sfx_torch_ignite": torch_ignite, "sfx_room_lit": room_lit}
 
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "Assets/Runecrypt/Audio")

@@ -224,3 +224,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c31b45fb7e2c66c4cb36d6cf51fcf137, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.EmberSpirit
+  riseProfile: {fileID: 11400000, guid: adab56144ebcb624e9fe0a5b5ea3e2e4, type: 2}

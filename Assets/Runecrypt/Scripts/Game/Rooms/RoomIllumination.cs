@@ -27,7 +27,7 @@ namespace Runecrypt.Game
         CanvasGroup writingGroup;
         RoomLightSource rule;
         Coroutine sequence;
-        FeedbackProfile litProfile, riseProfile;
+        FeedbackProfile litProfile;
 
         public bool Done { get; private set; }
         public string Line { get; private set; }
@@ -37,7 +37,7 @@ namespace Runecrypt.Game
         public int TorchCount => torches.Count;
 
         public static RoomIllumination Attach(RoomInstance room, WallTorch torchPrefab, EmberSpirit emberPrefab,
-            IReadOnlyList<Vector2Int> slots, FeedbackProfile litProfile = null, FeedbackProfile riseProfile = null)
+            IReadOnlyList<Vector2Int> slots, FeedbackProfile litProfile = null)
         {
             var go = new GameObject("Illumination");
             go.transform.SetParent(room.transform, false);
@@ -45,7 +45,6 @@ namespace Runecrypt.Game
             glow.room = room;
             glow.emberPrefab = emberPrefab;
             glow.litProfile = litProfile;
-            glow.riseProfile = riseProfile;
             foreach (var s in slots)
                 glow.torches.Add(Instantiate(torchPrefab, room.CellCenter(s), Quaternion.identity, go.transform));
 
@@ -110,7 +109,6 @@ namespace Runecrypt.Game
                 var e = Instantiate(emberPrefab, transform);
                 flying.Add(e);
                 e.Fly(from, torch.transform.position, Rise, Flight, () => { torch.Ignite(); arrived++; });
-                FeedbackPlayer.Play(riseProfile, from);
                 if (i < torches.Count - 1) yield return Wait(Stagger);
             }
             while (arrived < torches.Count) yield return null;

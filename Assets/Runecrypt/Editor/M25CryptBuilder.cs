@@ -164,7 +164,10 @@ namespace Runecrypt.EditorTools
             trail.startColor = new Color(1f, 0.8f, 0.4f, 0.9f);
             trail.endColor = new Color(1f, 0.54f, 0.24f, 0f);
             trail.sortingOrder = 4;
-            go.AddComponent<EmberSpirit>();
+            var spirit = go.AddComponent<EmberSpirit>();
+            var so = new SerializedObject(spirit);
+            so.FindProperty("riseProfile").objectReferenceValue = TakeProfile("SpiritRise", 0f, 0.5f, "sfx_spirit_rise");
+            so.ApplyModifiedPropertiesWithoutUndo();
             return Save(go).GetComponent<EmberSpirit>();
         }
 

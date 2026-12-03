@@ -1,4 +1,5 @@
 using System;
+using Runecrypt.Core;
 using UnityEngine;
 
 namespace Runecrypt.Game
@@ -8,6 +9,8 @@ namespace Runecrypt.Game
     public class EmberSpirit : MonoBehaviour
     {
         const float RiseHeight = 0.5f, ArcHeight = 1.5f;
+
+        [SerializeField] FeedbackProfile riseProfile;
 
         Vector2 from, top, to;
         float rise, flight, born;
@@ -25,6 +28,7 @@ namespace Runecrypt.Game
             born = Time.time;
             flying = true;
             transform.position = from;
+            FeedbackPlayer.Play(riseProfile, from);
         }
 
         void Update()

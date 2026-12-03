@@ -26,6 +26,26 @@ namespace Runecrypt.Tests
             Assert.AreEqual("wall_torch_dead", torch.GetComponent<SpriteRenderer>().sprite.name);
         }
 
+        // Spec §5.7: tiga SFX sintesis, masing-masing di profilnya sendiri dan terpasang di prefab.
+        [TestCase("SpiritRise", "sfx_spirit_rise")]
+        [TestCase("TorchIgnite", "sfx_torch_ignite")]
+        [TestCase("RoomLit", "sfx_room_lit")]
+        public void RoomLightProfiles_HaveClips(string profile, string clip)
+        {
+            var p = AssetDatabase.LoadAssetAtPath<Runecrypt.Core.FeedbackProfile>("Assets/Runecrypt/Data/Feedback/" + profile + ".asset");
+            Assert.IsNotNull(p, profile + " ada");
+            Assert.AreEqual(1, p.clips.Length);
+            Assert.AreEqual(clip, p.clips[0].name);
+            Assert.AreEqual(0f, p.shakeTrauma, "tanpa guncangan");
+        }
+
+        [Test]
+        public void Prefabs_UseRoomLightProfiles()
+        {
+            Assert.AreEqual("TorchIgnite", new SerializedObject(Prefab<WallTorch>("WallTorch")).FindProperty("igniteProfile").objectReferenceValue.name);
+            Assert.AreEqual("SpiritRise", new SerializedObject(Prefab<EmberSpirit>("EmberSpirit")).FindProperty("riseProfile").objectReferenceValue.name);
+        }
+
         [UnityTest]
         public IEnumerator Torch_IgniteLightsUp()
         {

@@ -137,6 +137,7 @@ namespace Runecrypt.EditorTools
             so.FindProperty("torchPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<WallTorch>("Assets/Runecrypt/Prefabs/WallTorch.prefab");
             so.FindProperty("emberPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<EmberSpirit>("Assets/Runecrypt/Prefabs/EmberSpirit.prefab");
             so.FindProperty("wallScript").objectReferenceValue = BuildWallScript();
+            so.FindProperty("roomLitProfile").objectReferenceValue = M25CryptBuilder.TakeProfile("RoomLit", 0f, 0.8f, "sfx_room_lit");
             so.ApplyModifiedPropertiesWithoutUndo();
 
             var hud = new GameObject("HUD").AddComponent<HudView>();

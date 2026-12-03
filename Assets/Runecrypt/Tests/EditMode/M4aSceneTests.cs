@@ -59,6 +59,7 @@ namespace Runecrypt.Tests
             Assert.IsNotNull(script, "naskah lantai 1");
             Assert.AreEqual(10, script.lines.Length, "10 baris (spec §5.6)");
             Assert.AreEqual("Muridku, kalau kau membaca ini, baramu masih hidup.", script.lines[0]);
+            Assert.AreEqual("RoomLit", so.FindProperty("roomLitProfile").objectReferenceValue?.name, "bunyi ruangan terang");
         }
 
         [Test]
