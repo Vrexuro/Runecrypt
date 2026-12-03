@@ -1,0 +1,74 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "p1_pengumpul_lentera",
+ "canvas": [
+  32,
+  32
+ ],
+ "palette": {
+  "B": "#D9D1BD",
+  "D": "#342852",
+  "E": "#E0474C",
+  "H": "#1A142077",
+  "K": "#1A1420",
+  "M": "#9A6A4A",
+  "P": "#544280",
+  "h": "#54428077",
+  "m": "#6A4A3A",
+  "o": "#FF8A3D",
+  "q": "#E0474C99",
+  "w": "#FFE296",
+  "y": "#FFCC66"
+ },
+ "outline": {
+  "mode": "selout",
+  "color": "K",
+  "map": {
+   "h": "H",
+   "q": "H"
+  }
+ },
+ "layers": [
+  {
+   "name": "art",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "................................",
+    "................................",
+    ".............P..................",
+    "...........PPPPP......Mmmmm.....",
+    "..........PPPPPPP.....M...m.....",
+    "..........PPKKKPP.....M...m.....",
+    ".........PPKKKKKPP....m...m.....",
+    "..........PKEKEKP....mmm..m.....",
+    "..........PKKKKKP....mwm..mm....",
+    "..........DPKKKPD....myo..mm....",
+    ".........PPPPPPPPP...mmm..mmm...",
+    ".........DDDDDDDDD........mwm...",
+    ".........DDDDDDDDD........myo...",
+    "........DDDDDDDDDDD.......mmm...",
+    "........DDDDDDDBBBBBB....Bm.....",
+    "........PPPPPPPPPPP..BBBBBB.....",
+    ".......DDDDDDDDDDDDD......mm....",
+    ".......DDDDDDDDDDDDD......mm....",
+    "......D.D.m.D.D.D.D.D.....mmm...",
+    "......DDDmmmDDDDDDDDD.....mwm...",
+    "......PPPmwmPPPPPPPPP.....myo...",
+    ".....DDDDmyoDDDDDDDDDD....mmm...",
+    ".....DDDDmmmDDDDDDDDDD....m.....",
+    ".....DDDDDDDDDDDDDDDDD....m.....",
+    "....DDDDDDDDDDDDDDDDDDD...m.....",
+    "....PPPPPPPPPPPPPPPPPPP...m.....",
+    "....DDDDDDDDDDDDDDDDDDD...m.....",
+    "...DDDDDDDDDDDDDDDDDDDDD..m.....",
+    "...DDDDDDDDDDDDDDDDDDDDD..m.....",
+    "...DDDDDDDDDDDDDDDDDDDDD..m.....",
+    "......D..D..D..D..D..D..........",
+    "................................"
+   ]
+  }
+ ]
+}

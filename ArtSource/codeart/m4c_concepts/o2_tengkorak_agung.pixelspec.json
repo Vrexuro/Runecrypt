@@ -1,0 +1,71 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "o2_tengkorak_agung",
+ "canvas": [
+  48,
+  32
+ ],
+ "palette": {
+  "B": "#D9D1BD",
+  "E": "#E0474C",
+  "H": "#1A142077",
+  "K": "#1A1420",
+  "M": "#9A6A4A",
+  "b": "#A89F8C",
+  "h": "#54428077",
+  "m": "#6A4A3A",
+  "n": "#6E6656",
+  "q": "#E0474C99"
+ },
+ "outline": {
+  "mode": "selout",
+  "color": "K",
+  "map": {
+   "h": "H",
+   "q": "H"
+  }
+ },
+ "layers": [
+  {
+   "name": "art",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "................................................",
+    "................................................",
+    "......................mmmmm.....................",
+    "....................mmmmMmmmm...................",
+    "..................mmmmmmMmmmmmm.................",
+    "..................mmmmmmMmmmmmm.................",
+    ".................mmmmmmmMmmmmmmm................",
+    ".................mmmmmmmMmmmmmmm................",
+    "................mmmmmmmmMmmmmmmmm...............",
+    "................mmmmmmmmMmmmmmmmm...............",
+    "......B.........MMMMMMMMMMMMMMMMM.........B.....",
+    "......n.........BBBBBBBBBBBBBBBBB.........n.....",
+    "......B........BBBBKKKBBBBBKKKBBBB........B.....",
+    "......n.........BBKKKKKBBBKKKKKBB.........n.....",
+    "......B.........BBKKEEKBBBKEEKKBB.........B.....",
+    "...bbbbbbbbb....BBKKKKKBBBKKKKKBB....bbbbbbbbb..",
+    "...bbbbbbbbb....BBBKKKBBBBBKKKBBB....bbbbbbbbb..",
+    "...bbbbbbbbb.....BBBBBBBKBBBBBBB.....bbbbbbbbb..",
+    "...bbbbbbbbb.B...BBBBBBKBKBBBBBB...B.bbbbbbbbb..",
+    "...bbbbbbbbbB....BBBBBBBBBBBBBBB....Bbbbbbbbbb..",
+    "...bbbbbbbbbB....BBBBBBBBBBBBBBB....Bbbbbbbbbb..",
+    "...B.B.B.B.B.....BBBbBbBbBbBbBBB.....B.B.B.B.B..",
+    "...B.B.B.B.B.......KbKbKbKbKbK.......B.B.B.B.B..",
+    "...B.B.B.B.B.......bbbbbbbbbbb.......B.B.B.B.B..",
+    "...B.B.B.B.B.......bbbbbbbbbbb.......B.B.B.B.B..",
+    "...B.B.B.B.B.......bbbbbbbbbbb.......B.B.B.B.B..",
+    "...B.B.B.B.B.........................B.B.B.B.B..",
+    ".....B...B.............................B...B....",
+    "................................................",
+    "................................................",
+    "................................................",
+    "................................................"
+   ]
+  }
+ ]
+}

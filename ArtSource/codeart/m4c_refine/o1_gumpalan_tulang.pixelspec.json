@@ -1,0 +1,93 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "o1_gumpalan_tulang",
+ "canvas": [
+  48,
+  48
+ ],
+ "palette": {
+  "B": "#E6DFCB",
+  "E": "#E0474C",
+  "K": "#1A1420",
+  "N": "#4A4238",
+  "b": "#B8AE98",
+  "e": "#FF9A8A",
+  "k": "#261C2C",
+  "n": "#7E7462",
+  "o": "#FF8A3D",
+  "r": "#7A2A22",
+  "y": "#FFCC66"
+ },
+ "variants": {
+  "terang": {},
+  "gelap": {
+   "B": "#2A2432",
+   "b": "#241F2C",
+   "n": "#1F1A27",
+   "N": "#1C1723"
+  }
+ },
+ "outline": {
+  "mode": "solid",
+  "color": "K"
+ },
+ "layers": [
+  {
+   "name": "art",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "................................................",
+    "................................................",
+    "................................................",
+    "................................................",
+    "................................................",
+    "................................................",
+    "................................................",
+    "................................................",
+    "......................BBBBb.....................",
+    "....................NBBBBBbnN...................",
+    "..................NNBBBBBBbbnNN.................",
+    ".................NnbBkeBBbkknNNN................",
+    "................NnbbBkEBBbkEnnNNN...............",
+    "................NnbbbBBBkbbnnnNNN...............",
+    "...............NnnbbbbBnBnbnnnnNNN..............",
+    "..............NnbbbbbbBbbbnbbnnnNNN.............",
+    ".............NnbbbbbbbbbbbbbbbnnnNNN............",
+    "............NnbbbbbbbbbbbbbbbbbnnnNNN...........",
+    ".........NNnnbbbbbbbbbbbbbbbbbbbnnnnNNNN........",
+    "........NnbnnbbbbbbbbbbbbbbbbbbbnnbnnnNNN.......",
+    ".......NnbbbbbbbbbbbbbbbbbbbbbbbbbbbnnnNNN......",
+    ".......NnnbnbbbbbbbbbbbbbbbbbbbbbnbnnnnNNN......",
+    ".......nnnnnbbbbbbbbbbbbbbbbbbkbbnnnnnnnNN......",
+    "......NNnnnnbbbbbkbbbbbbbbbbbkbbbnnnnnnNNNN.....",
+    ".......NnBBbbbbbbbkbbbbbbbbbkbbbbbbnBBbNNN......",
+    ".......NBBBbnbbbbbbkbbkkkkkkbbbbbbbBBBbnNN......",
+    ".......NBkbknbbbbbbbkkkrrrkkbbbbbbbBkbknNN......",
+    "......NnnbnbNbbbbbbbkkrrrrrkkbbbbbbbbnbBNNN.....",
+    "......NnBnNnbbbbbbbbkrryEErrkbbbbbbbnnnBBNN.....",
+    "......NBNbbbbbbbbbbbkrrEoErrkbbbbbbbnnnNNBN.....",
+    "......nNnbbbbbbbbbbbkrrEEErrkbbbbbbbnnnnnBN.....",
+    ".....NBNnbbbbbbbbbbbkkrrrrrkkbbbbbbbnnnnNNBN....",
+    "......NnnnbbbbbbbbbbbkkrrrkkkbbbbbbnnnnnNNB.....",
+    "......NnnnnBBbnnbbbbbbkkkkkbbknbnnnnnnnnNNB.....",
+    "......NNnnBBBbnnnnbbbbBBBBBnnnknnnBBbnnNNNB.....",
+    "......NNnnBkbknnnnnnBBNNNNNBBnnknBBBbnnNNNB.....",
+    "......NBNnnbnbnnnnnBNNnnnnnNBBnnnBkbknNNNBN.....",
+    ".......NNBNnnnnnnnnNNnnnnnnnNBnnnnbnbNNBNN......",
+    ".......NBbNNNNnNnnBBBbnnnnnBBbBNnNnNnNNbB.......",
+    ".......BbNNNNNNNNNBBBbnnnnBBBbnNNNNNNNNNbB......",
+    "......Bb...NNNNNNNBkbknnNNBkbknNNNNNNN...bB.....",
+    ".....Bb........N.NNbnbNNNNNbnbNN.N........bB....",
+    "...BBb.............nNnNNNNNnNn.............BB...",
+    "...bn...................N..................bn...",
+    "................................................",
+    "................................................",
+    "................................................",
+    "................................................"
+   ]
+  }
+ ]
+}
