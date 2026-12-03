@@ -128,6 +128,21 @@ def wall_torch_dead():
     return im
 
 
+def wall_torch_lit(frame):
+    # Ruangan terang (spec 2026-12-03 §5.2): obor yang sama dengan lidah api 3 frame di ujungnya.
+    im = wall_torch_dead()
+    rng = random.Random(300 + frame)
+    for x in range(6, 10):
+        h = 2 + int(1.5 * (1 + math.sin(x * 1.9 + frame * 2.1))) + rng.randint(0, 1)
+        for i in range(h):
+            y = 2 - i
+            if y < 0:
+                break
+            c = FIRE[3] if (i == 0 and 7 <= x <= 8) else FIRE[2] if i < h * 0.5 else FIRE[1]
+            put(im, x, y, c)
+    return im
+
+
 def wall_cracked():
     rng = random.Random(7)
     im = new()
@@ -383,6 +398,7 @@ SPRITES = {
     'floor_moss': floor_variant('moss', 13), 'floor_bones': floor_variant('bones', 14),
     'floor_rune': floor_variant('rune', 15),
     'wall_niche': wall_niche(), 'wall_torch_dead': wall_torch_dead(), 'wall_cracked': wall_cracked(),
+    **{f'wall_torch_lit_{i}': wall_torch_lit(i) for i in range(3)},
     'decor_web_l': web(False), 'decor_web_r': web(True), 'decor_chain': chain(), 'decor_bones': bones_pile(),
     'decor_banner': banner(), 'decor_candle': candle(),
     'brazier_off': brazier_body(False),
@@ -393,7 +409,7 @@ SPRITES = {
 }
 for name, im in SPRITES.items():
     im.save(os.path.join(OUT, name + '.png'))
-assert len(SPRITES) == 28, len(SPRITES)
+assert len(SPRITES) == 31, len(SPRITES)
 
 
 # ---------- pratinjau: lembar semua sprite + contoh ruangan bercahaya ----------

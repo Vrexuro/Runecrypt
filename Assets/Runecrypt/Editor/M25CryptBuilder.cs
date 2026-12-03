@@ -26,6 +26,8 @@ namespace Runecrypt.EditorTools
             public Brazier brazier;
             public AshUrn urn;
             public HeartPickup heart;
+            public WallTorch torch;
+            public EmberSpirit ember;
             public GameObject tombstone;
             public GameObject sarcophagus;
             public Sprite pillarSprite;
@@ -39,6 +41,7 @@ namespace Runecrypt.EditorTools
             var a = new Assets
             {
                 brazier = BuildBrazier(), heart = heart, urn = BuildUrn(heart),
+                torch = BuildWallTorch(), ember = BuildEmberSpirit(),
                 tombstone = BuildCover("Tombstone", "tombstone", new Vector2(0.75f, 0.8f), new Vector2(0f, -0.05f)),
                 sarcophagus = BuildCover("Sarcophagus", "sarcophagus", new Vector2(1.85f, 0.8f), new Vector2(0f, -0.05f)),
                 pillarSprite = Sprite("pillar"),
@@ -103,6 +106,66 @@ namespace Runecrypt.EditorTools
             so.FindProperty("fullProfile").objectReferenceValue = TakeProfile("HeartFull", 0f, 0.3f, "sfx_heart_pickup");
             so.ApplyModifiedPropertiesWithoutUndo();
             return Save(go).GetComponent<HeartPickup>();
+        }
+
+        // Ruangan terang (spec 2026-12-03 §5.2): obor dinding padam; api, lampu kecil, dan kilatan menyala saat Ignite.
+        static WallTorch BuildWallTorch()
+        {
+            var go = new GameObject("WallTorch");
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = Sprite("wall_torch_dead");
+            sr.sortingOrder = 1; // di atas tile tembok
+            var flame = go.AddComponent<SpriteFlipbook>();
+            var fso = new SerializedObject(flame);
+            var frames = fso.FindProperty("frames");
+            frames.arraySize = 3;
+            for (int i = 0; i < 3; i++) frames.GetArrayElementAtIndex(i).objectReferenceValue = Sprite($"wall_torch_lit_{i}");
+            fso.FindProperty("fps").floatValue = 8f;
+            fso.ApplyModifiedPropertiesWithoutUndo();
+            flame.enabled = false;
+            var light = M1Builder.MakePointLight("Light", go.transform, "#FFB060", 2f);
+            light.intensity = 0.8f;
+            light.shadowsEnabled = false;
+            light.transform.localPosition = new Vector3(0f, 0.3f, 0f);
+            light.enabled = false;
+            var flash = M1Builder.MakePointLight("Flash", go.transform, "#FFE296", 1.5f);
+            flash.intensity = 2f;
+            flash.shadowsEnabled = false;
+            flash.gameObject.AddComponent<FlareFade>();
+            // Lampu obor dan kilatan hanya tampilan: buang cahaya aturan bawaan MakePointLight (spec §5.5).
+            Object.DestroyImmediate(light.GetComponent<LightSourceBehaviour>());
+            Object.DestroyImmediate(flash.GetComponent<LightSourceBehaviour>());
+            flash.gameObject.SetActive(false);
+            var torch = go.AddComponent<WallTorch>();
+            var so = new SerializedObject(torch);
+            so.FindProperty("body").objectReferenceValue = sr;
+            so.FindProperty("flame").objectReferenceValue = flame;
+            so.FindProperty("torchLight").objectReferenceValue = light;
+            so.FindProperty("flash").objectReferenceValue = flash.GetComponent<FlareFade>();
+            so.FindProperty("igniteProfile").objectReferenceValue = TakeProfile("TorchIgnite", 0f, 0.7f, "sfx_torch_ignite");
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return Save(go).GetComponent<WallTorch>();
+        }
+
+        // Roh penjaga: bara unlit kecil dengan jejak pendek (spec §5.3).
+        static EmberSpirit BuildEmberSpirit()
+        {
+            var go = new GameObject("EmberSpirit");
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = Sprite("ember_pickup_0");
+            sr.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(UnlitMat);
+            sr.sortingOrder = 5;
+            go.transform.localScale = Vector3.one * 0.6f;
+            var trail = go.AddComponent<TrailRenderer>();
+            trail.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(UnlitMat);
+            trail.time = 0.25f;
+            trail.startWidth = 0.12f;
+            trail.endWidth = 0f;
+            trail.startColor = new Color(1f, 0.8f, 0.4f, 0.9f);
+            trail.endColor = new Color(1f, 0.54f, 0.24f, 0f);
+            trail.sortingOrder = 4;
+            go.AddComponent<EmberSpirit>();
+            return Save(go).GetComponent<EmberSpirit>();
         }
 
         static AshUrn BuildUrn(HeartPickup heart)
