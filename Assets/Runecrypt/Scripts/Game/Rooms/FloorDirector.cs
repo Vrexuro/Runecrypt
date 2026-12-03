@@ -37,6 +37,8 @@ namespace Runecrypt.Game
         [SerializeField] int maxAlive = 12;
         [Tooltip("Ruang boss sementara (sebelum Sang Pemadam di M5): satu gelombang penutup dengan budget ini.")]
         [SerializeField] int bossWaveBudget = 12;
+        [Tooltip("Mini boss per slot (spec M4c §5.5): indeks 0 = ruang bersih ke-5, 1 = ke-10. Kosong = gelombang ×1,5.")]
+        [SerializeField] List<MiniBoss> miniBosses = new List<MiniBoss>();
         [Tooltip("Kosong = seed acak tiap run. Isi kode seperti K7Q2-9XMA untuk mengulang run yang sama (debug).")]
         [SerializeField] string debugSeed = "";
 
@@ -60,6 +62,7 @@ namespace Runecrypt.Game
         int alive;
         float nextWaveAt;
         bool inCombat;
+        MiniBoss pendingMiniBoss; // prefab slot ruangan ini, muncul setelah firstWaveDelay
 
         public FloorLayout Layout { get; private set; }
         public FloorRoom Current { get; private set; }
@@ -80,6 +83,8 @@ namespace Runecrypt.Game
         public event Action<int, int> WaveStarted;   // gelombang ke-n dari total
         public event Action<FloorRoom> RoomEntered;
         public event Action FloorCompleted;
+        public event Action<MiniBoss> MiniBossStarted;
+        public MiniBoss ActiveMiniBoss { get; private set; }
 
         internal void Configure(FloorSpec spec, RoomLayoutDefinition[] layouts, RoomPalette palette, List<Enemy> enemies,
             List<RelicDefinition> relics, List<SkillDefinition> skills, RelicPickup relicPrefab, SkillPickup skillPrefab,
@@ -94,6 +99,8 @@ namespace Runecrypt.Game
         {
             torchPrefab = torch; emberPrefab = ember; wallScript = script; this.depth = depth;
         }
+
+        internal void ConfigureMiniBosses(List<MiniBoss> list) => miniBosses = list;
 
         void Awake()
         {
@@ -226,6 +233,8 @@ namespace Runecrypt.Game
         {
             inCombat = true;
             plan = room.Kind == RoomKind.Boss ? new RoomPlan(1, false, _ => bossWaveBudget) : Progress.PlanNext();
+            int slot = Progress.Cleared / 5;
+            pendingMiniBoss = plan.MiniBossSlot && slot < miniBosses.Count ? miniBosses[slot] : null;
             schedule = new WaveSchedule(plan.Waves, nextWaveAtAlive, maxAlive, maxPerWave, plan.WaveSize);
             alive = 0;
             pending.Clear();
@@ -255,6 +264,11 @@ namespace Runecrypt.Game
                 return;
             }
             if (!inCombat || Transitioning) return;
+            if (pendingMiniBoss != null || ActiveMiniBoss != null)
+            {
+                if (pendingMiniBoss != null && Time.time >= nextWaveAt) SpawnMiniBoss();
+                return; // ruang mini boss tanpa gelombang
+            }
             if (Time.time >= nextWaveAt && schedule.ShouldStartNextWave(alive, pending.Count)) StartWave();
             if (pending.Count > 0) SpawnPending();
         }
@@ -308,6 +322,32 @@ namespace Runecrypt.Game
             foreach (var r in renderers) r.color = Color.white;
             enemy.enabled = true;
             body.simulated = true;
+        }
+
+        // Di titik spawn terjauh yang lapang (spec M4c §5.1), lalu intro dengan kebal.
+        void SpawnMiniBoss()
+        {
+            var inst = CurrentInstance;
+            Vector2 p = player != null ? (Vector2)player.transform.position : inst.WorldRect.center;
+            var cell = MiniBossSpawn.Pick(inst.Map, p - inst.Origin);
+            var boss = Instantiate(pendingMiniBoss, inst.CellCenter(cell), Quaternion.identity, inst.transform);
+            pendingMiniBoss = null;
+            boss.gameObject.SetActive(true);
+            boss.BeginIntro(Time.time);
+            boss.Defeated += OnMiniBossDefeated;
+            ActiveMiniBoss = boss;
+            MiniBossStarted?.Invoke(boss);
+        }
+
+        // Musuh panggilan sudah runtuh (MiniBoss) dan tidak dihitung; bara roh dari tempat boss tumbang dan ExtraEmbers.
+        void OnMiniBossDefeated(MiniBoss boss)
+        {
+            boss.Defeated -= OnMiniBossDefeated;
+            if (boss != ActiveMiniBoss || !inCombat) return;
+            ActiveMiniBoss = null;
+            fallen.Add(boss.transform.position);
+            fallen.AddRange(boss.ExtraEmbers);
+            RoomCleared();
         }
 
         void OnEnemyDied(Enemy e)

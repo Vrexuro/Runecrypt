@@ -360,5 +360,141 @@ namespace Runecrypt.Tests
             Assert.IsTrue(done, "lapisan dalam tetap menyala");
             Assert.IsNull(line, "tanpa tulisan");
         }
+        // ---------- M4c Task 6: slot mini boss ----------
+        static MiniBoss MiniTemplate()
+        {
+            var b = MiniBossPlayModeTests.MakeBoss(new Vector2(-950f, 0f), hp: 20f);
+            b.gameObject.SetActive(false);
+            return b;
+        }
+
+        // Ruang musuh berikutnya menjadi slot ke-5: empat ruangan dianggap sudah bersih.
+        static IEnumerator EnterMiniSlot(FloorDirector d, FloorRoom room)
+        {
+            for (int i = 0; i < 4; i++) d.Progress.MarkCleared();
+            d.EnterRoom(room, DoorSide.Up);
+            yield return Until(() => d.Current == room && !d.Transitioning);
+        }
+
+        static void Kill(Enemy e) => e.TakeHit(new HitInfo(999f, Element.None, false, e.transform.position));
+
+        [UnityTest]
+        public IEnumerator MiniBossSlot_SpawnsBoss_NoWaves()
+        {
+            yield return new EnterPlayMode();
+            var d = Make(configure: f => f.ConfigureMiniBosses(new List<MiniBoss> { MiniTemplate() }));
+            yield return null;
+            int waves = 0, started = 0;
+            d.WaveStarted += (_, __) => waves++;
+            d.MiniBossStarted += _ => started++;
+            var room = FirstOf(d, RoomKind.Enemy);
+            yield return EnterMiniSlot(d, room);
+            yield return Until(() => d.ActiveMiniBoss != null, 5f);
+            var boss = d.ActiveMiniBoss;
+            bool intro = boss != null && boss.InIntro;
+            bool inside = boss != null && d.CurrentInstance.WorldRect.Contains(boss.transform.position);
+            float settle = Time.realtimeSinceStartup + 0.5f;
+            while (Time.realtimeSinceStartup < settle) yield return null;
+            bool locked = d.CurrentInstance.Gates.All(g => g.Locked);
+            yield return new ExitPlayMode();
+            Assert.IsNotNull(boss, "mini boss muncul");
+            Assert.AreEqual(1, started);
+            Assert.IsTrue(intro, "mulai dengan intro (kebal)");
+            Assert.IsTrue(inside, "di dalam ruangan");
+            Assert.AreEqual(0, waves, "tanpa gelombang");
+            Assert.IsTrue(locked, "pintu terkunci selama pertarungan");
+        }
+
+        [UnityTest]
+        public IEnumerator MiniBossDefeated_ClearsRoom_LightsTorches_ShowsLineForClearCount()
+        {
+            yield return new EnterPlayMode();
+            var d = MakeLit();
+            d.ConfigureMiniBosses(new List<MiniBoss> { MiniTemplate() });
+            yield return null;
+            var room = FirstOf(d, RoomKind.Enemy);
+            yield return EnterMiniSlot(d, room);
+            yield return Until(() => d.ActiveMiniBoss != null && !d.ActiveMiniBoss.InIntro, 6f);
+            var boss = d.ActiveMiniBoss;
+            boss.ExtraEmbers.Add(d.CurrentInstance.CellCenter(new Vector2Int(3, 3)));
+            Vector2 at = boss.transform.position;
+            Kill(boss.Enemy);
+            yield return null;
+            int cleared = d.Progress.Cleared;
+            bool fromBoss = d.FallenInRoom.Any(p => Vector2.Distance(p, at) < 0.1f);
+            int fallen = d.FallenInRoom.Count;
+            string line = d.IlluminationOf(room).Line;
+            bool open = d.CurrentInstance.Gates.Any(g => !g.Locked);
+            yield return new ExitPlayMode();
+            Assert.AreEqual(5, cleared, "ruangan bersih saat mini boss mati");
+            Assert.IsTrue(fromBoss, "bara roh dari tempat mini boss tumbang");
+            Assert.AreEqual(2, fallen, "ditambah titik ExtraEmbers");
+            Assert.AreEqual("baris 5", line);
+            Assert.IsTrue(open);
+        }
+
+        [UnityTest]
+        public IEnumerator EmptyMiniBossList_FallsBackToHeavyWaves()
+        {
+            yield return new EnterPlayMode();
+            var d = Make(configure: f => f.ConfigureMiniBosses(new List<MiniBoss> { null }));
+            yield return null;
+            int waves = 0;
+            d.WaveStarted += (_, __) => waves++;
+            var room = FirstOf(d, RoomKind.Enemy);
+            yield return EnterMiniSlot(d, room);
+            yield return Until(() => waves > 0, 5f);
+            var boss = d.ActiveMiniBoss;
+            yield return new ExitPlayMode();
+            Assert.Greater(waves, 0, "gelombang seperti biasa");
+            Assert.IsNull(boss);
+        }
+
+        [UnityTest]
+        public IEnumerator PlayerDiesDuringMiniBoss_NoClear_ShowsDeathText()
+        {
+            yield return new EnterPlayMode();
+            var d = Make(configure: f => f.ConfigureMiniBosses(new List<MiniBoss> { MiniTemplate() }));
+            yield return null;
+            int completed = 0;
+            d.FloorCompleted += () => completed++;
+            yield return EnterMiniSlot(d, FirstOf(d, RoomKind.Enemy));
+            yield return Until(() => d.ActiveMiniBoss != null, 5f);
+            PlayerController.Instance.Health.TakeDamage(999f);
+            yield return null;
+            bool dead = d.PlayerDead;
+            int cleared = d.Progress.Cleared;
+            bool bossStays = d.ActiveMiniBoss != null;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(dead, "layar tumbang");
+            Assert.AreEqual(4, cleared, "ruangan tidak bersih");
+            Assert.IsTrue(bossStays);
+            Assert.AreEqual(0, completed);
+        }
+
+        [UnityTest]
+        public IEnumerator SummonedAdds_DoNotBlockClear()
+        {
+            yield return new EnterPlayMode();
+            var d = Make(configure: f => f.ConfigureMiniBosses(new List<MiniBoss> { MiniTemplate() }));
+            var add = ProjectilePlayModeTests.MakeEnemy(new Vector2(-960f, 0f), hp: 5f);
+            add.gameObject.SetActive(false);
+            yield return null;
+            yield return EnterMiniSlot(d, FirstOf(d, RoomKind.Enemy));
+            yield return Until(() => d.ActiveMiniBoss != null && !d.ActiveMiniBoss.InIntro, 6f);
+            var boss = d.ActiveMiniBoss;
+            int summoned = boss.Summon(add, 2);
+            var adds = boss.Summoned.ToList();
+            Kill(boss.Enemy);
+            yield return null;
+            int cleared = d.Progress.Cleared, fallen = d.FallenInRoom.Count;
+            bool addsGone = adds.All(a => a == null || !a.enabled);
+            yield return new ExitPlayMode();
+            Assert.AreEqual(2, summoned);
+            Assert.AreEqual(5, cleared, "musuh panggilan tidak menahan ruangan");
+            Assert.IsTrue(addsGone, "ikut runtuh");
+            Assert.AreEqual(1, fallen, "musuh panggilan tidak menjadi asal bara");
+        }
     }
 }
+
