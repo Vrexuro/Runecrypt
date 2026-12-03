@@ -60,9 +60,44 @@ def boss_banner():
     tone = (np.sin(2 * np.pi * 98 * t(sec)) + 0.6 * np.sin(2 * np.pi * 147 * t(sec)) + 0.3 * np.sin(2 * np.pi * 294 * t(sec)))
     return mix((tone * env(sec, 0.005, 3.5), 0, 1.0), (sub_boom(60, 45, sec, 4), 0, 0.5))
 
+def staff_swing():
+    """Desir ayunan galah: derau tersaring yang naik-turun cepat."""
+    sec = 0.4
+    x = noise(sec)
+    lo = lowpass(x, 700) * np.sin(np.pi * np.clip(t(sec) / sec, 0, 1)) ** 2
+    return mix((lo * 3, 0, 1.0), (highpass(x, 2500) * env(sec, 0.12, 8), 0, 0.25))
+
+
+def glass_break():
+    """Kaca lentera pecah: dentingan tinggi acak dan desis api kecil."""
+    sec = 0.6
+    out = np.zeros(int(SR * sec))
+    for _ in range(9):
+        f = rng.uniform(2500, 6000)
+        at = rng.uniform(0, 0.08)
+        c = np.sin(2 * np.pi * f * t(0.25)) * env(0.25, 0.001, rng.uniform(18, 30))
+        s = int(at * SR)
+        out[s:s + len(c)] += c * rng.uniform(0.3, 0.8)
+    return mix((out, 0, 0.8), (highpass(noise(0.08), 3000) * env(0.08, 0.001, 40), 0, 0.8),
+               (lowpass(noise(0.5), 1500) * env(0.5, 0.05, 6), 0.05, 0.3))
+
+
+def snuff_hiss():
+    """Nyala tersedot lalu padam: desis yang menurun."""
+    sec = 0.7
+    x = highpass(noise(sec), 1800) * env(sec, 0.25, 4)
+    return mix((x, 0, 1.0), (sweep_sine(900, 200, sec, 0.6) * env(sec, 0.2, 5), 0, 0.3))
+
+
+def cold_boom():
+    """Dentum Nyala Dingin: ledakan rendah yang dingin dengan kilau tinggi."""
+    return mix((sub_boom(90, 30, 0.7, 5), 0, 1.0), (lowpass(noise(0.3), 1200) * env(0.3, 0.002, 12), 0, 0.6),
+               (sweep_sine(3200, 1800, 0.4, 0.5) * env(0.4, 0.005, 10), 0.02, 0.15))
+
 
 SOUNDS = {"sfx_boss_charge": boss_charge, "sfx_boss_shed": boss_shed, "sfx_bone_shard": bone_shard,
-          "sfx_boss_banner": boss_banner}
+          "sfx_boss_banner": boss_banner, "sfx_staff_swing": staff_swing, "sfx_glass_break": glass_break,
+          "sfx_snuff_hiss": snuff_hiss, "sfx_cold_boom": cold_boom}
 
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "Assets/Runecrypt/Audio")

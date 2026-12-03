@@ -81,6 +81,15 @@ DEST = {
     "ossuarium_death": ART / "Bosses",
     "ossuarium_eyes": ART / "Bosses",
     "bone_shard": ART / "Bosses",
+    "pemungut_idle": ART / "Bosses",
+    "pemungut_swing": ART / "Bosses",
+    "pemungut_death": ART / "Bosses",
+    "pemungut_eyes": ART / "Bosses",
+    "lantern": ART / "Bosses",
+    "free_flame": ART / "Bosses",
+    "cold_flame": ART / "Bosses",
+    "swing_arc": ART / "Bosses",
+    "cold_mark": ART / "Bosses",
 }
 
 

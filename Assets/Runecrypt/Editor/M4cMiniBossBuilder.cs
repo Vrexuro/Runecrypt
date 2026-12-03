@@ -21,7 +21,11 @@ namespace Runecrypt.EditorTools
         public static void BuildAll()
         {
             var tulang = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "TulangPenjaga.prefab").GetComponent<Enemy>();
-            BuildOssuarium(tulang, BuildFullHeart());
+            var heart = BuildFullHeart();
+            BuildOssuarium(tulang, heart);
+            var jubah = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "JubahGuntur.prefab").GetComponent<Enemy>();
+            var pelita = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "PelitaSesat.prefab").GetComponent<Enemy>();
+            BuildPemungut(jubah, pelita, heart);
             AssetDatabase.SaveAssets();
             Debug.Log("[M4cMiniBossBuilder] Mini boss dibangun.");
         }
@@ -85,6 +89,111 @@ namespace Runecrypt.EditorTools
             return Save(go, "Ossuarium");
         }
 
+        // Titik tengah tiap lentera di galah (LANTERN_AT di codeart_m4c.py, kanvas 48 px, PPU 16).
+        static readonly Vector2[] LanternAt = { new Vector2(1.156f, 0.625f), new Vector2(1.03f, -0.1875f), new Vector2(-0.53f, -0.4375f) };
+
+        static GameObject BuildPemungut(Enemy jubah, Enemy pelita, HeartPickup heart)
+        {
+            var def = EnemyDef("Pemungut", "Pemungut Sumbu", 144f, 1f, jubah);
+            def.deathEffect = DeathFx("DeathPemungut", "pemungut_death_", 3, 8f);
+            def.remains = null; // jubah jatuh lemas: efek mati saja, tanpa sisa tulang
+            EditorUtility.SetDirty(def);
+
+            var go = Body("Pemungut", "pemungut_idle_", 2, "pemungut_eyes_", 0.8f, eyesFrames: 1);
+            AddEnemy(go, def, jubah);
+            AddMiniBoss(go, Data("Pemungut", "Pemungut Sumbu", new[] { 0.5f }), heart);
+
+            var flame = FreeFlame();
+            var glass = Profile("LanternBreak", 0.04f, 0.5f, "sfx_glass_break", 0.15f);
+            for (int i = 0; i < LanternAt.Length; i++)
+            {
+                var l = new GameObject("Lantern" + i) { layer = LayerMask.NameToLayer("Enemies") };
+                l.transform.SetParent(go.transform, false);
+                l.transform.localPosition = LanternAt[i];
+                var sr = l.AddComponent<SpriteRenderer>();
+                sr.sprite = S("lantern_0");
+                sr.sharedMaterial = Unlit; // kaca lentera selalu tampak di gelap
+                sr.sortingOrder = M1JuiceBuilder.EyesOrder;
+                Flipbook(l, "lantern_", 2, 5f);
+                var col = l.AddComponent<CircleCollider2D>();
+                col.isTrigger = true;
+                col.radius = 0.25f;
+                var part = l.AddComponent<BreakablePart>();
+                SetValues(part, ("hp", 6f), ("instantBreakDamage", 4f));
+                Set(part, "freeFlamePrefab", flame);
+                Set(part, "hitFlash", M1JuiceBuilder.AddHitFlash(l));
+                Set(part, "breakProfile", glass);
+            }
+
+            var arc = new GameObject("SwingArc");
+            arc.transform.SetParent(go.transform, false);
+            var arcSr = arc.AddComponent<SpriteRenderer>();
+            arcSr.sprite = S("swing_arc_0");
+            arcSr.sharedMaterial = Unlit;
+            arcSr.sortingOrder = TelegraphOrder;
+            arcSr.color = new Color(1f, 0.85f, 0.6f, 0.35f);
+            arcSr.enabled = false;
+            var swing = go.AddComponent<ArcSwing>();
+            SetValues(swing, ("telegraph", 0.6f), ("cooldown", 2f), ("damage", 1f), ("radius", 1.8f), ("angle", 120f));
+            Set(swing, "telegraphArc", arcSr);
+
+            var lob = go.AddComponent<LobStrike>();
+            SetValues(lob, ("telegraph", 0.8f), ("cooldown", 4f), ("damage", 1f), ("radius", 1.5f));
+            Set(lob, "telegraphPrefab", ColdMark());
+            Set(lob, "blastPrefab", ColdFlame());
+
+            var snuffer = go.AddComponent<LightSnuffer>();
+            SetValues(snuffer, ("telegraph", 0.5f), ("cooldown", 0f), ("damage", 0f));
+
+            var brain = go.AddComponent<PemungutBrain>();
+            Set(brain, "summonPrefab", pelita);
+            Set(brain, "bodyFlipbook", go.GetComponent<SpriteFlipbook>());
+            SetSprites(brain, "idleFrames", "pemungut_idle_", 2);
+            SetSprites(brain, "swingFrames", "pemungut_swing_", 2);
+            Set(brain, "swingProfile", Profile("PemungutSwing", 0f, 0.45f, "sfx_staff_swing", 0f));
+            Set(brain, "snuffProfile", Profile("PemungutSnuff", 0f, 0.5f, "sfx_snuff_hiss", 0f));
+            return Save(go, "Pemungut");
+        }
+
+        // Nyala bebas dari lentera pecah: cahaya aturan radius 2 = Light2D radius 2 (spec M4c §5.4).
+        static GameObject FreeFlame()
+        {
+            var light = M1Builder.MakePointLight("FreeFlame", null, "#FFB060", 2f);
+            var go = light.gameObject;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = S("free_flame_0");
+            sr.sharedMaterial = Unlit;
+            sr.sortingOrder = 2;
+            Flipbook(go, "free_flame_", 2, 5f);
+            return Save(go, "FreeFlame");
+        }
+
+        static GameObject ColdMark()
+        {
+            var go = new GameObject("ColdMark");
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = S("cold_mark_0");
+            sr.sharedMaterial = Unlit;
+            sr.sortingOrder = TelegraphOrder;
+            sr.color = new Color(1f, 1f, 1f, 0.7f);
+            return Save(go, "ColdMark");
+        }
+
+        static GameObject ColdFlame()
+        {
+            var go = new GameObject("ColdFlame");
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = S("cold_flame_0");
+            sr.sharedMaterial = Unlit;
+            sr.sortingOrder = TelegraphOrder;
+            Flipbook(go, "cold_flame_", 3, 10f, once: true);
+            var audio = go.AddComponent<AudioSource>(); // dentum saat muncul; LobStrike menghancurkannya setelah 1 dtk
+            audio.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Runecrypt/Audio/sfx_cold_boom.wav");
+            audio.playOnAwake = true;
+            audio.volume = 0.5f;
+            return Save(go, "ColdFlame");
+        }
+
         // ---------- bagian bersama mini boss ----------
         static EnemyDefinition EnemyDef(string file, string name, float hp, float speed, Enemy juiceFrom)
         {
@@ -111,7 +220,7 @@ namespace Runecrypt.EditorTools
             return d;
         }
 
-        static GameObject Body(string name, string bodyPrefix, int frames, string eyesPrefix, float radius)
+        static GameObject Body(string name, string bodyPrefix, int frames, string eyesPrefix, float radius, int eyesFrames = -1)
         {
             var go = new GameObject(name) { layer = LayerMask.NameToLayer("Enemies") };
             go.AddComponent<SpriteRenderer>().sprite = S(bodyPrefix + "0");
@@ -122,7 +231,7 @@ namespace Runecrypt.EditorTools
             esr.sprite = S(eyesPrefix + "0");
             esr.sharedMaterial = Unlit;
             esr.sortingOrder = M1JuiceBuilder.EyesOrder;
-            Flipbook(eyes, eyesPrefix, frames, 3f); // mata ikut naik-turun bersama tubuh
+            Flipbook(eyes, eyesPrefix, eyesFrames < 0 ? frames : eyesFrames, 3f); // mata ikut naik-turun bersama tubuh
             var rb = go.AddComponent<Rigidbody2D>();
             rb.gravityScale = 0f;
             rb.freezeRotation = true;
@@ -193,10 +302,10 @@ namespace Runecrypt.EditorTools
             return Save(go, name);
         }
 
-        static FeedbackProfile Profile(string name, float hitStop, float volume, string clip)
+        static FeedbackProfile Profile(string name, float hitStop, float volume, string clip, float shake = 0.35f)
         {
             var p = M25CryptBuilder.TakeProfile(name, hitStop, volume, clip);
-            p.shakeTrauma = 0.35f; // guncangan sedang
+            p.shakeTrauma = shake; // bawaan: guncangan sedang
             EditorUtility.SetDirty(p);
             return p;
         }

@@ -21,6 +21,20 @@ namespace Runecrypt.EditorTools
             if (target != null) d.EnterRoom(target, DoorSide.Up);
         }
 
+        // Hitungan bersih dinaikkan ke 4/9 supaya ruang musuh berikutnya menjadi slot mini boss (spec M4c §5.1).
+        [MenuItem(Root + "Ke Ruang Mini Boss 5")]
+        static void GoToMiniBoss5() => GoToMiniBoss(4);
+
+        [MenuItem(Root + "Ke Ruang Mini Boss 10")]
+        static void GoToMiniBoss10() => GoToMiniBoss(9);
+
+        static void GoToMiniBoss(int cleared)
+        {
+            var d = Object.FindFirstObjectByType<FloorDirector>();
+            while (d.Progress.Cleared < cleared) d.Progress.MarkCleared();
+            GoToEnemyRoom();
+        }
+
         [MenuItem(Root + "Kalahkan Musuh Hidup")]
         static void KillAlive()
         {
@@ -30,7 +44,8 @@ namespace Runecrypt.EditorTools
             if (p != null) p.Health.Heal(p.Health.Max); // pemain diam selama uji tidak boleh tumbang
         }
 
-        [MenuItem(Root + "Ke Ruang Musuh Terdekat", true), MenuItem(Root + "Kalahkan Musuh Hidup", true)]
+        [MenuItem(Root + "Ke Ruang Musuh Terdekat", true), MenuItem(Root + "Kalahkan Musuh Hidup", true),
+         MenuItem(Root + "Ke Ruang Mini Boss 5", true), MenuItem(Root + "Ke Ruang Mini Boss 10", true)]
         static bool CanUse() => Application.isPlaying && Object.FindFirstObjectByType<FloorDirector>() != null;
     }
 }

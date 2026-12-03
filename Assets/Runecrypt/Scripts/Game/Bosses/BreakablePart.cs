@@ -16,6 +16,7 @@ namespace Runecrypt.Game
         [SerializeField] FeedbackProfile breakProfile;
 
         public bool Broken { get; private set; }
+        public GameObject Flame { get; private set; }
         public event Action<BreakablePart> Broke;
 
         public void TakeHit(HitInfo hit)
@@ -32,7 +33,11 @@ namespace Runecrypt.Game
             if (Broken) return;
             Broken = true;
             Vector2 pos = transform.position;
-            if (freeFlamePrefab != null) Instantiate(freeFlamePrefab, pos, Quaternion.identity).SetActive(true);
+            if (freeFlamePrefab != null)
+            {
+                Flame = Instantiate(freeFlamePrefab, pos, Quaternion.identity);
+                Flame.SetActive(true);
+            }
             FeedbackPlayer.Play(breakProfile, pos);
             gameObject.SetActive(false);
             Broke?.Invoke(this);

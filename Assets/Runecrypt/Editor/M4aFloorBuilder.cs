@@ -138,6 +138,8 @@ namespace Runecrypt.EditorTools
             so.FindProperty("emberPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<EmberSpirit>("Assets/Runecrypt/Prefabs/EmberSpirit.prefab");
             so.FindProperty("wallScript").objectReferenceValue = BuildWallScript();
             so.FindProperty("roomLitProfile").objectReferenceValue = M25CryptBuilder.TakeProfile("RoomLit", 0f, 0.8f, "sfx_room_lit");
+            // M4c: mini boss ruang bersih ke-5 dan ke-10 (jalankan Runecrypt/M4c/Build Mini Boss lebih dulu).
+            SetRefs(so, "miniBosses", System.Array.ConvertAll(new[] { "Ossuarium", "Pemungut" }, n => (Object)Load(n).GetComponent<MiniBoss>()));
             so.ApplyModifiedPropertiesWithoutUndo();
 
             var hud = new GameObject("HUD").AddComponent<HudView>();

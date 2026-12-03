@@ -1,0 +1,155 @@
+using System.Collections;
+using Runecrypt.Core;
+using UnityEngine;
+
+namespace Runecrypt.Game
+{
+    // Pemungut Sumbu (spec M4c §5.4): melayang menjaga jarak 2–4 tile, Ayunan Galah bila pemain dekat, Memungut
+    // Anglo/Bara tiap ±10 dtk, fase 2 menambah Nyala Dingin dan memanggil 2 Pelita Sesat sekali.
+    // Lentera pecah → terhuyung 1 dtk. Saat mati lentera tersisa pecah dan nyala curian menjadi asal bara roh.
+    [RequireComponent(typeof(MiniBoss), typeof(ArcSwing), typeof(LightSnuffer))]
+    public class PemungutBrain : MonoBehaviour, IEnemyBrain
+    {
+        [SerializeField] float minRange = 2f, maxRange = 4f;
+        [SerializeField] float swingRange = 1.8f;
+        [SerializeField] float firstSnuff = 5f, snuffInterval = 10f, snuffReach = 1.2f, snuffGiveUp = 4f;
+        [SerializeField] float staggerSeconds = 1f;
+        [SerializeField] Enemy summonPrefab;
+        [SerializeField] int summonCount = 2;
+        [SerializeField] SpriteFlipbook bodyFlipbook;
+        [SerializeField] Sprite[] idleFrames, swingFrames;
+        [SerializeField] FeedbackProfile swingProfile, snuffProfile;
+
+        MiniBoss boss;
+        Enemy enemy;
+        ArcSwing swing;
+        LobStrike lob;
+        LightSnuffer snuffer;
+        BreakablePart[] lanterns;
+        float nextSnuffAt, staggerUntil, approachUntil = -1f;
+        Vector2 snuffAt;
+        bool summoned, showingSwing;
+
+        internal bool Staggered => Time.time < staggerUntil;
+        bool Approaching => Time.time < approachUntil;
+        bool Busy => swing.Busy || snuffer.Busy || (lob != null && lob.Busy);
+
+        void Awake()
+        {
+            boss = GetComponent<MiniBoss>();
+            enemy = GetComponent<Enemy>();
+            swing = GetComponent<ArcSwing>();
+            lob = GetComponent<LobStrike>();
+            snuffer = GetComponent<LightSnuffer>();
+            lanterns = GetComponentsInChildren<BreakablePart>(true);
+            foreach (var l in lanterns) l.Broke += OnLanternBroke;
+            boss.PhaseEntered += OnPhase;
+            boss.Dying += OnDying;
+            nextSnuffAt = Time.time + firstSnuff;
+        }
+
+        void Start()
+        {
+            if (boss.InIntro) StartCoroutine(LightLanterns(boss.Definition.introSeconds));
+        }
+
+        public Vector2 Steer(in EnemyContext c)
+        {
+            if (boss.InIntro || Staggered || Busy || !c.PlayerAlive) return Vector2.zero;
+            if (Approaching) return EnemyNav.Direction(c.Position, snuffAt, 0.5f);
+            float d = RangeKeeper.Direction(c.ToPlayer.magnitude, minRange, maxRange);
+            // Mendekat memutari penghalang; menjauh lurus berlawanan arah pemain (seperti RangedBrain).
+            return d > 0f ? c.ChaseDir : c.ToPlayer.normalized * d;
+        }
+
+        void Update()
+        {
+            ShowSwing(swing.Busy);
+            var p = PlayerController.Instance;
+            if (!enemy.enabled || boss.InIntro || Staggered || enemy.IsStunnedOrBlind || p == null || p.Health.IsDead) return;
+            if (Busy) return;
+            float now = Time.time;
+            Vector2 at = transform.position;
+            if (now >= nextSnuffAt && !Approaching) StartSnuff(now);
+            if (Approaching)
+            {
+                // Sasaran bisa padam/habis di tengah jalan: batalkan dan tunggu jadwal berikutnya.
+                if (!snuffer.HasTarget(out var target) || (target - snuffAt).sqrMagnitude > 0.01f) { approachUntil = -1f; return; }
+                if (Vector2.Distance(at, target) > snuffReach) return;
+                approachUntil = -1f;
+                snuffer.Begin(now);
+                FeedbackPlayer.Play(snuffProfile, target);
+                return;
+            }
+            float toPlayer = Vector2.Distance(at, p.transform.position);
+            if (toPlayer <= swingRange && swing.Ready(now))
+            {
+                swing.Begin(now);
+                FeedbackPlayer.Play(swingProfile, at);
+            }
+            else if (boss.Phase >= 1 && lob != null && lob.Ready(now)) lob.Begin(now);
+        }
+
+        void StartSnuff(float now)
+        {
+            nextSnuffAt = now + snuffInterval;
+            if (!snuffer.HasTarget(out snuffAt)) return; // tidak ada yang menyala: dilewati
+            approachUntil = now + snuffGiveUp;
+        }
+
+        void OnPhase(int phase)
+        {
+            if (summoned) return;
+            summoned = true;
+            boss.Summon(summonPrefab, summonCount);
+        }
+
+        void OnLanternBroke(BreakablePart _)
+        {
+            staggerUntil = Time.time + staggerSeconds;
+            swing.Cancel();
+            snuffer.Cancel();
+            if (lob != null) lob.Cancel();
+            approachUntil = -1f;
+        }
+
+        // Lentera tersisa pecah, lalu tiap nyala curian terbang ke obor lewat bara roh ruangan terang.
+        void OnDying(MiniBoss b)
+        {
+            foreach (var l in lanterns)
+            {
+                l.Break();
+                if (l.Flame != null)
+                {
+                    b.ExtraEmbers.Add(l.Flame.transform.position);
+                    Destroy(l.Flame);
+                }
+                else b.ExtraEmbers.Add(l.transform.position);
+            }
+        }
+
+        void ShowSwing(bool on)
+        {
+            if (on == showingSwing || bodyFlipbook == null || swingFrames == null || swingFrames.Length == 0) return;
+            showingSwing = on;
+            bodyFlipbook.SetFrames(on ? swingFrames : idleFrames);
+        }
+
+        // Muncul dari gelap: ketiga lentera menyala satu per satu (spec M4c §5.4 intro).
+        IEnumerator LightLanterns(float seconds)
+        {
+            var glass = new SpriteRenderer[lanterns.Length];
+            for (int i = 0; i < lanterns.Length; i++)
+            {
+                glass[i] = lanterns[i].GetComponent<SpriteRenderer>();
+                if (glass[i] != null) glass[i].enabled = false;
+            }
+            for (int i = 0; i < glass.Length; i++)
+            {
+                float end = Time.time + seconds / (glass.Length + 1);
+                while (Time.time < end) yield return null;
+                if (glass[i] != null) glass[i].enabled = true;
+            }
+        }
+    }
+}

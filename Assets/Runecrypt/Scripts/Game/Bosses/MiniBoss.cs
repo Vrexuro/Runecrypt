@@ -27,6 +27,8 @@ namespace Runecrypt.Game
         public bool InIntro => Time.time < introUntil;
         public event Action<int> PhaseEntered;
         public event Action<MiniBoss> Defeated;
+        // Sebelum musuh panggilan runtuh, hati, dan Defeated: otak boss menutup urusannya (lentera pecah, ExtraEmbers).
+        public event Action<MiniBoss> Dying;
         // Titik tambahan asal bara roh saat ruangan menjadi terang (diisi otak boss sebelum Defeated).
         public readonly List<Vector2> ExtraEmbers = new List<Vector2>();
 
@@ -97,6 +99,7 @@ namespace Runecrypt.Game
         {
             if (e != Enemy || defeated) return;
             defeated = true;
+            Dying?.Invoke(this);
             CollapseSummoned();
             if (heartPrefab != null)
             {
