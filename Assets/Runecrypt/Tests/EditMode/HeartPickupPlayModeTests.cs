@@ -175,5 +175,21 @@ namespace Runecrypt.Tests
             Assert.AreEqual(1, afterLucky, "undian 0,19 < 20%: jatuh");
             Assert.AreEqual(1, afterUnlucky, "undian 0,21: tidak jatuh");
         }
+        // Minor review pickup: ruangan dinonaktifkan di tengah pop tidak meninggalkan hati hantu.
+        [UnityTest]
+        public IEnumerator Heart_DisabledDuringPop_IsRemoved()
+        {
+            yield return new EnterPlayMode();
+            var p = Player(new Vector2(X, 0f));
+            p.Health.TakeDamage(1f);
+            var heart = Heart(new Vector2(X, 0f));
+            float guard = Time.realtimeSinceStartup + 3f;
+            while (p.Health.Current < 6f && Time.realtimeSinceStartup < guard) yield return null;
+            heart.gameObject.SetActive(false); // seperti ruangan ditinggal saat pop 0,1 dtk berjalan
+            yield return null;
+            bool gone = heart == null;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(gone, "hati yang sudah diambil hilang walau pop terputus");
+        }
     }
 }

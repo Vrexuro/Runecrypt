@@ -46,6 +46,7 @@ namespace Runecrypt.Game
         {
             var hud = HudView.Instance;
             if (hud != null) hud.ClearFx();
+            if (SlotChooser.Instance != null) SlotChooser.Instance.Cancel();
             var player = PlayerController.Instance;
             if (player != null) player.EndPose();
         }

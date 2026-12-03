@@ -67,7 +67,7 @@ namespace Runecrypt.Game
         Vector2 mouseAimPoint;
         bool aimFromMouse;
         // Pose mengangkat relic (spec Pickup §5.5): input mati, bisa dilewati setelah jeda singkat.
-        float poseUntil, poseSkippableAt;
+        float poseUntil, poseSkippableAt, invulnerableBeforePose;
         Coroutine widen;
 
         void Awake()
@@ -258,6 +258,12 @@ namespace Runecrypt.Game
             return Skills.Swap(slot, s);
         }
 
+        // Panel slot dan pose relic mematikan input, jadi lepas tombol tidak tercatat: skill yang ditahan dibatalkan.
+        internal void CancelHeldSkills()
+        {
+            for (int i = 0; i < SkillLoadout.Slots; i++) CancelHeld(i, Time.time);
+        }
+
         void CancelHeld(int slot, float now)
         {
             var fx = held[slot];
@@ -285,8 +291,10 @@ namespace Runecrypt.Game
 
         public void BeginPose(float seconds, float skippableAfter)
         {
+            CancelHeldSkills(); // lepas tombol selama pose tidak tercatat
             poseUntil = Time.time + seconds;
             poseSkippableAt = Time.time + skippableAfter;
+            invulnerableBeforePose = invulnerableUntil;
             invulnerableUntil = Mathf.Max(invulnerableUntil, poseUntil); // tidak dihukum karena input dimatikan
             if (Pose != null) Pose.SetHand(HandPose.Raised, 1f);
         }
@@ -299,6 +307,7 @@ namespace Runecrypt.Game
         internal void EndPose()
         {
             bool was = poseUntil > 0f;
+            if (Time.time < poseUntil) invulnerableUntil = invulnerableBeforePose; // dilewati: kebal pose ikut berakhir
             poseUntil = 0f;
             if (widen != null) { StopCoroutine(widen); widen = null; }
             RestoreLight();

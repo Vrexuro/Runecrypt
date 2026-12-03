@@ -14,7 +14,7 @@ namespace Runecrypt.Tests
     {
         const float X = 100f;
 
-        static SkillDefinition Skill(string name)
+        static SkillDefinition Skill(string name, bool held = false)
         {
             var d = ScriptableObject.CreateInstance<SkillDefinition>();
             d.name = d.displayName = name;
@@ -23,7 +23,9 @@ namespace Runecrypt.Tests
             var template = new GameObject("Fx_" + name);
             template.SetActive(false);
             template.transform.position = new Vector2(X + 500f, 0f);
-            template.AddComponent<TestSkillEffect>();
+            var fx = template.AddComponent<TestSkillEffect>();
+            fx.held = held;
+            fx.move = held ? 0.5f : 1f;
             d.effectPrefab = template;
             return d;
         }
@@ -218,6 +220,47 @@ namespace Runecrypt.Tests
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/SkillPickup.prefab");
             Assert.AreEqual(0.6f, prefab.transform.Find("Icon").localScale.x, 1e-4f, "ikon 60%");
             Assert.AreEqual(0.6f, prefab.transform.Find("Glow").localScale.x, 1e-4f, "kilau ikut 60%");
+        }
+        // Minor review pickup: lepas tombol selama panel tidak tercatat, jadi skill yang ditahan dibatalkan saat panel dibuka.
+        [UnityTest]
+        public IEnumerator Chooser_OpenCancelsHeldSkill()
+        {
+            yield return new EnterPlayMode();
+            TestSkillEffect.ResetCounts();
+            var p = InteractionPlayModeTests.Player(new Vector2(X, 0f));
+            p.Skills.TryAdd(Skill("Busur", held: true));
+            Pickup(Skill("C"), new Vector2(X + 0.5f, 0f));
+            yield return Frames(2);
+            p.PressSkill(0, Time.time);
+            float slowed = p.MoveMultiplier;
+            InteractionService.Instance.TryInteract();
+            int cancelled = TestSkillEffect.Cancelled;
+            float move = p.MoveMultiplier;
+            SlotChooser.Instance.Cancel();
+            Reset();
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0.5f, slowed, 1e-4f, "prasyarat: sedang mengisi");
+            Assert.AreEqual(1, cancelled, "dibatalkan saat panel dibuka");
+            Assert.AreEqual(1f, move, 1e-4f, "gerak kembali normal");
+        }
+
+        // Minor review pickup: pindah ruangan menutup panel.
+        [UnityTest]
+        public IEnumerator Chooser_ClosedByRoomChange()
+        {
+            yield return new EnterPlayMode();
+            InteractionPlayModeTests.Player(new Vector2(X, 0f));
+            Pickup(Skill("C"), new Vector2(X + 0.5f, 0f));
+            yield return Frames(2);
+            InteractionService.Instance.TryInteract();
+            PickupFx.ClearAll();
+            bool open = SlotChooser.IsOpen, paused = GamePause.IsPaused;
+            float scale = Time.timeScale;
+            Reset();
+            yield return new ExitPlayMode();
+            Assert.IsFalse(open);
+            Assert.IsFalse(paused);
+            Assert.AreEqual(1f, scale);
         }
     }
 }

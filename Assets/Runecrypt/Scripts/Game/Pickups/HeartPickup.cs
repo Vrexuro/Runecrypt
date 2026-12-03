@@ -64,6 +64,12 @@ namespace Runecrypt.Game
             if (!taken) TryCollect();
         }
 
+        // Ruangan ditinggal di tengah pop: hati yang sudah diambil tidak boleh tertinggal (coroutine Pop ikut mati).
+        void OnDisable()
+        {
+            if (taken) Destroy(gameObject);
+        }
+
         void TryCollect()
         {
             var player = PlayerController.Instance;

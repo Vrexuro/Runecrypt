@@ -196,5 +196,47 @@ namespace Runecrypt.Tests
             Assert.AreEqual(0f, bannerAfter, 1e-3f, "banner hilang");
             Assert.AreEqual(0, flying, "ikon terbang dibersihkan");
         }
+        // Minor review pickup: pose relic membatalkan skill yang ditahan (lepas tombol selama pose tidak tercatat).
+        [UnityTest]
+        public IEnumerator Relic_PoseCancelsHeldSkill()
+        {
+            yield return new EnterPlayMode();
+            TestSkillEffect.ResetCounts();
+            var p = InteractionPlayModeTests.Player(new Vector2(X, 0f));
+            var template = new GameObject("HeldFx");
+            template.SetActive(false);
+            var fx = template.AddComponent<TestSkillEffect>();
+            fx.held = true;
+            fx.move = 0.5f;
+            var s = ScriptableObject.CreateInstance<SkillDefinition>();
+            s.effectPrefab = template;
+            p.Skills.TryAdd(s);
+            Relic(new Vector2(X + 0.5f, 0f));
+            yield return null; yield return null;
+            p.PressSkill(0, Time.time);
+            InteractionService.Instance.TryInteract();
+            int cancelled = TestSkillEffect.Cancelled;
+            float move = p.MoveMultiplier;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1, cancelled);
+            Assert.AreEqual(1f, move, 1e-4f);
+        }
+
+        // Minor review pickup: melewati pose juga mengakhiri kebal dari pose.
+        [UnityTest]
+        public IEnumerator Relic_SkipEndsInvulnerability()
+        {
+            yield return new EnterPlayMode();
+            var p = InteractionPlayModeTests.Player(new Vector2(X, 0f));
+            Relic(new Vector2(X + 0.5f, 0f));
+            yield return null; yield return null;
+            InteractionService.Instance.TryInteract();
+            yield return HeartPickupPlayModeTests.WaitScaled(0.35f);
+            p.TrySkipPose();
+            p.TakeHit(new HitInfo(1f, Element.None, false, p.transform.position));
+            float hp = p.Health.Current;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(5f, hp, 1e-4f, "setelah dilewati, pukulan kena lagi");
+        }
     }
 }

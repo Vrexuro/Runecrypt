@@ -61,6 +61,7 @@ namespace Runecrypt.Game
         {
             pickup = p;
             player = who;
+            who.CancelHeldSkills();
             player.Died += OnPlayerDied;
             openedFrame = Time.frameCount;
             IsOpen = true;
