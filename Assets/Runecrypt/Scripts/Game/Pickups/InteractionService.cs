@@ -49,9 +49,14 @@ namespace Runecrypt.Game
 
         void Update()
         {
-            Refocus();
+            // F dulu, baru fokus diperbarui: F mengambil benda yang kartunya terlihat di frame sebelumnya.
             // F yang menutup panel slot di frame ini tidak langsung membukanya lagi.
             if (controls.Gameplay.Interact.WasPressedThisFrame() && Time.frameCount != SlotChooser.ClosedFrame) TryInteract();
+            Refocus();
+            // Stik juga menandai gamepad (onAnyButtonPress hanya untuk tombol).
+            var pad = Gamepad.current;
+            if (pad != null && (pad.leftStick.ReadValue().sqrMagnitude > 0.25f || pad.rightStick.ReadValue().sqrMagnitude > 0.25f))
+                GamepadLast = true;
         }
 
         void LateUpdate()

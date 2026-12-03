@@ -130,7 +130,7 @@ namespace Runecrypt.Game
 
         void BuildSlot(int i)
         {
-            var pos = new Vector2(6f + i * 30f, 14f);
+            var pos = new Vector2(6f + i * 46f, 14f); // jarak cukup untuk nama dua kata ("Bintang Runtuh")
             Image("Frame" + i, root, Vector2.zero, pos, new Vector2(24f, 24f), slotFrame);
             slotIcons[i] = Image("Icon" + i, root, Vector2.zero, pos + new Vector2(4f, 4f), new Vector2(16f, 16f), null);
             var cd = Image("Cooldown" + i, root, Vector2.zero, pos + new Vector2(2f, 2f), new Vector2(20f, 20f), pixel);
