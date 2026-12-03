@@ -46,7 +46,7 @@ Lore sudah menyediakan alasannya (GDD §2.2): Sang Pemadam memakan cahaya, obor 
 
 ### 5.2 Obor dinding
 - Pengecap ruangan (`RoomStamper`) memasang **obor padam** di tembok atas setiap ruang musuh dengan jarak tetap, tidak di depan atau tepat di samping celah pintu atas (sel x 14–15). Usulan: 4 obor di x = 4, 9, 20, 25 pada baris tembok atas. *(angka keputusan Claude)*
-- Sprite padam `wall_torch_dead` sudah ada (dari kit makam M2.5). Versi menyala dibuat baru: obor dengan lidah api 2–3 frame berkedip (jingga #FF8A3D → kuning #FFCC66 → putih hangat #FFE296).
+- Sprite padam `wall_torch_dead` sudah ada (dari kit makam M2.5). Versi menyala dibuat baru: obor dengan lidah api 3 frame berkedip memakai warna api kit makam (jingga #FF8A3D → kuning #FFCC66 → kilau putih hangat #FFF0C8, sama dengan Anglo).
 - Obor menyala memberi Light2D kecil yang hangat. Lampu ini hanya untuk tampilan; aturan cahaya ruangan diatur di §5.5.
 
 ### 5.3 Bara roh penjaga
@@ -79,7 +79,7 @@ Total ±3,5 dtk. Tanpa guncangan layar.
 - **Lapisan lebih dalam** (setelah boss, GDD §9.4; keputusan user 3 Des 2026): obor, bara, dan lampu ruangan tetap berjalan sebagai hadiah, tetapi **tanpa tulisan**, karena naskah lantai 1 hanya cocok untuk turun pertama. Kedalaman tanpa daftar naskah berarti tanpa tulisan; FloorDirector perlu tahu kedalaman saat ini (default 1 sampai lapisan dalam dibuat).
 - Ini memenuhi rencana "3 tulisan dinding MVP" di spec cerita (2026-11-18 §9), dan memindahkan petunjuk nasib guru mulai dari lantai 1.
 
-**Naskah lantai 1 (usulan Claude, menunggu persetujuan user):**
+**Naskah lantai 1 (disetujui user 3 Des 2026):**
 1. *"Muridku, kalau kau membaca ini, baramu masih hidup."*
 2. *"Para penjaga tidak mati. Mereka hanya lupa siapa diri mereka."*
 3. *"Bebaskan mereka, dan api mereka akan pulang ke obor."*
@@ -112,7 +112,7 @@ Tiga SFX sintesis baru: bara naik/terbang (desir lembut), obor menyala (wuss api
 
 ## 7. Tes yang wajib
 - Pemilihan baris tulisan: ruang bersih ke-n mendapat baris ke-n; lebih dari jumlah baris tidak error (perilaku pastinya diputuskan pembuat, misalnya berhenti di baris terakhir atau kosong).
-- Ruang musuh hasil cap memiliki 4 obor padam di tembok atas, tidak menimpa celah pintu.
+- Ruang musuh hasil cap memiliki 4 obor padam di tembok atas, tidak menimpa celah pintu. Pengecualian (review akhir 3 Des 2026): dua peta yang tembok atasnya menjorok mendapat lebih sedikit (`sedang_sudut_runtuh` 3, `sulit_salib_makam` 2), karena obor tidak boleh berada di atas tembok padat; test `Slots_RealMapsAndMirrors` memeriksa semua peta dan cermin (minimal 2).
 - Setelah ruangan bersih: obor menyala bergiliran, lalu lampu ruangan penuh, lalu tulisan tampil; sebelum bersih semuanya mati.
 - Bara berangkat dari posisi tempat musuh tumbang.
 - Setelah lampu penuh, titik mana pun di ruangan dihitung terang; sebelum itu tidak.
