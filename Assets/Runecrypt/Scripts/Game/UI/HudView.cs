@@ -18,7 +18,10 @@ namespace Runecrypt.Game
 
         Font font;
         RectTransform root, hearts, mapRoot;
-        Text roomLabel, banner, seed, itemBanner, plusOne;
+        Text roomLabel, banner, seed, itemBanner, plusOne, bossName;
+        GameObject bossBar;
+        Image bossFill;
+        MiniBoss boss;
         CanvasGroup bannerGroup, itemGroup, plusGroup;
         readonly List<Image> heartImages = new List<Image>();
         readonly Image[] slotIcons = new Image[SkillLoadout.Slots], slotCooldown = new Image[SkillLoadout.Slots];
@@ -44,6 +47,9 @@ namespace Runecrypt.Game
         // Tujuan ikon terbang: slot skill, atau deretan hati untuk relic (belum ada daftar relic di HUD).
         internal RectTransform SlotTarget(int slot) => slotIcons[slot].rectTransform;
         internal RectTransform RelicTarget => hearts;
+        internal float BossFill => bossFill.fillAmount;
+        internal bool BossShown => bossBar.activeSelf;
+        internal string RoomText => roomLabel.isActiveAndEnabled ? roomLabel.text : "";
 
         void Awake()
         {
@@ -78,6 +84,52 @@ namespace Runecrypt.Game
             seed.color = Purple;
             for (int i = 0; i < SkillLoadout.Slots; i++) BuildSlot(i);
             mapRoot = Rect("Minimap", root, new Vector2(1f, 1f), new Vector2(-4f, -4f), Vector2.zero);
+            BuildBossBar();
+        }
+
+        // Bar HP mini boss (spec M4c §5.5): tengah atas, di bawah banner nama; dari sprite piksel, tanpa aset baru.
+        void BuildBossBar()
+        {
+            var barRoot = Rect("BossBar", root, new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(162f, 8f));
+            barRoot.pivot = new Vector2(0.5f, 1f);
+            bossBar = barRoot.gameObject;
+            var frame = Image("Frame", barRoot, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(162f, 8f), pixel);
+            frame.rectTransform.pivot = new Vector2(0.5f, 1f);
+            frame.color = new Color(0.04f, 0.03f, 0.06f, 0.85f);
+            bossFill = Image("Fill", barRoot, new Vector2(0.5f, 1f), new Vector2(0f, -1f), new Vector2(160f, 6f), pixel);
+            bossFill.rectTransform.pivot = new Vector2(0.5f, 1f);
+            bossFill.color = Red;
+            bossFill.type = UnityEngine.UI.Image.Type.Filled;
+            bossFill.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
+            bossName = Label("BossName", barRoot, new Vector2(0.5f, 1f), new Vector2(0f, -10f), 7, TextAnchor.UpperCenter);
+            bossName.rectTransform.pivot = new Vector2(0.5f, 1f);
+            bossName.color = Bone;
+            bossBar.SetActive(false);
+        }
+
+        public void ShowBoss(string name)
+        {
+            bossName.text = name;
+            banner.text = name.ToUpperInvariant();
+            if (bannerRoutine != null) StopCoroutine(bannerRoutine);
+            bannerRoutine = StartCoroutine(BannerRoutine());
+            SetBossRatio(1f);
+            bossBar.SetActive(true);
+        }
+
+        public void SetBossRatio(float r) => bossFill.fillAmount = Mathf.Clamp01(r);
+
+        public void HideBoss()
+        {
+            bossBar.SetActive(false);
+            boss = null;
+        }
+
+        void OnMiniBossStarted(MiniBoss b)
+        {
+            boss = b;
+            b.Defeated += _ => HideBoss();
+            ShowBoss(b.Definition.displayName);
         }
 
         void Start()
@@ -87,6 +139,7 @@ namespace Runecrypt.Game
             if (director == null) return;
             director.WaveStarted += ShowBanner;
             director.RoomEntered += OnRoomEntered;
+            director.MiniBossStarted += OnMiniBossStarted;
             minimap = new MinimapModel(director.Layout);
             BuildMinimap(director.Layout);
             if (director.Current != null) OnRoomEntered(director.Current);
@@ -98,6 +151,7 @@ namespace Runecrypt.Game
             if (director == null) return;
             director.WaveStarted -= ShowBanner;
             director.RoomEntered -= OnRoomEntered;
+            director.MiniBossStarted -= OnMiniBossStarted;
         }
 
         void Update()
@@ -108,6 +162,7 @@ namespace Runecrypt.Game
                 roomLabel.text = $"Ruang {director.Progress.RoomNumber}/{director.Progress.EnemyRooms}";
             seed.text = Run.Seed.ToString();
             UpdateSlots();
+            if (boss != null) SetBossRatio(boss.Enemy.HpRatio);
         }
 
         void UpdateHearts()

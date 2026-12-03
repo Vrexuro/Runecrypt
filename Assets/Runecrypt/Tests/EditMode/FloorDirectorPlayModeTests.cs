@@ -361,7 +361,7 @@ namespace Runecrypt.Tests
             Assert.IsNull(line, "tanpa tulisan");
         }
         // ---------- M4c Task 6: slot mini boss ----------
-        static MiniBoss MiniTemplate()
+        internal static MiniBoss MiniTemplate()
         {
             var b = MiniBossPlayModeTests.MakeBoss(new Vector2(-950f, 0f), hp: 20f);
             b.gameObject.SetActive(false);
@@ -369,7 +369,7 @@ namespace Runecrypt.Tests
         }
 
         // Ruang musuh berikutnya menjadi slot ke-5: empat ruangan dianggap sudah bersih.
-        static IEnumerator EnterMiniSlot(FloorDirector d, FloorRoom room)
+        internal static IEnumerator EnterMiniSlot(FloorDirector d, FloorRoom room)
         {
             for (int i = 0; i < 4; i++) d.Progress.MarkCleared();
             d.EnterRoom(room, DoorSide.Up);

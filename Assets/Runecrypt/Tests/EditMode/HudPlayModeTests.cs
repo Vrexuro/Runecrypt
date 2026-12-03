@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using Runecrypt.Core;
 using NUnit.Framework;
 using Runecrypt.Game;
 using UnityEngine;
@@ -28,5 +30,79 @@ namespace Runecrypt.Tests
             Assert.Greater(shown, 0.5f, "terlihat saat gelombang mulai");
             Assert.AreEqual(0f, later, 1e-3f, "memudar setelah ±1,5 dtk");
         }
+        // ---------- M4c Task 7: bar HP mini boss ----------
+        static IEnumerator FightMiniBoss(System.Action<FloorDirector, HudView> onReady)
+        {
+            var d = FloorDirectorPlayModeTests.Make(configure: f => f.ConfigureMiniBosses(new List<MiniBoss> { FloorDirectorPlayModeTests.MiniTemplate() }));
+            var hud = new GameObject("Hud").AddComponent<HudView>();
+            yield return null;
+            yield return FloorDirectorPlayModeTests.EnterMiniSlot(d, FloorDirectorPlayModeTests.FirstOf(d, RoomKind.Enemy));
+            yield return FloorDirectorPlayModeTests.Until(() => d.ActiveMiniBoss != null, 5f);
+            yield return null;
+            onReady(d, hud);
+        }
+
+        static void Hit(Enemy e, float dmg) => e.TakeHit(new HitInfo(dmg, Element.None, false, e.transform.position));
+
+        [UnityTest]
+        public IEnumerator MiniBossStarted_ShowsNameBannerAndBar()
+        {
+            yield return new EnterPlayMode();
+            HudView hud = null;
+            yield return FightMiniBoss((d, h) => hud = h);
+            bool shown = hud.BossShown;
+            string text = hud.BannerText;
+            float alpha = hud.BannerAlpha, fill = hud.BossFill;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(shown, "bar muncul");
+            StringAssert.Contains("UJI", text, "banner nama huruf kapital");
+            Assert.Greater(alpha, 0.5f);
+            Assert.AreEqual(1f, fill, 1e-3f);
+        }
+
+        [UnityTest]
+        public IEnumerator BarFollowsHpRatio()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return FightMiniBoss((fd, h) => { d = fd; hud = h; });
+            var boss = d.ActiveMiniBoss;
+            yield return FloorDirectorPlayModeTests.Until(() => !boss.InIntro, 3f);
+            Hit(boss.Enemy, 5f); // 15/20
+            yield return null;
+            float fill = hud.BossFill, ratio = boss.Enemy.HpRatio;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0.75f, ratio, 1e-3f);
+            Assert.AreEqual(ratio, fill, 1e-3f, "bar mengikuti rasio HP");
+        }
+
+        [UnityTest]
+        public IEnumerator Defeated_HidesBar()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return FightMiniBoss((fd, h) => { d = fd; hud = h; });
+            var boss = d.ActiveMiniBoss;
+            yield return FloorDirectorPlayModeTests.Until(() => !boss.InIntro, 3f);
+            Hit(boss.Enemy, 999f);
+            yield return null;
+            bool shown = hud.BossShown;
+            yield return new ExitPlayMode();
+            Assert.IsFalse(shown, "bar hilang saat mini boss mati");
+        }
+
+        [UnityTest]
+        public IEnumerator RoomCounterStaysVisible()
+        {
+            yield return new EnterPlayMode();
+            HudView hud = null;
+            yield return FightMiniBoss((d, h) => hud = h);
+            string room = hud.RoomText;
+            bool shown = hud.BossShown;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(shown);
+            StringAssert.Contains("Ruang", room, "penghitung ruangan tetap tampil");
+        }
     }
 }
+
