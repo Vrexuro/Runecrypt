@@ -28,6 +28,13 @@ namespace Runecrypt.Game
             Destroy(gameObject, life);
         }
 
+        // Padam dan hilang sekarang (dipungut Pemungut Sumbu, spec M4c §5.4).
+        public void Snuff()
+        {
+            if (lightSource != null) lightSource.enabled = false; // keluar dari LightField di frame ini juga
+            Destroy(gameObject);
+        }
+
         void Update()
         {
             if (life <= 0f) return;

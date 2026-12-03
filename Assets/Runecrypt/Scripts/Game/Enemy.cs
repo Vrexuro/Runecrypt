@@ -30,6 +30,11 @@ namespace Runecrypt.Game
         public static IReadOnlyList<Enemy> Active => active;
         public EnemyDefinition Definition => definition;
         public float CurrentHp => health.Current;
+        public float HpRatio => health.Current / health.Max;
+        // Kebal sementara (intro dan pergantian fase mini boss, spec M4c §5.2).
+        public bool IsInvulnerable => Time.time < invulnerableUntil;
+        // Setelah damage diterapkan, termasuk tick bakar (dipakai pelacak fase mini boss).
+        public event Action<Enemy> Damaged;
 
         Rigidbody2D body;
         Health health;
@@ -37,7 +42,7 @@ namespace Runecrypt.Game
         Cooldown charge;
         SpriteRenderer bodySprite;
         readonly BurnStatus burn = new BurnStatus();
-        float blindUntil, stunUntil, nextWanderChange, nextContact, markedUntil;
+        float blindUntil, stunUntil, nextWanderChange, nextContact, markedUntil, invulnerableUntil;
         Vector2 wanderDir, knock, lastHitPoint;
         float bodyRadius = 0.4f;
 
@@ -71,11 +76,11 @@ namespace Runecrypt.Game
             SetShown(blindIcon, now < blindUntil);
             SetShown(stunIcon, now < stunUntil);
             float burnDamage = burn.Tick(now);
-            if (burnDamage > 0f)
+            if (burnDamage > 0f && !IsInvulnerable)
             {
                 float applied = lightRules.ApplyDamage(burnDamage, IsLitNow);
                 DamageNumbers.Show(applied, HitKind.Burn, body.position);
-                health.TakeDamage(applied);
+                ApplyDamage(applied);
             }
             if (bodySprite != null && definition.element != Element.None)
             {
@@ -121,6 +126,11 @@ namespace Runecrypt.Game
         public void TakeHit(HitInfo hit)
         {
             if (health.IsDead) return;
+            if (IsInvulnerable)
+            {
+                if (hitFlash != null) hitFlash.Flash(Color.white, 0.35f, 0.08f); // kedipan redup tanpa angka
+                return;
+            }
             bool lit = IsLitNow;
             float applied = lightRules.ApplyDamage(hit.Damage, lit);
             Vector2 pos = body.position;
@@ -130,9 +140,12 @@ namespace Runecrypt.Game
                 TryReact(hit.Element, pos);
                 FeedbackPlayer.Play(lit ? definition.hitLit : definition.hitDark, pos, hitFlash);
                 DamageNumbers.Show(applied, lit ? HitKind.Lit : HitKind.Dark, pos);
-                Vector2 impulse = (pos - hit.Point).normalized * knockbackSpeed;
-                knock += impulse;
-                body.linearVelocity += impulse; // untuk langkah fisika sebelum FixedUpdate berikutnya (dan test Physics2D.Simulate)
+                if (!definition.ignoresKnockback)
+                {
+                    Vector2 impulse = (pos - hit.Point).normalized * knockbackSpeed;
+                    knock += impulse;
+                    body.linearVelocity += impulse; // untuk langkah fisika sebelum FixedUpdate berikutnya (dan test Physics2D.Simulate)
+                }
             }
             else
             {
@@ -140,7 +153,7 @@ namespace Runecrypt.Game
                 if (hitFlash != null) hitFlash.Flash(Color.white, 0.35f, 0.08f);
                 DamageNumbers.Show(applied, HitKind.Steam, pos);
             }
-            health.TakeDamage(applied);
+            ApplyDamage(applied);
             if (hit.AppliesBurn && !health.IsDead) burn.Apply(Time.time, hit.BurnDuration, hit.BurnDamagePerTick);
         }
 
@@ -154,6 +167,20 @@ namespace Runecrypt.Game
             if (def == null || def.effectPrefab == null) return;
             charge.Start(now); // sebelum spawn: tembakan lain di frame yang sama tidak memicu dua kali
             ReactionSpawner.Spawn(def, pos);
+        }
+
+        void ApplyDamage(float amount)
+        {
+            health.TakeDamage(amount);
+            Damaged?.Invoke(this);
+        }
+
+        public void SetInvulnerable(float until) => invulnerableUntil = Mathf.Max(invulnerableUntil, until);
+
+        // Runtuh paksa lewat jalur mati biasa (musuh panggilan saat mini boss tumbang). Aman dipanggil dua kali.
+        internal void Collapse()
+        {
+            if (!health.IsDead) health.TakeDamage(health.Current);
         }
 
         static void SetShown(GameObject go, bool shown)
