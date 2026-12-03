@@ -61,5 +61,159 @@ namespace Runecrypt.Tests
             Assert.Less(Vector2.Distance(at, b), 0.05f, "tiba di obor");
             Assert.IsTrue(gone, "bara hilang setelah tiba");
         }
+
+        // ---------- Task 3: RoomIllumination ----------
+        const float FullLight = 0.35f;
+        static readonly Vector2Int Origin = new Vector2Int(300, 0);
+
+        static (RoomInstance room, RoomIllumination glow) MakeRoom()
+        {
+            var map = Runecrypt.Core.RoomMap.Parse(RoomMapTests.Kapel);
+            var room = RoomStamper.Stamp(map, RoomStamperPlayModeTests.TestPalette(), Origin, null, "UjiTerang", new Runecrypt.Core.DoorSide[0]);
+            var glow = RoomIllumination.Attach(room, Prefab<WallTorch>("WallTorch"), Prefab<EmberSpirit>("EmberSpirit"),
+                Runecrypt.Core.TorchSlots.Pick(map));
+            return (room, glow);
+        }
+
+        static Vector2[] Fallen => new[] { new Vector2(Origin.x + 5.5f, 3.5f), new Vector2(Origin.x + 24.5f, 12.5f) };
+
+        static bool LitAt(Vector2 p) => LightFieldHost.Field.IsLit(p);
+
+        [UnityTest]
+        public IEnumerator Sequence_TorchesThenLightThenWriting()
+        {
+            yield return new EnterPlayMode();
+            var (room, glow) = MakeRoom();
+            yield return null;
+            glow.Begin(Fallen, "baris uji");
+            float start = Time.time;
+            int torchesAtHalf = -1;
+            bool lightBeforeTorches = false, writingBeforeLight = false;
+            float guard = Time.realtimeSinceStartup + 10f;
+            while (!glow.Done && Time.realtimeSinceStartup < guard)
+            {
+                if (torchesAtHalf < 0 && Time.time - start >= 0.5f) torchesAtHalf = glow.LitTorches;
+                if (glow.LightIntensity > 0f && glow.LitTorches < 4) lightBeforeTorches = true;
+                if (glow.WritingAlpha > 0f && glow.LightIntensity < FullLight - 1e-3f) writingBeforeLight = true;
+                yield return null;
+            }
+            bool done = glow.Done;
+            yield return HeartPickupPlayModeTests.WaitScaled(1.2f); // tulisan memudar masuk 1 dtk setelah lampu penuh
+            int torches = glow.LitTorches;
+            float light = glow.LightIntensity, alpha = glow.WritingAlpha;
+            string line = glow.Line;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0, torchesAtHalf, "0,5 dtk: belum ada obor menyala");
+            Assert.IsFalse(lightBeforeTorches, "lampu ruangan baru naik setelah 4 obor");
+            Assert.IsFalse(writingBeforeLight, "tulisan baru muncul setelah lampu penuh");
+            Assert.IsTrue(done);
+            Assert.AreEqual(4, torches);
+            Assert.AreEqual(FullLight, light, 1e-3f);
+            Assert.AreEqual(1f, alpha, 1e-3f);
+            Assert.AreEqual("baris uji", line);
+        }
+
+        [UnityTest]
+        public IEnumerator RuleLight_OnlyAfterLightFull()
+        {
+            yield return new EnterPlayMode();
+            var (room, glow) = MakeRoom();
+            Vector2 corner = room.CellCenter(new Vector2Int(1, 1));
+            yield return null;
+            bool litBefore = LitAt(corner);
+            glow.Begin(Fallen, null);
+            bool ruleBeforeLight = false;
+            float guard = Time.realtimeSinceStartup + 10f;
+            while (!glow.Done && Time.realtimeSinceStartup < guard)
+            {
+                if (LitAt(corner) && glow.LightIntensity < FullLight - 1e-3f) ruleBeforeLight = true;
+                yield return null;
+            }
+            bool litAfter = LitAt(corner);
+            yield return new ExitPlayMode();
+            Assert.IsFalse(litBefore, "gelap sebelum bersih");
+            Assert.IsFalse(ruleBeforeLight, "dihitung terang hanya setelah lampu penuh");
+            Assert.IsTrue(litAfter, "seluruh ruangan dihitung terang");
+        }
+
+        // Review Focus 1: ruangan bersih yang tidak aktif tidak membuat ruangan lain terang.
+        [UnityTest]
+        public IEnumerator RuleLight_OffWhenRoomInactive()
+        {
+            yield return new EnterPlayMode();
+            var (room, glow) = MakeRoom();
+            Vector2 elsewhere = new Vector2(Origin.x + 300f, 0f);
+            yield return null;
+            glow.Begin(Fallen, null);
+            glow.Complete();
+            bool litWhileActive = LitAt(elsewhere);
+            room.SetLive(false);
+            yield return null;
+            bool litWhileInactive = LitAt(elsewhere);
+            yield return new ExitPlayMode();
+            Assert.IsTrue(litWhileActive, "sumber ruangan berradius tak terhingga saat aktif");
+            Assert.IsFalse(litWhileInactive, "mati bersama ruangannya");
+        }
+
+        [UnityTest]
+        public IEnumerator Complete_OnDisableMidSequence()
+        {
+            yield return new EnterPlayMode();
+            var (room, glow) = MakeRoom();
+            yield return null;
+            glow.Begin(Fallen, "baris uji");
+            yield return HeartPickupPlayModeTests.WaitScaled(1f);
+            room.SetLive(false);
+            yield return null;
+            room.SetLive(true);
+            yield return null;
+            bool done = glow.Done;
+            int torches = glow.LitTorches;
+            float light = glow.LightIntensity, alpha = glow.WritingAlpha;
+            int embers = Object.FindObjectsByType<EmberSpirit>(FindObjectsSortMode.None).Length;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(done, "keluar di tengah urutan: langsung selesai");
+            Assert.AreEqual(4, torches);
+            Assert.AreEqual(FullLight, light, 1e-3f);
+            Assert.AreEqual(1f, alpha, 1e-3f);
+            Assert.AreEqual(0, embers, "bara yang masih terbang dibersihkan");
+        }
+
+        [UnityTest]
+        public IEnumerator Embers_StartAtFallenPositions()
+        {
+            yield return new EnterPlayMode();
+            var (room, glow) = MakeRoom();
+            yield return null;
+            glow.Begin(Fallen, null);
+            EmberSpirit first = null;
+            float guard = Time.realtimeSinceStartup + 3f;
+            while (first == null && Time.realtimeSinceStartup < guard)
+            {
+                first = Object.FindFirstObjectByType<EmberSpirit>();
+                yield return null;
+            }
+            Vector2 at = first != null ? (Vector2)first.transform.position : Vector2.zero;
+            yield return new ExitPlayMode();
+            Assert.IsNotNull(first);
+            Assert.Less(Vector2.Distance(at, Fallen[1]), 0.6f, "bara pertama dari musuh yang terakhir tumbang");
+        }
+
+        [UnityTest]
+        public IEnumerator NullLine_NoWriting()
+        {
+            yield return new EnterPlayMode();
+            var (room, glow) = MakeRoom();
+            yield return null;
+            glow.Begin(Fallen, null);
+            glow.Complete();
+            bool done = glow.Done;
+            float alpha = glow.WritingAlpha;
+            string line = glow.Line;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(done);
+            Assert.IsNull(line);
+            Assert.AreEqual(0f, alpha, 1e-3f, "tanpa tulisan di kedalaman tanpa naskah");
+        }
     }
 }
