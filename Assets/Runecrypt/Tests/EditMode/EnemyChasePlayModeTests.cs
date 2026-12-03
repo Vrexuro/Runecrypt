@@ -83,5 +83,25 @@ namespace Runecrypt.Tests
             Assert.Less(Mathf.Abs(v.y), 0.05f, "di ruang terbuka arah kejaran lurus ke pemain");
             Assert.Less(v.x, -1f);
         }
+    
+        // Bug laporan user 3 Des 2026: Ossuarium (radius 1,1) tersangkut di celah 1 tile di antara pilar, karena
+        // flow field dibangun untuk badan kecil (probe 0,8). Badan besar harus memutar lewat jalan yang muat.
+        [UnityTest]
+        public IEnumerator BigBody_DoesNotRouteThroughOneTileGap()
+        {
+            yield return new EnterPlayMode();
+            // Dinding vertikal di sel x = X+3, y -4..4, dengan celah 1 sel di y = 0.
+            Box(new Vector2(X + 3.5f, -2f), new Vector2(1f, 4f));
+            Box(new Vector2(X + 3.5f, 3f), new Vector2(1f, 4f));
+            yield return new WaitForFixedUpdate();
+            var from = new Vector2(X + 0.5f, 0.5f);
+            var target = new Vector2(X + 6.5f, 0.5f);
+            Vector2 small = EnemyNav.Direction(from, target, 0.3f);
+            yield return null;
+            Vector2 big = EnemyNav.Direction(from, target, 1.1f);
+            yield return new ExitPlayMode();
+            Assert.Less(Mathf.Abs(small.y), 0.3f, "badan kecil tetap lewat celah");
+            Assert.Greater(Mathf.Abs(big.y), 0.5f, "badan besar memutar, tidak masuk celah 1 tile");
+        }
     }
 }
