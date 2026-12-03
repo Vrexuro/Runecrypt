@@ -29,6 +29,8 @@ namespace Runecrypt.Game
         // Musuh hidup yang bisa dikejar homing. Musuh yang mati dinonaktifkan, jadi otomatis keluar.
         public static IReadOnlyList<Enemy> Active => active;
         public EnemyDefinition Definition => definition;
+        // Kecepatan terbesar yang mungkin (di gelap +20%): batas jujur untuk telegraph jarak tempuh.
+        public float TopSpeed => definition.moveSpeed * lightRules.SpeedMultiplier(false);
         public float CurrentHp => health.Current;
         public float HpRatio => health.Current / health.Max;
         // Kebal sementara (intro dan pergantian fase mini boss, spec M4c §5.2).

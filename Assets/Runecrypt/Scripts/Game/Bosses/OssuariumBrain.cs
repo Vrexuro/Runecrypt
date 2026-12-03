@@ -50,7 +50,7 @@ namespace Runecrypt.Game
 
         public Vector2 Steer(in EnemyContext c)
         {
-            if (charge.TrySteer(out var d)) return d * speed;
+            if (charge.TrySteer(out var d)) return d; // kecepatan gelinding fase 3 ada di charge.SpeedScale
             if (boss.InIntro || (burst != null && burst.Busy) || !c.PlayerAlive) return Vector2.zero;
             return c.ChaseDir * speed;
         }
@@ -82,6 +82,7 @@ namespace Runecrypt.Game
             if (phase < 2) return;
             if (coreLight != null) coreLight.SetActive(true);
             speed = phase3Speed;
+            charge.SpeedScale = phase3Speed;
             charge.Cooldown = phase3Cooldown;
         }
 

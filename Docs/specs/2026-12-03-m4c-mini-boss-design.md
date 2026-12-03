@@ -132,3 +132,19 @@ Sosok berjubah tinggi, mata merah di dalam tudung, galah berkait dengan **3 lent
 ## 8. Perubahan dokumen yang menyertai
 - GDD: §6 bagian baru "Mini boss" (ringkasan 5.1–5.4), §8.2 HUD bar HP boss, §9.1 baris mini boss (hapus "sampai itu gelombang ×1,5"), §14 baris versi.
 - Roadmap: baris M4c menunjuk spec dan rencana ini.
+
+## Addendum 3 Des 2026: telegraph seruduk "lajur yang terisi"
+**Alasan.** Uji user: telegraph seruduk Ossuarium berupa kotak merah muda polos yang tidak memberi tahu *kapan* boss melesat, dan bisa lebih panjang dari jarak gelinding sebenarnya.
+
+**Pendekatan** (dipilih user dari dua opsi):
+- **A. Lajur yang terisi (dipilih).** Gaya Hades, Cult of the Lamb, dan Children of Morta.
+- B. Chevron berjalan. Ditolak karena kurang jelas kapan boss bergerak.
+
+**Desain.**
+- **Tepi lajur:** garis tepi piksel tipis dan terang, selebar badan boss, dari tepi badan sampai ujung jalur. Sprite *sliced* digambar lewat codeart2d, unlit, sorting 9.
+- **Isi:** warna merah-jingga transparan yang merambat dari boss ke ujung selama telegraph 0,8 detik. Saat isi penuh, boss melesat. Pemain bisa membaca "ke mana" dari tepi dan "kapan" dari isi.
+- **Panjang:** jarak gelinding sebenarnya (kecepatan gelinding × batas 1,5 detik), dipotong di penghalang pertama. Bukan 8 tile tetap.
+- **Tanda ujung:** tanda benturan kecil di titik tabrakan, hanya kalau jalur berhenti di penghalang.
+- **Ancang-ancang tubuh:** mata bergetar selama telegraph, memakai cara yang sama dengan Hujan Serpih.
+- **Test:** panjang lajur tidak melebihi jarak gelinding dan berhenti di depan pilar; isi bertambah dari dekat 0 ke penuh selama telegraph.
+- **Di luar cakupan:** busur ayunan dan lingkaran Nyala Dingin Pemungut tetap seperti sekarang. Keduanya bisa memakai bahasa isian yang sama di putaran polish berikutnya.

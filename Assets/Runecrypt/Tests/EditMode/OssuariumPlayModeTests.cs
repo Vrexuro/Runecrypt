@@ -99,6 +99,40 @@ namespace Runecrypt.Tests
             Assert.IsTrue(litAfter, "fase 3: inti terbuka menjadi cahaya aturan");
         }
 
+        // Addendum spec 3 Des 2026: lajur telegraph sepanjang jarak gelinding nyata, berhenti di penghalang,
+        // dan isinya merambat dari kosong ke penuh selama telegraph 0,8 dtk.
+        [UnityTest]
+        public IEnumerator ChargeLane_MatchesRoll_AndFills()
+        {
+            yield return new EnterPlayMode();
+            CryptKitPlayModeTests.MakePlayer(new Vector2(X + 10f, 0f));
+            var boss = Spawn(new Vector2(X, 0f));
+            var charge = boss.GetComponent<ChargeAttack>();
+            yield return FloorDirectorPlayModeTests.Until(() => charge.TelegraphShown, 3f);
+            float openLen = charge.LaneLength, reach = charge.RollReach, fillStart = charge.FillProgress;
+            yield return SkillPlayModeTests.WaitGameSeconds(0.65f);
+            float fillLate = charge.FillProgress;
+            yield return new ExitPlayMode();
+
+            yield return new EnterPlayMode();
+            CryptKitPlayModeTests.MakePlayer(new Vector2(X + 10f, 0f));
+            var pillar = new GameObject("Pillar") { layer = LayerMask.NameToLayer("Props") };
+            pillar.transform.position = new Vector2(X + 5f, 0f);
+            pillar.AddComponent<BoxCollider2D>().size = new Vector2(1f, 3f);
+            var boss2 = Spawn(new Vector2(X, 0f));
+            var charge2 = boss2.GetComponent<ChargeAttack>();
+            yield return FloorDirectorPlayModeTests.Until(() => charge2.TelegraphShown, 3f);
+            float laneEndX = charge2.LaneEnd.x;
+            yield return new ExitPlayMode();
+
+            Assert.Greater(reach, 5f);
+            Assert.LessOrEqual(openLen, reach, "lajur tidak lebih panjang dari jarak gelinding");
+            Assert.Greater(openLen, reach - 1.5f, "di ruang terbuka lajur hampir sepanjang gelinding");
+            Assert.Less(fillStart, 0.3f, "isi mulai dari hampir kosong");
+            Assert.Greater(fillLate, 0.75f, "isi hampir penuh menjelang seruduk");
+            Assert.That(laneEndX, Is.InRange(X + 4.2f, X + 4.6f), "lajur berhenti di depan pilar");
+        }
+
         [Test]
         public void Prefab_ValuesMatchSpec()
         {

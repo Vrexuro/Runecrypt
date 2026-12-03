@@ -54,18 +54,25 @@ namespace Runecrypt.EditorTools
             var enemy = AddEnemy(go, def, tulang);
             var boss = AddMiniBoss(go, Data("Ossuarium", "Ossuarium Hidup", new[] { 0.67f, 0.33f }), heart);
 
-            var line = new GameObject("ChargeTelegraph");
-            line.transform.SetParent(go.transform, false);
-            var lineSr = line.AddComponent<SpriteRenderer>();
-            lineSr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(EnemyArt + "bolt_telegraph_0.png");
-            lineSr.sharedMaterial = Unlit;
-            lineSr.sortingOrder = TelegraphOrder;
-            lineSr.color = new Color(1f, 0.85f, 0.6f, 0.6f);
-            lineSr.enabled = false;
+            // Lajur seruduk (addendum 3 Des 2026): isi merah-jingga yang merambat, tepi tipis terang, tanda benturan.
+            var pixel = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Runecrypt/Art/UI/hud_pixel.png");
+            var lineSr = LanePart(go, "ChargeTelegraph", pixel, new Color(1f, 0.32f, 0.15f, 0.35f), TelegraphOrder);
+            var edgeColor = new Color(1f, 0.6f, 0.35f, 0.95f);
+            var edges = new Object[]
+            {
+                LanePart(go, "LaneEdgeL", pixel, edgeColor, TelegraphOrder),
+                LanePart(go, "LaneEdgeR", pixel, edgeColor, TelegraphOrder),
+                LanePart(go, "LaneEdgeEnd", pixel, edgeColor, TelegraphOrder),
+            };
+            var impact = LanePart(go, "LaneImpact", AssetDatabase.LoadAssetAtPath<Sprite>(EnemyArt + "hop_marker_0.png"),
+                new Color(1f, 0.45f, 0.25f, 0.9f), TelegraphOrder);
             var charge = go.AddComponent<ChargeAttack>();
             SetValues(charge, ("telegraph", 0.8f), ("cooldown", 3f), ("damage", 1f), ("maxRoll", 1.5f), ("daze", 1f),
-                ("rollMultiplier", 4f), ("lineThickness", 0.9f));
+                ("rollMultiplier", 4f));
             Set(charge, "telegraphLine", lineSr);
+            SetArray(charge, "laneEdges", edges);
+            Set(charge, "impactMark", impact);
+            Set(charge, "shakeVisual", go.transform.Find("Eyes"));
 
             var burst = go.AddComponent<RadialBurst>();
             SetValues(burst, ("telegraph", 0.5f), ("cooldown", 0f), ("damage", 1f));
@@ -312,6 +319,19 @@ namespace Runecrypt.EditorTools
 
         // ---------- utilitas ----------
         static Sprite S(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(Art + name + ".png");
+        static SpriteRenderer LanePart(GameObject parent, string name, Sprite sprite, Color color, int order)
+        {
+            var part = new GameObject(name);
+            part.transform.SetParent(parent.transform, false);
+            var sr = part.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sharedMaterial = Unlit;
+            sr.sortingOrder = order;
+            sr.color = color;
+            sr.enabled = false;
+            return sr;
+        }
+
         static Material Unlit => AssetDatabase.LoadAssetAtPath<Material>(UnlitMat);
 
         static void Flipbook(GameObject go, string prefix, int count, float fps, bool once = false)
@@ -332,6 +352,15 @@ namespace Runecrypt.EditorTools
             var arr = so.FindProperty(field);
             arr.arraySize = count;
             for (int i = 0; i < count; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = S(prefix + i);
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetArray(Object target, string field, Object[] values)
+        {
+            var so = new SerializedObject(target);
+            var p = so.FindProperty(field);
+            p.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
