@@ -81,7 +81,7 @@ namespace Runecrypt.Tests
             Assert.AreEqual(1, died);
         }
 
-        static Brazier MakeBrazier(Vector2 pos)
+        internal static Brazier MakeBrazier(Vector2 pos)
         {
             var go = new GameObject("TestBrazier");
             go.SetActive(false);
