@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c673b9a36b123ec4b9cae1a92baaabcc, type: 3}
+  m_Name: WallScript_Lantai1
+  m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.WallScript
+  lines:
+  - Muridku, kalau kau membaca ini, baramu masih hidup.
+  - Para penjaga tidak mati. Mereka hanya lupa siapa diri mereka.
+  - Bebaskan mereka, dan api mereka akan pulang ke obor.
+  - Sesuatu di bawah sana menelan cahaya. Ia selalu lapar.
+  - Penjaga terkuat pun jatuh di sini. Jangan lengah.
+  - Lenteraku mulai redup. Kukirim pulang selagi masih menyala.
+  - Ia meniru suara orang yang kau sayangi. Jangan menjawab.
+  - Aku mendengar napasnya di balik dinding ini.
+  - Kalau aku tidak kembali, jangan cari aku. Cari tungkunya.
+  - Tungku menunggu di ruang terdalam. Nyalakan, apa pun yang terjadi.

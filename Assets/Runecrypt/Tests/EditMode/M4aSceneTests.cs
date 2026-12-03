@@ -50,6 +50,18 @@ namespace Runecrypt.Tests
         }
 
         [Test]
+        public void Scene_WiresTorchesAndWallScript()
+        {
+            var so = new SerializedObject(Find<FloorDirector>());
+            Assert.IsNotNull(so.FindProperty("torchPrefab").objectReferenceValue, "prefab obor");
+            Assert.IsNotNull(so.FindProperty("emberPrefab").objectReferenceValue, "prefab bara roh");
+            var script = so.FindProperty("wallScript").objectReferenceValue as WallScript;
+            Assert.IsNotNull(script, "naskah lantai 1");
+            Assert.AreEqual(10, script.lines.Length, "10 baris (spec §5.6)");
+            Assert.AreEqual("Muridku, kalau kau membaca ini, baramu masih hidup.", script.lines[0]);
+        }
+
+        [Test]
         public void Scene_HasHudPlayerAndCamera_NoArena()
         {
             Assert.IsNotNull(Find<HudView>(), "HUD");

@@ -20,6 +20,13 @@ namespace Runecrypt.Game
         [SerializeField] List<SkillDefinition> skillPool = new List<SkillDefinition>();
         [SerializeField] RelicPickup relicPickupPrefab;
         [SerializeField] SkillPickup skillPickupPrefab;
+        [Header("Ruangan terang (spec 2026-12-03)")]
+        [SerializeField] WallTorch torchPrefab;
+        [SerializeField] EmberSpirit emberPrefab;
+        [SerializeField] WallScript wallScript;
+        [SerializeField] FeedbackProfile roomLitProfile;
+        [Tooltip("Kedalaman lantai; naskah tulisan dinding hanya untuk kedalaman 1 (lapisan dalam: obor tanpa tulisan).")]
+        [SerializeField] int depth = 1;
         [SerializeField] float fadeSeconds = 0.3f;
         [SerializeField] float firstWaveDelay = 1f;
         [SerializeField] float waveDelay = 1.5f;
@@ -41,6 +48,8 @@ namespace Runecrypt.Game
         readonly HashSet<FloorRoom> cleared = new HashSet<FloorRoom>();
         readonly Queue<Enemy> pending = new Queue<Enemy>();
         readonly HashSet<Enemy> spawned = new HashSet<Enemy>();
+        readonly Dictionary<FloorRoom, RoomIllumination> illuminations = new Dictionary<FloorRoom, RoomIllumination>();
+        readonly List<Vector2> fallen = new List<Vector2>(); // tempat musuh gelombang tumbang di ruangan saat ini
 
         RunecryptControls controls;
         PlayerController player;
@@ -65,6 +74,8 @@ namespace Runecrypt.Game
         public int WavesInRoom => plan != null ? plan.Waves : 0;
         internal int Alive => alive;
         internal IEnumerable<string> LayoutNames => Layout.Rooms.Select(r => layoutNames[r]);
+        internal IReadOnlyList<Vector2> FallenInRoom => fallen;
+        internal RoomIllumination IlluminationOf(FloorRoom r) => illuminations.TryGetValue(r, out var g) ? g : null;
 
         public event Action<int, int> WaveStarted;   // gelombang ke-n dari total
         public event Action<FloorRoom> RoomEntered;
@@ -77,6 +88,11 @@ namespace Runecrypt.Game
             this.spec = spec; this.layouts = layouts; this.palette = palette; enemyPrefabs = enemies;
             relicPool = relics; skillPool = skills; relicPickupPrefab = relicPrefab; skillPickupPrefab = skillPrefab;
             this.fadeSeconds = fadeSeconds; this.waveDelay = waveDelay;
+        }
+
+        internal void ConfigureIllumination(WallTorch torch, EmberSpirit ember, WallScript script, int depth = 1)
+        {
+            torchPrefab = torch; emberPrefab = ember; wallScript = script; this.depth = depth;
         }
 
         void Awake()
@@ -134,6 +150,9 @@ namespace Runecrypt.Game
                 var origin = new Vector2Int(room.Cell.x * RoomMap.Width, room.Cell.y * RoomMap.Height);
                 var inst = RoomStamper.Stamp(map, palette, origin, transform, $"Room_{room.Cell.x}_{room.Cell.y}_{room.Kind}", open);
                 foreach (var g in inst.Gates) g.PlayerExited += OnGateExited;
+                // Sebelum SetLive(false): obor dan lampu ruangan ikut nonaktif bersama ruangannya.
+                if (room.Kind == RoomKind.Enemy && torchPrefab != null)
+                    illuminations[room] = RoomIllumination.Attach(inst, torchPrefab, emberPrefab, TorchSlots.Pick(map), roomLitProfile);
                 inst.SetLive(false);
                 instances[room] = inst;
             }
@@ -210,6 +229,7 @@ namespace Runecrypt.Game
             schedule = new WaveSchedule(plan.Waves, nextWaveAtAlive, maxAlive, maxPerWave, plan.WaveSize);
             alive = 0;
             pending.Clear();
+            fallen.Clear();
             nextWaveAt = float.MaxValue; // mulai setelah layar terang lagi (Transition)
             RefreshGates();
             RoomEvents.RaiseStarted();
@@ -293,6 +313,7 @@ namespace Runecrypt.Game
         void OnEnemyDied(Enemy e)
         {
             if (!spawned.Remove(e)) return;
+            fallen.Add(e.transform.position);
             alive = Mathf.Max(0, alive - 1);
             if (inCombat && schedule.RoomDone(alive, pending.Count)) RoomCleared();
         }
@@ -302,6 +323,8 @@ namespace Runecrypt.Game
             inCombat = false;
             cleared.Add(Current);
             if (Current.Kind == RoomKind.Enemy) Progress.MarkCleared();
+            if (Current.Kind == RoomKind.Enemy && illuminations.TryGetValue(Current, out var glow))
+                glow.Begin(fallen.ToArray(), depth == 1 && wallScript != null ? wallScript.Line(Progress.Cleared) : null);
             RefreshGates();
             if (Current.Kind != RoomKind.Boss) return;
             FloorDone = true;

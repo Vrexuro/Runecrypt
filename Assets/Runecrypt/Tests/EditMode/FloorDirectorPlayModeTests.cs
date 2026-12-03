@@ -24,7 +24,7 @@ namespace Runecrypt.Tests
             return d;
         }
 
-        internal static FloorDirector Make(int enemyRooms = 2, float fade = 0.05f)
+        internal static FloorDirector Make(int enemyRooms = 2, float fade = 0.05f, System.Action<FloorDirector> configure = null)
         {
             CryptKitPlayModeTests.MakePlayer(new Vector2(-500f, 0f));
             var template = ProjectilePlayModeTests.MakeEnemy(new Vector2(-900f, 0f), hp: 5f);
@@ -44,6 +44,7 @@ namespace Runecrypt.Tests
                 AssetDatabase.LoadAssetAtPath<RelicPickup>("Assets/Runecrypt/Prefabs/RelicPickup.prefab"),
                 AssetDatabase.LoadAssetAtPath<SkillPickup>("Assets/Runecrypt/Prefabs/SkillPickup.prefab"),
                 fade, waveDelay: 0.2f);
+            configure?.Invoke(d);
             go.SetActive(true);
             return d;
         }
@@ -243,6 +244,121 @@ namespace Runecrypt.Tests
             yield return new ExitPlayMode();
             CollectionAssert.AreEqual(cellsA, cellsB);
             CollectionAssert.AreEqual(namesA, namesB);
+        }
+        // ---------- Ruangan terang (spec 2026-12-03) ----------
+        static WallScript TestScript()
+        {
+            var script = ScriptableObject.CreateInstance<WallScript>();
+            script.lines = Enumerable.Range(1, 10).Select(i => "baris " + i).ToArray();
+            return script;
+        }
+
+        static FloorDirector MakeLit(int depth = 1)
+        {
+            var d = Make(configure: f => f.ConfigureIllumination(
+                AssetDatabase.LoadAssetAtPath<WallTorch>("Assets/Runecrypt/Prefabs/WallTorch.prefab"),
+                AssetDatabase.LoadAssetAtPath<EmberSpirit>("Assets/Runecrypt/Prefabs/EmberSpirit.prefab"),
+                TestScript(), depth));
+            return d;
+        }
+
+        static IEnumerator EnterAndClear(FloorDirector d, FloorRoom room)
+        {
+            d.EnterRoom(room, DoorSide.Up);
+            yield return Until(() => d.Current == room && !d.Transitioning);
+            yield return ClearCurrent(d);
+        }
+
+        [UnityTest]
+        public IEnumerator EnemyRooms_HaveFourTorches_OthersNone()
+        {
+            yield return new EnterPlayMode();
+            var d = MakeLit();
+            yield return null;
+            var wrong = d.Layout.Rooms.Where(r => (d.IlluminationOf(r) != null) != (r.Kind == RoomKind.Enemy)).ToList();
+            var counts = d.Layout.Rooms.Where(r => r.Kind == RoomKind.Enemy).Select(r => d.IlluminationOf(r).TorchCount).ToList();
+            yield return new ExitPlayMode();
+            Assert.IsEmpty(wrong, "hanya ruang musuh yang punya obor");
+            Assert.IsTrue(counts.All(c => c == 4), "4 obor per ruang musuh");
+        }
+
+        // Review Focus 3: baris dipilih dari hitungan ruangan bersih.
+        [UnityTest]
+        public IEnumerator ClearedRoom_ShowsLineForClearCount()
+        {
+            yield return new EnterPlayMode();
+            var d = MakeLit();
+            yield return null;
+            var rooms = d.Layout.Rooms.Where(r => r.Kind == RoomKind.Enemy).OrderBy(r => r.Distance).ToList();
+            yield return EnterAndClear(d, rooms[0]);
+            yield return EnterAndClear(d, rooms[1]);
+            string first = d.IlluminationOf(rooms[0]).Line, second = d.IlluminationOf(rooms[1]).Line;
+            yield return new ExitPlayMode();
+            Assert.AreEqual("baris 1", first);
+            Assert.AreEqual("baris 2", second);
+        }
+
+        // Review Focus 2: keluar di tengah urutan lalu kembali.
+        [UnityTest]
+        public IEnumerator LeaveMidSequence_ReturnFullyLit()
+        {
+            yield return new EnterPlayMode();
+            var d = MakeLit();
+            yield return null;
+            var room = FirstOf(d, RoomKind.Enemy);
+            yield return EnterAndClear(d, room);
+            bool doneAtClear = d.IlluminationOf(room).Done;
+            d.EnterRoom(d.Layout.Start, DoorSide.Up);
+            yield return Until(() => d.Current == d.Layout.Start && !d.Transitioning);
+            d.EnterRoom(room, DoorSide.Up);
+            yield return Until(() => d.Current == room && !d.Transitioning);
+            var glow = d.IlluminationOf(room);
+            bool done = glow.Done;
+            int torches = glow.LitTorches;
+            string line = glow.Line;
+            yield return new ExitPlayMode();
+            Assert.IsFalse(doneAtClear, "prasyarat: urutan masih berjalan saat pemain pergi");
+            Assert.IsTrue(done, "kembali: sudah terang penuh");
+            Assert.AreEqual(4, torches);
+            Assert.AreEqual("baris 1", line);
+        }
+
+        // Review Focus 5: musuh di luar gelombang tidak menjadi asal bara.
+        [UnityTest]
+        public IEnumerator Embers_OnlyFromWaveEnemies()
+        {
+            yield return new EnterPlayMode();
+            var d = MakeLit();
+            yield return null;
+            var room = FirstOf(d, RoomKind.Enemy);
+            d.EnterRoom(room, DoorSide.Up);
+            yield return Until(() => d.Current == room && !d.Transitioning);
+            Vector2 outsiderAt = d.CurrentInstance.CellCenter(new Vector2Int(2, 2));
+            var outsider = ProjectilePlayModeTests.MakeEnemy(outsiderAt, hp: 5f);
+            outsider.TakeHit(new HitInfo(999f, Element.None, false, outsiderAt));
+            yield return ClearCurrent(d);
+            bool counted = d.FallenInRoom.Any(p => Vector2.Distance(p, outsiderAt) < 0.1f);
+            int fallen = d.FallenInRoom.Count;
+            yield return new ExitPlayMode();
+            Assert.Greater(fallen, 0, "musuh gelombang tercatat");
+            Assert.IsFalse(counted, "musuh luar gelombang tidak tercatat");
+        }
+
+        [UnityTest]
+        public IEnumerator Depth2_LightsWithoutWriting()
+        {
+            yield return new EnterPlayMode();
+            var d = MakeLit(depth: 2);
+            yield return null;
+            var room = FirstOf(d, RoomKind.Enemy);
+            yield return EnterAndClear(d, room);
+            var glow = d.IlluminationOf(room);
+            yield return Until(() => glow.Done, 10f);
+            bool done = glow.Done;
+            string line = glow.Line;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(done, "lapisan dalam tetap menyala");
+            Assert.IsNull(line, "tanpa tulisan");
         }
     }
 }

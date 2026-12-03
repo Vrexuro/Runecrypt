@@ -134,6 +134,9 @@ namespace Runecrypt.EditorTools
             SetRefs(so, "skillPool", skills);
             so.FindProperty("relicPickupPrefab").objectReferenceValue = relicPickup;
             so.FindProperty("skillPickupPrefab").objectReferenceValue = skillPickup;
+            so.FindProperty("torchPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<WallTorch>("Assets/Runecrypt/Prefabs/WallTorch.prefab");
+            so.FindProperty("emberPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<EmberSpirit>("Assets/Runecrypt/Prefabs/EmberSpirit.prefab");
+            so.FindProperty("wallScript").objectReferenceValue = BuildWallScript();
             so.ApplyModifiedPropertiesWithoutUndo();
 
             var hud = new GameObject("HUD").AddComponent<HudView>();
@@ -150,6 +153,22 @@ namespace Runecrypt.EditorTools
             AssetDatabase.SaveAssets(); // tulis urutan Build Settings ke disk sekarang, bukan nanti
             Debug.Log("[M4aFloorBuilder] Lantai: " + ScenePath);
         }
+
+        // Naskah tulisan dinding lantai 1 (spec Ruangan Terang §5.6, disetujui user 3 Des 2026). Hanya diisi saat aset
+        // dibuat, supaya baris yang diedit di Inspector tidak ditimpa build berikutnya.
+        static WallScript BuildWallScript() => M1ActorBuilder.LoadOrCreate<WallScript>(RoomsDir + "WallScript_Lantai1.asset", s => s.lines = new[]
+        {
+            "Muridku, kalau kau membaca ini, baramu masih hidup.",
+            "Para penjaga tidak mati. Mereka hanya lupa siapa diri mereka.",
+            "Bebaskan mereka, dan api mereka akan pulang ke obor.",
+            "Sesuatu di bawah sana menelan cahaya. Ia selalu lapar.",
+            "Penjaga terkuat pun jatuh di sini. Jangan lengah.",
+            "Lenteraku mulai redup. Kukirim pulang selagi masih menyala.",
+            "Ia meniru suara orang yang kau sayangi. Jangan menjawab.",
+            "Aku mendengar napasnya di balik dinding ini.",
+            "Kalau aku tidak kembali, jangan cari aku. Cari tungkunya.",
+            "Tungku menunggu di ruang terdalam. Nyalakan, apa pun yang terjadi.",
+        });
 
         static Object[] Refs(SerializedObject so, string field)
         {

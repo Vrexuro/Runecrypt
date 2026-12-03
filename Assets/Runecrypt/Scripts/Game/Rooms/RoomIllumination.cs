@@ -34,6 +34,7 @@ namespace Runecrypt.Game
         public float LightIntensity => roomLight.intensity;
         public float WritingAlpha => writingGroup.alpha;
         public int LitTorches => torches.FindAll(t => t.Lit).Count;
+        public int TorchCount => torches.Count;
 
         public static RoomIllumination Attach(RoomInstance room, WallTorch torchPrefab, EmberSpirit emberPrefab,
             IReadOnlyList<Vector2Int> slots, FeedbackProfile litProfile = null, FeedbackProfile riseProfile = null)
