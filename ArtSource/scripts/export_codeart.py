@@ -3,7 +3,8 @@
 Gratis dan lokal: hanya render_pixelspec.py (tanpa model gambar). Gagal (exit 1) kalau ada QA yang gagal
 atau spec tanpa tujuan di DEST. Frame disalin sesuai urutan "frames" di spec menjadi <nama>_<i>.png.
 
-    python ArtSource/scripts/export_codeart.py
+    python ArtSource/scripts/export_codeart.py                 # semua
+    python ArtSource/scripts/export_codeart.py ossuarium bone  # hanya spec yang namanya diawali salah satu
 """
 import json
 import shutil
@@ -72,6 +73,14 @@ DEST = {
     "mimik_death": ART / "Enemies",
     "blood_remains": ART / "Enemies",
     "hop_marker": ART / "Enemies",
+    # M4c mini boss (ArtSource/scripts/codeart_m4c.py)
+    "ossuarium_idle": ART / "Bosses",
+    "ossuarium_cracked": ART / "Bosses",
+    "ossuarium_core": ART / "Bosses",
+    "ossuarium_daze": ART / "Bosses",
+    "ossuarium_death": ART / "Bosses",
+    "ossuarium_eyes": ART / "Bosses",
+    "bone_shard": ART / "Bosses",
 }
 
 
@@ -107,7 +116,9 @@ def export(spec_path: Path) -> bool:
 
 
 def main() -> int:
-    results = [export(p) for p in sorted(SPECS.glob("*.pixelspec.json"))]
+    only = sys.argv[1:]
+    specs = [p for p in sorted(SPECS.glob("*.pixelspec.json")) if not only or p.name.startswith(tuple(only))]
+    results = [export(p) for p in specs]
     return 0 if results and all(results) else 1
 
 

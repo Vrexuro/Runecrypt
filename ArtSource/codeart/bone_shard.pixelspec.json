@@ -1,0 +1,67 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "bone_shard",
+ "canvas": [
+  8,
+  8
+ ],
+ "anchor_px": [
+  4,
+  4
+ ],
+ "palette": {
+  "B": "#E6DFCB",
+  "K": "#1A1420",
+  "b": "#B8AE98",
+  "n": "#7E7462"
+ },
+ "outline": {
+  "mode": "solid",
+  "color": "K"
+ },
+ "poses": {
+  "f0": [
+   "........",
+   "......B.",
+   ".....bB.",
+   "....bB..",
+   "..bBB...",
+   ".bB.....",
+   ".n......",
+   "........"
+  ]
+ },
+ "layers": [
+  {
+   "name": "art",
+   "z": 0,
+   "origin": [
+    0,
+    0
+   ],
+   "rows": "f0"
+  }
+ ],
+ "frames": [
+  {
+   "name": "f0",
+   "layers": {
+    "art": {
+     "rows": "f0",
+     "dy": 0
+    }
+   }
+  }
+ ],
+ "clips": {
+  "loop": {
+   "frames": [
+    "f0"
+   ],
+   "duration_ms": [
+    167
+   ],
+   "loop": true
+  }
+ }
+}

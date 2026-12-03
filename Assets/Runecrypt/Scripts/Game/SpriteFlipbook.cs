@@ -13,6 +13,9 @@ namespace Runecrypt.Game
         SpriteRenderer sr;
         float born;
 
+        // Ganti urutan frame (mis. lapisan Ossuarium yang rontok).
+        public void SetFrames(Sprite[] newFrames) => frames = newFrames;
+
         void Awake()
         {
             sr = GetComponent<SpriteRenderer>();

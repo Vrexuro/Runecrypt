@@ -1,0 +1,257 @@
+using Runecrypt.Core;
+using Runecrypt.Game;
+using UnityEditor;
+using UnityEngine;
+
+namespace Runecrypt.EditorTools
+{
+    // M4c (Docs/plans/2026-12-03-m4c-mini-boss.md Task 8–9): prefab mini boss. Sprite dari codeart2d
+    // (ArtSource/scripts/codeart_m4c.py lalu export_codeart.py). Juice dan LightRules dipinjam dari Tulang Penjaga,
+    // jadi menu ini bisa dijalankan sendiri tanpa Build All. Angka di sini = spec M4c §5.2–5.4 (disetel saat playtest).
+    public static class M4cMiniBossBuilder
+    {
+        const string Art = "Assets/Runecrypt/Art/Bosses/";
+        const string EnemyArt = "Assets/Runecrypt/Art/Enemies/";
+        const string DataDir = "Assets/Runecrypt/Data/";
+        const string PrefabDir = "Assets/Runecrypt/Prefabs/";
+        const string UnlitMat = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
+        const int TelegraphOrder = 9;
+
+        [MenuItem("Runecrypt/M4c/Build Mini Boss")]
+        public static void BuildAll()
+        {
+            var tulang = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "TulangPenjaga.prefab").GetComponent<Enemy>();
+            BuildOssuarium(tulang, BuildFullHeart());
+            AssetDatabase.SaveAssets();
+            Debug.Log("[M4cMiniBossBuilder] Mini boss dibangun.");
+        }
+
+        // Hadiah mini boss: satu hati penuh (+2 HP), salinan HeartPickup.
+        static HeartPickup BuildFullHeart()
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "HeartPickup.prefab"));
+            PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            go.name = "HeartPickupFull";
+            var so = new SerializedObject(go.GetComponent<HeartPickup>());
+            so.FindProperty("heal").floatValue = 2f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            go.transform.localScale = Vector3.one * 1.3f; // sedikit lebih besar dari hati biasa
+            return Save(go, "HeartPickupFull").GetComponent<HeartPickup>();
+        }
+
+        static GameObject BuildOssuarium(Enemy tulang, HeartPickup heart)
+        {
+            var def = EnemyDef("Ossuarium", "Ossuarium Hidup", 120f, 1.2f, tulang);
+            def.deathEffect = DeathFx("DeathOssuarium", "ossuarium_death_", 3, 8f);
+            def.remains = BigRemains(tulang.Definition.remains, "OssuariumRemains", 2.2f);
+            EditorUtility.SetDirty(def);
+
+            var go = Body("Ossuarium", "ossuarium_idle_", 2, "ossuarium_eyes_", 1.1f);
+            var enemy = AddEnemy(go, def, tulang);
+            var boss = AddMiniBoss(go, Data("Ossuarium", "Ossuarium Hidup", new[] { 0.67f, 0.33f }), heart);
+
+            var line = new GameObject("ChargeTelegraph");
+            line.transform.SetParent(go.transform, false);
+            var lineSr = line.AddComponent<SpriteRenderer>();
+            lineSr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(EnemyArt + "bolt_telegraph_0.png");
+            lineSr.sharedMaterial = Unlit;
+            lineSr.sortingOrder = TelegraphOrder;
+            lineSr.color = new Color(1f, 0.85f, 0.6f, 0.6f);
+            lineSr.enabled = false;
+            var charge = go.AddComponent<ChargeAttack>();
+            SetValues(charge, ("telegraph", 0.8f), ("cooldown", 3f), ("damage", 1f), ("maxRoll", 1.5f), ("daze", 1f),
+                ("rollMultiplier", 4f), ("lineThickness", 0.9f));
+            Set(charge, "telegraphLine", lineSr);
+
+            var burst = go.AddComponent<RadialBurst>();
+            SetValues(burst, ("telegraph", 0.5f), ("cooldown", 0f), ("damage", 1f));
+            SetInt(burst, "count", 8);
+            Set(burst, "shotPrefab", BoneShardShot());
+            Set(burst, "shakeVisual", go.transform.Find("Eyes")); // getar terlihat di mata; tubuh digerakkan fisika
+
+            var core = M1Builder.MakePointLight("CoreLight", go.transform, "#FF8A3D", 1.5f);
+            core.shadowsEnabled = false;
+            core.transform.localPosition = new Vector3(0f, -0.1f, 0f);
+
+            var brain = go.AddComponent<OssuariumBrain>();
+            Set(brain, "summonPrefab", tulang);
+            Set(brain, "bodyFlipbook", go.GetComponent<SpriteFlipbook>());
+            SetSprites(brain, "crackedFrames", "ossuarium_cracked_", 2);
+            SetSprites(brain, "coreFrames", "ossuarium_core_", 2);
+            SetSprites(brain, "dazeFrames", "ossuarium_daze_", 1);
+            Set(brain, "coreLight", core.gameObject);
+            Set(brain, "shedProfile", Profile("OssuariumShed", 0.06f, 0.45f, "sfx_boss_shed"));
+            Set(brain, "shardSprite", S("bone_shard_0"));
+            return Save(go, "Ossuarium");
+        }
+
+        // ---------- bagian bersama mini boss ----------
+        static EnemyDefinition EnemyDef(string file, string name, float hp, float speed, Enemy juiceFrom)
+        {
+            var d = M1ActorBuilder.LoadOrCreate<EnemyDefinition>(DataDir + "Enemies/" + file + ".asset", _ => { });
+            d.displayName = name;
+            d.maxHp = hp; d.moveSpeed = speed; d.contactDamage = 1f; d.contactInterval = 1f;
+            d.element = Element.None; d.cost = 0; d.ignoresKnockback = true; d.dropOnDeath = null;
+            d.hitLit = juiceFrom.Definition.hitLit;
+            d.hitDark = juiceFrom.Definition.hitDark;
+            d.deathProfile = juiceFrom.Definition.deathProfile;
+            EditorUtility.SetDirty(d);
+            return d;
+        }
+
+        static MiniBossDefinition Data(string file, string name, float[] thresholds)
+        {
+            if (!AssetDatabase.IsValidFolder(DataDir + "MiniBosses")) AssetDatabase.CreateFolder("Assets/Runecrypt/Data", "MiniBosses");
+            var d = M1ActorBuilder.LoadOrCreate<MiniBossDefinition>(DataDir + "MiniBosses/" + file + ".asset", _ => { });
+            d.displayName = name;
+            d.phaseThresholds = thresholds;
+            d.phaseInvulnerable = 1f;
+            d.introSeconds = 1.5f;
+            EditorUtility.SetDirty(d);
+            return d;
+        }
+
+        static GameObject Body(string name, string bodyPrefix, int frames, string eyesPrefix, float radius)
+        {
+            var go = new GameObject(name) { layer = LayerMask.NameToLayer("Enemies") };
+            go.AddComponent<SpriteRenderer>().sprite = S(bodyPrefix + "0");
+            Flipbook(go, bodyPrefix, frames, 3f);
+            var eyes = new GameObject("Eyes");
+            eyes.transform.SetParent(go.transform, false);
+            var esr = eyes.AddComponent<SpriteRenderer>();
+            esr.sprite = S(eyesPrefix + "0");
+            esr.sharedMaterial = Unlit;
+            esr.sortingOrder = M1JuiceBuilder.EyesOrder;
+            Flipbook(eyes, eyesPrefix, frames, 3f); // mata ikut naik-turun bersama tubuh
+            var rb = go.AddComponent<Rigidbody2D>();
+            rb.gravityScale = 0f;
+            rb.freezeRotation = true;
+            rb.mass = 20f; // berat: tidak terdorong musuh kecil
+            go.AddComponent<CircleCollider2D>().radius = radius;
+            return go;
+        }
+
+        static Enemy AddEnemy(GameObject go, EnemyDefinition def, Enemy rulesFrom)
+        {
+            var burn = M1Builder.MakePointLight("BurnLight", go.transform, "#FF8A3D", 0.75f);
+            burn.shadowsEnabled = false;
+            M3sSkillBuilder.AddBurnIcon(burn.transform);
+            var enemy = go.AddComponent<Enemy>();
+            Set(enemy, "definition", def);
+            Set(enemy, "lightRules", new SerializedObject(rulesFrom).FindProperty("lightRules").objectReferenceValue);
+            Set(enemy, "burnLight", burn.gameObject);
+            Set(enemy, "hitFlash", M1JuiceBuilder.AddHitFlash(go));
+            M2ContentBuilder.AddEnemyParts(go, enemy);
+            return enemy;
+        }
+
+        static MiniBoss AddMiniBoss(GameObject go, MiniBossDefinition data, HeartPickup heart)
+        {
+            var boss = go.AddComponent<MiniBoss>();
+            Set(boss, "definition", data);
+            Set(boss, "heartPrefab", heart);
+            return boss;
+        }
+
+        static EnemyShot BoneShardShot()
+        {
+            var go = new GameObject("BoneShardShot") { layer = LayerMask.NameToLayer("EnemyShots") };
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = S("bone_shard_0");
+            sr.sortingOrder = TelegraphOrder;
+            go.AddComponent<Rigidbody2D>().gravityScale = 0f;
+            var col = go.AddComponent<CircleCollider2D>();
+            col.isTrigger = true;
+            col.radius = 0.15f;
+            var shot = go.AddComponent<EnemyShot>();
+            SetValues(shot, ("damage", 1f), ("speed", 3.5f), ("range", 14f)); // lambat, berhenti di dinding
+            var so = new SerializedObject(shot);
+            so.FindProperty("element").enumValueIndex = (int)Element.None;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Set(shot, "shatterProfile", Profile("BoneShard", 0f, 0.35f, "sfx_bone_shard"));
+            return Save(go, "BoneShardShot").GetComponent<EnemyShot>();
+        }
+
+        static GameObject DeathFx(string name, string prefix, int count, float fps)
+        {
+            var go = new GameObject(name);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = S(prefix + "0");
+            sr.sortingOrder = 4;
+            Flipbook(go, prefix, count, fps, once: true);
+            return Save(go, name);
+        }
+
+        // Tumpukan abu-tulang Tulang Penjaga yang diperbesar (sisa di lantai).
+        static GameObject BigRemains(GameObject source, string name, float scale)
+        {
+            if (source == null) return null;
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(source);
+            PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            go.name = name;
+            go.transform.localScale = Vector3.one * scale;
+            return Save(go, name);
+        }
+
+        static FeedbackProfile Profile(string name, float hitStop, float volume, string clip)
+        {
+            var p = M25CryptBuilder.TakeProfile(name, hitStop, volume, clip);
+            p.shakeTrauma = 0.35f; // guncangan sedang
+            EditorUtility.SetDirty(p);
+            return p;
+        }
+
+        // ---------- utilitas ----------
+        static Sprite S(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(Art + name + ".png");
+        static Material Unlit => AssetDatabase.LoadAssetAtPath<Material>(UnlitMat);
+
+        static void Flipbook(GameObject go, string prefix, int count, float fps, bool once = false)
+        {
+            var fb = go.AddComponent<SpriteFlipbook>();
+            var so = new SerializedObject(fb);
+            var arr = so.FindProperty("frames");
+            arr.arraySize = count;
+            for (int i = 0; i < count; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = S(prefix + i);
+            so.FindProperty("fps").floatValue = fps;
+            so.FindProperty("playOnce").boolValue = once;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetSprites(Object target, string field, string prefix, int count)
+        {
+            var so = new SerializedObject(target);
+            var arr = so.FindProperty(field);
+            arr.arraySize = count;
+            for (int i = 0; i < count; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = S(prefix + i);
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void Set(Object target, string field, Object value)
+        {
+            var so = new SerializedObject(target);
+            so.FindProperty(field).objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetValues(Object target, params (string field, float value)[] values)
+        {
+            var so = new SerializedObject(target);
+            foreach (var (field, value) in values) so.FindProperty(field).floatValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetInt(Object target, string field, int value)
+        {
+            var so = new SerializedObject(target);
+            so.FindProperty(field).intValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static GameObject Save(GameObject go, string name)
+        {
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, PrefabDir + name + ".prefab");
+            Object.DestroyImmediate(go);
+            return prefab;
+        }
+    }
+}

@@ -21,6 +21,7 @@ namespace Runecrypt.Game
         float readyAt;
 
         public bool Busy => busy;
+        public float Cooldown { get => cooldown; set => cooldown = value; } // Ossuarium fase 3: jeda 2 dtk
         public event Action Finished;
 
         protected virtual void Awake()
