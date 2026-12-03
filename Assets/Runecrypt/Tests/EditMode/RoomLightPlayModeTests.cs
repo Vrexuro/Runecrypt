@@ -235,5 +235,30 @@ namespace Runecrypt.Tests
             Assert.IsNull(line);
             Assert.AreEqual(0f, alpha, 1e-3f, "tanpa tulisan di kedalaman tanpa naskah");
         }
+
+        // Minor review ruangan: lampu ruangan sampai ke sudut, karena seluruh ruangan dihitung terang.
+        [UnityTest]
+        public IEnumerator RoomLight_CoversCorners()
+        {
+            yield return new EnterPlayMode();
+            var (room, glow) = MakeRoom();
+            var light = glow.transform.Find("RoomLight").GetComponent<Light2D>();
+            float corner = Vector2.Distance(room.WorldRect.center, room.WorldRect.min);
+            float outer = light.pointLightOuterRadius, inner = light.pointLightInnerRadius;
+            yield return new ExitPlayMode();
+            Assert.GreaterOrEqual(inner, corner, "sudut masih di area cahaya penuh");
+            Assert.Greater(outer, inner);
+        }
+
+        // Minor review ruangan: tulisan dinding di bawah pemain dan mata musuh (order 10).
+        [UnityTest]
+        public IEnumerator Writing_DrawsBelowCharacters()
+        {
+            yield return new EnterPlayMode();
+            var (room, glow) = MakeRoom();
+            int order = glow.GetComponentInChildren<Canvas>(true).sortingOrder;
+            yield return new ExitPlayMode();
+            Assert.Less(order, 0, "di atas lantai, di bawah karakter");
+        }
     }
 }

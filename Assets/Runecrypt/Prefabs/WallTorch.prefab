@@ -125,7 +125,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da85bc5bc8fef26409ca9ad17f9fb648, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.WallTorch
-  body: {fileID: 4894590687257531752}
   flame: {fileID: 3570068440812223943}
   torchLight: {fileID: 3496601006499562868}
   flash: {fileID: 773979083828273347}

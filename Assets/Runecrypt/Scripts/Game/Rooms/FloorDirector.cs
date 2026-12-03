@@ -151,7 +151,7 @@ namespace Runecrypt.Game
                 var inst = RoomStamper.Stamp(map, palette, origin, transform, $"Room_{room.Cell.x}_{room.Cell.y}_{room.Kind}", open);
                 foreach (var g in inst.Gates) g.PlayerExited += OnGateExited;
                 // Sebelum SetLive(false): obor dan lampu ruangan ikut nonaktif bersama ruangannya.
-                if (room.Kind == RoomKind.Enemy && torchPrefab != null)
+                if (room.Kind == RoomKind.Enemy && torchPrefab != null && emberPrefab != null)
                     illuminations[room] = RoomIllumination.Attach(inst, torchPrefab, emberPrefab, TorchSlots.Pick(map), roomLitProfile);
                 inst.SetLive(false);
                 instances[room] = inst;

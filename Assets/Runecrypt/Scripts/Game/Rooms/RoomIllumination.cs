@@ -53,8 +53,8 @@ namespace Runecrypt.Game
             lightGo.transform.position = room.WorldRect.center;
             var light = lightGo.AddComponent<Light2D>();
             light.lightType = Light2D.LightType.Point;
-            light.pointLightInnerRadius = 12f;
-            light.pointLightOuterRadius = 18f; // menutup sudut 30x17 dari tengah
+            light.pointLightInnerRadius = 18f; // sudut 30x17 (±17,2 tile dari tengah) masih di cahaya penuh
+            light.pointLightOuterRadius = 22f;
             light.color = RoomLightColor;
             light.intensity = 0f;
             light.shadowsEnabled = false;
@@ -63,6 +63,7 @@ namespace Runecrypt.Game
             // Tulisan bara di dekat tembok atas bagian tengah.
             var canvas = WorldCanvas.Create("Writing", go.transform,
                 new Vector2(room.WorldRect.center.x, room.Origin.y + RoomMap.Height - 1.5f), new Vector2(640f, 24f));
+            canvas.GetComponent<Canvas>().sortingOrder = -5; // di atas lantai, di bawah pemain dan mata musuh
             glow.writingGroup = canvas.gameObject.AddComponent<CanvasGroup>();
             glow.writingGroup.alpha = 0f;
             glow.writing = WorldCanvas.AddText(canvas, "", 11, WritingColor, TextAnchor.MiddleCenter);
@@ -106,7 +107,7 @@ namespace Runecrypt.Game
                 // Yang terakhir tumbang berangkat lebih dulu; tanpa catatan, bara naik dari tengah ruangan.
                 Vector2 from = n > 0 ? fallenAt[(n - 1 - i % n + n) % n] : room.WorldRect.center;
                 var torch = torches[i];
-                var e = Instantiate(emberPrefab, transform);
+                var e = Instantiate(emberPrefab, from, Quaternion.identity, transform); // muncul di asal: jejak tidak tergaris dari pojok
                 flying.Add(e);
                 e.Fly(from, torch.transform.position, Rise, Flight, () => { torch.Ignite(); arrived++; });
                 if (i < torches.Count - 1) yield return Wait(Stagger);

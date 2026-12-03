@@ -1,6 +1,7 @@
 using System.Linq;
 using NUnit.Framework;
 using Runecrypt.Core;
+using UnityEditor;
 using UnityEngine;
 
 namespace Runecrypt.Tests
@@ -72,6 +73,31 @@ namespace Runecrypt.Tests
             Assert.IsNull(script.Line(11));
             script.lines = new string[0];
             Assert.IsNull(script.Line(1));
+        }
+
+        // Semua peta ruang musuh asli dan keempat cerminnya: minimal 2 obor, semuanya di atas lantai dan jauh dari pintu.
+        [Test]
+        public void Slots_RealMapsAndMirrors()
+        {
+            var defs = AssetDatabase.FindAssets("t:RoomLayoutDefinition")
+                .Select(g => AssetDatabase.LoadAssetAtPath<RoomLayoutDefinition>(AssetDatabase.GUIDToAssetPath(g)))
+                .Where(d => d.kind == RoomKind.Enemy).ToList();
+            Assert.GreaterOrEqual(defs.Count, 10, "10 peta ruang musuh");
+            foreach (var def in defs)
+                foreach (bool fx in new[] { false, true })
+                    foreach (bool fy in new[] { false, true })
+                    {
+                        var map = def.Map.Mirror(fx, fy);
+                        var slots = TorchSlots.Pick(map);
+                        Assert.GreaterOrEqual(slots.Count, 2, $"{def.name} fx={fx} fy={fy}");
+                        foreach (var s in slots)
+                        {
+                            Assert.AreEqual(RoomCell.Wall, map[s.x, s.y], def.name);
+                            var below = map[s.x, s.y - 1];
+                            Assert.IsTrue(below != RoomCell.Wall && below != RoomCell.Pillar, $"{def.name} x {s.x}");
+                            Assert.IsFalse(s.x >= 13 && s.x <= 16, $"{def.name} x {s.x}");
+                        }
+                    }
         }
     }
 }

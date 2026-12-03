@@ -138,7 +138,6 @@ namespace Runecrypt.EditorTools
             flash.gameObject.SetActive(false);
             var torch = go.AddComponent<WallTorch>();
             var so = new SerializedObject(torch);
-            so.FindProperty("body").objectReferenceValue = sr;
             so.FindProperty("flame").objectReferenceValue = flame;
             so.FindProperty("torchLight").objectReferenceValue = light;
             so.FindProperty("flash").objectReferenceValue = flash.GetComponent<FlareFade>();

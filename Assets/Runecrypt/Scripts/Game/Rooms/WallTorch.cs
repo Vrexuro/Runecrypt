@@ -8,7 +8,6 @@ namespace Runecrypt.Game
     // bersih. Lampu obor hanya untuk tampilan; aturan cahaya ruangan diatur RoomIllumination.
     public class WallTorch : MonoBehaviour
     {
-        [SerializeField] SpriteRenderer body;
         [SerializeField] SpriteFlipbook flame;
         [SerializeField] Light2D torchLight;
         [SerializeField] FlareFade flash;
