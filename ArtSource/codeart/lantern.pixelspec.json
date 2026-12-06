@@ -1,0 +1,90 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "lantern",
+ "canvas": [
+  8,
+  8
+ ],
+ "anchor_px": [
+  4,
+  4
+ ],
+ "palette": {
+  "K": "#1A1420",
+  "T": "#4E4858",
+  "o": "#FF8A3D",
+  "t": "#8A8494",
+  "w": "#FFE296",
+  "y": "#FFCC66"
+ },
+ "outline": {
+  "mode": "solid",
+  "color": "K"
+ },
+ "poses": {
+  "f0": [
+   "........",
+   "...t....",
+   "..TTT...",
+   ".TwwyT..",
+   ".TwyoT..",
+   ".TyooT..",
+   "..TTT...",
+   "........"
+  ],
+  "f1": [
+   "........",
+   "...t....",
+   "..TTT...",
+   ".TwwyT..",
+   ".TwyyT..",
+   ".TyyyT..",
+   "..TTT...",
+   "........"
+  ]
+ },
+ "layers": [
+  {
+   "name": "art",
+   "z": 0,
+   "origin": [
+    0,
+    0
+   ],
+   "rows": "f0"
+  }
+ ],
+ "frames": [
+  {
+   "name": "f0",
+   "layers": {
+    "art": {
+     "rows": "f0",
+     "dy": 0
+    }
+   }
+  },
+  {
+   "name": "f1",
+   "layers": {
+    "art": {
+     "rows": "f1",
+     "dy": 0
+    }
+   }
+  }
+ ],
+ "clips": {
+  "loop": {
+   "frames": [
+    "f0",
+    "f1"
+   ],
+   "duration_ms": [
+    200,
+    200
+   ],
+   "loop": true
+  }
+ }
+}

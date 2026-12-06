@@ -6,11 +6,13 @@ namespace Runecrypt.Core
     {
         public readonly Vector2 Direction;
         public readonly bool AutoFire;
+        public readonly bool FromMouse; // M3s2: titik bidik Bintang Runtuh memakai kursor hanya bila arah dari mouse
 
-        public AimResult(Vector2 direction, bool autoFire)
+        public AimResult(Vector2 direction, bool autoFire, bool fromMouse = false)
         {
             Direction = direction;
             AutoFire = autoFire;
+            FromMouse = fromMouse;
         }
     }
 
@@ -22,7 +24,7 @@ namespace Runecrypt.Core
             if (stick.magnitude > deadzone) return new AimResult(stick.normalized, true);
             if (keys.sqrMagnitude > 0f) return new AimResult(keys.normalized, true);
             var toMouse = mouseWorld - playerPos;
-            return new AimResult(toMouse.magnitude < 0.01f ? lastAim : toMouse.normalized, false);
+            return new AimResult(toMouse.magnitude < 0.01f ? lastAim : toMouse.normalized, false, true);
         }
     }
 }

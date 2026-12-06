@@ -12,6 +12,12 @@ namespace Runecrypt.Game
         [SerializeField] float speed = 6f;
         [SerializeField] float range = 9f;
         [SerializeField] Element element = Element.Ice;
+        [SerializeField] GameObject shatterFx;
+        [SerializeField] FeedbackProfile shatterProfile;
+        [Tooltip("Putaran sprite saat terbang (derajat/detik), mis. serpih tulang.")]
+        [SerializeField] float spinSpeed;
+        [Tooltip("Saat menabrak dinding/benda padat: percikan (tanpa suara agar rentetan tidak bising).")]
+        [SerializeField] FeedbackProfile wallProfile;
 
         Rigidbody2D body;
         int blockMask;
@@ -28,13 +34,18 @@ namespace Runecrypt.Game
 
         public void Launch(Vector2 direction) => body.linearVelocity = direction.normalized * speed;
 
+        void Update()
+        {
+            if (spinSpeed != 0f) transform.Rotate(0f, 0f, spinSpeed * Time.deltaTime);
+        }
+
         void FixedUpdate()
         {
             if (spent) return;
             Vector2 v = body.linearVelocity;
             float step = v.magnitude * Time.fixedDeltaTime;
             // Dicek dengan cast sepanjang langkah supaya serpih tidak menembus dinding tipis.
-            if (Physics2D.CircleCast(body.position, castRadius, v, step, blockMask).collider != null) { Spend(); return; }
+            if (Physics2D.CircleCast(body.position, castRadius, v, step, blockMask).collider != null) { FeedbackPlayer.Play(wallProfile, body.position); Spend(); return; }
             traveled += step;
             if (traveled >= range) Spend();
         }
@@ -45,6 +56,15 @@ namespace Runecrypt.Game
             var player = other.GetComponentInParent<PlayerController>();
             if (player == null) return; // musuh dan benda lain diabaikan
             player.TakeHit(new HitInfo(damage, element, false, body.position));
+            Spend();
+        }
+
+        // Dihancurkan oleh Sabit Bara (M3s). M3s2: kilat "tink" kebiruan, kepingan es, dan hit-stop singkat.
+        public void Shatter()
+        {
+            if (spent) return;
+            if (shatterFx != null) Destroy(Instantiate(shatterFx, transform.position, Quaternion.identity), 1f);
+            FeedbackPlayer.Play(shatterProfile, transform.position);
             Spend();
         }
 

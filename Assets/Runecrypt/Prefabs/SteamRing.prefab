@@ -106,3 +106,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.ExpandFade
   duration: 0.2
   targetScale: 2.5
+  startScale: 0.5

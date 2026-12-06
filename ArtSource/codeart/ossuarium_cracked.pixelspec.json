@@ -1,0 +1,173 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "ossuarium_cracked",
+ "canvas": [
+  48,
+  48
+ ],
+ "anchor_px": [
+  24,
+  24
+ ],
+ "palette": {
+  "B": "#E6DFCB",
+  "E": "#E0474C",
+  "K": "#1A1420",
+  "N": "#4A4238",
+  "b": "#B8AE98",
+  "k": "#261C2C",
+  "n": "#7E7462",
+  "o": "#FF8A3D",
+  "r": "#7A2A22"
+ },
+ "outline": {
+  "mode": "solid",
+  "color": "K"
+ },
+ "poses": {
+  "f0": [
+   "................................................",
+   "................................................",
+   "................................................",
+   "................................................",
+   "................................................",
+   "................................................",
+   "................................................",
+   "................................................",
+   "......................BBBBb.....................",
+   ".....................BBBBBbn....................",
+   "....................BBBBBBbbn...................",
+   "...................NBkkBBbkknN..................",
+   "..................NnBkkBBbkknNN.................",
+   ".................NnbbBBBkbbnnNNN................",
+   "................NnnbbbBnBnbnnnNNN...............",
+   "...............NNnbbbbBbbbnnnnNNNN..............",
+   "..............NnbbbbbbbbbbbbbnnnNNN.............",
+   ".............NnbbbbbbbbbbbbbbbnnnNNN............",
+   "............NnbbbbbbbbbbbbbbbbbnnnNNN...........",
+   "............NnbbbbbbbbbbkbbbbbbnnnNNN...........",
+   "...........NnbbbbbbbbbbbkbbbbbbbnnnNNN..........",
+   "...........nnbbbbbbbbbbbkbbbbbbbnnnnNN..........",
+   "..........NnnbbbbbbbbbbbkbbbbbkbnnnnNNN.........",
+   "..........NnnbbbbkbbbbbbbbbbbkbbnnnnNNN.........",
+   "..........NnbbbbbbkbbbkkkkkbkbbbbnnnNNN.........",
+   ".........NnbbbbbbbbkkkkkkkkkkbbbbbnnnNNN........",
+   "........NnbBBbbbbbbbkkkrrrkkkbbbbbbnBBNNN.......",
+   ".......NnBBNNbbbbbbkkkrrrrrkkkbbbbbnNNBBNN......",
+   ".......NBNNbbkkbbbbkkrrEEErrkkbbbbbbnnNBBN......",
+   ".......BNnbbbbbkkbbkkrrEoErrkkkkkbbnnnnNNB......",
+   ".......NnnbbbbbbbkkkkrrEEErrkkbbbkkkknnnNB......",
+   "......BNnnnbbbbbbbbkkkrrrrrkkkbbbbnnnnnNNNB.....",
+   "......NNnnnnnbnnbbbbkkkrrrkkknnbnnnnnnnNNNB.....",
+   "......NNnnnBBbnnnnbbkkkkkkkkkknnnnnnnnnNNNB.....",
+   "......NNNnBBBbnnnnnnnnkkkkknnnknnnBBbnNNNNB.....",
+   "......NNNNBkbknnnnnnnknnnnnnnnnknBBBbnNNNNB.....",
+   "......NBNNNbnbnnnnnnknnnnnnnnnnnnBkbknNNNBN.....",
+   ".......N.BNnNnnNNnnnknnnnnnnnnNNnNbnbNNN.N......",
+   ".......NBbNNNNNNNNnkBbnnnnnBBbNNNNnNnNN.........",
+   ".......Bb..NNNNNNNBBBbnnNNBBBbnNNNNNNN..........",
+   "......Bb.......N.NBkbknNNNBkbknN.N..............",
+   ".....Bb............bnbNNNNNbnb..................",
+   "...BBb.............n.n..N..n.n..................",
+   "...bn...........................................",
+   "................................................",
+   "................................................",
+   "................................................",
+   "................................................"
+  ],
+  "f1": [
+   "................................................",
+   "................................................",
+   "................................................",
+   "................................................",
+   "................................................",
+   "................................................",
+   "................................................",
+   "................................................",
+   "................................................",
+   "......................BBBBb.....................",
+   ".....................BBBBBbn....................",
+   "....................BBBBBBbbn...................",
+   "...................NBkkBBbkknN..................",
+   "..................NnBkkBBbkknNN.................",
+   ".................NnbbBBBkbbnnNNN................",
+   "................NnnbbbBnBnbnnnNNN...............",
+   "...............NNnbbbbBbbbnnnnNNNN..............",
+   "..............NnbbbbbbbbbbbbbnnnNNN.............",
+   ".............NnbbbbbbbbbbbbbbbnnnNNN............",
+   "............NnbbbbbbbbbbbbbbbbbnnnNNN...........",
+   "............NnbbbbbbbbbbkbbbbbbnnnNNN...........",
+   "...........NnbbbbbbbbbbbkbbbbbbbnnnNNN..........",
+   "...........nnbbbbbbbbbbbkbbbbbbbnnnnNN..........",
+   "..........NnnbbbbbbbbbbbkbbbbbkbnnnnNNN.........",
+   "..........NnnbbbbkbbbbbbbbbbbkbbnnnnNNN.........",
+   "..........NnbbbbbbkbbbkkkkkbkbbbbnnnNNN.........",
+   ".........NnbbbbbbbbkkkkkkkkkkbbbbbnnnNNN........",
+   "........NnbBBbbbbbbbkkkrrrkkkbbbbbbnBBNNN.......",
+   ".......NnBBNNbbbbbbkkkrrrrrkkkbbbbbnNNBBNN......",
+   ".......NBNNbbkkbbbbkkrrEEErrkkbbbbbbnnNBBN......",
+   ".......BNnbbbbbkkbbkkrrEoErrkkkkkkbnnnnNNB......",
+   ".......NnnbbbbbbbkkkkrrEEErrkkbbbbkkknnnNB......",
+   "......BNnnnbbbbbbbbkkkrrrrrkkkbbbbnnnnnNNNB.....",
+   "......NNnnnnnbnnbbbbkkkrrrkkknnbnnnnnnnNNNB.....",
+   "......NNnnnBBbnnnnbbkkkkkkkkkknnnnnnnnnNNNB.....",
+   "......NNNnBBBbnnnnnnnnkkkkknnnknnnBBbnNNNNB.....",
+   "......NNNNBkbknnnnnnnknnnnnnnnnknBBBbnNNNNB.....",
+   "......NBNNNbnbnnnnnnknnnnnnnnnnnnBkbknNNNBN.....",
+   ".......N.BNnNnnNNnnnknnnnnnnnnNNnNbnbNNN.N......",
+   "........BbNNNNNNNNnkBbnnnnnBBbNNNNnNnNN.........",
+   ".......Bb..NNNNNNNBBBbnnNNBBBbnNNNNNNN..........",
+   "......Bb.......N.NBkbknNNNBkbknN.N..............",
+   ".....Bb............bnbNNNNNbnb..................",
+   "...BBb.............n.n..N..n.n..................",
+   "...bn...........................................",
+   "................................................",
+   "................................................",
+   "................................................"
+  ]
+ },
+ "layers": [
+  {
+   "name": "art",
+   "z": 0,
+   "origin": [
+    0,
+    0
+   ],
+   "rows": "f0"
+  }
+ ],
+ "frames": [
+  {
+   "name": "f0",
+   "layers": {
+    "art": {
+     "rows": "f0",
+     "dy": 0
+    }
+   }
+  },
+  {
+   "name": "f1",
+   "layers": {
+    "art": {
+     "rows": "f1",
+     "dy": 0
+    }
+   }
+  }
+ ],
+ "clips": {
+  "loop": {
+   "frames": [
+    "f0",
+    "f1"
+   ],
+   "duration_ms": [
+    167,
+    167
+   ],
+   "loop": true
+  }
+ }
+}

@@ -20,6 +20,7 @@ namespace Runecrypt.EditorTools
         {
             M1Builder.BuildRoom();
             BuildActors();
+            M4aFloorBuilder.BuildScene(); // M4a: scene lantai disalin dari arena yang baru dibangun
         }
 
         [MenuItem("Runecrypt/M1/2 Build Actors")]
@@ -49,7 +50,7 @@ namespace Runecrypt.EditorTools
             EditorUtility.SetDirty(tulang);
 
             // M2: relic, Kobaran, pickup, dan material garis tepi.
-            var m2 = M2ContentBuilder.BuildAssets(juice.shot);
+            var m2 = M2ContentBuilder.BuildAssets(M25CryptBuilder.TakeProfile("RelicTake", 0f, 0.9f, "sfx_relic_jingle"));
 
             var fireball = BuildFireballPrefab();
             var player = BuildPlayerPrefab(fireball, juice, m2);
@@ -70,6 +71,8 @@ namespace Runecrypt.EditorTools
             var puddle = BuildPuddlePrefab(uap);
             // M3a: Pelita Sesat, Biarawan Beku, serpih es, Kristal Es.
             var m3a = M3aContentBuilder.Build(juice, rules, uap, puddle);
+            // M3s: skill senjata (aset, prefab efek, pickup).
+            var m3s = M3sSkillBuilder.Build();
             // M3b: Ledakan Cahaya, Tiang Petir, Jubah Guntur, Mimik dan peti tidurnya.
             var m3b = M3bContentBuilder.Build(juice, rules, m2);
 
@@ -89,7 +92,7 @@ namespace Runecrypt.EditorTools
             Place(m3b.pillar, new Vector3(11.5f, 3.5f, 0f));
             Place(m3b.sleeper, new Vector3(-12.5f, -4.5f, 0f));
             M3bContentBuilder.BuildRoomFlash();
-            BuildArenaDirector(new[] { enemy, m3a.pelita, m3a.biarawan, m3b.jubah }, m2);
+            BuildArenaDirector(new[] { enemy, m3a.pelita, m3a.biarawan, m3b.jubah }, m2, m3s);
             M1JuiceBuilder.BuildSceneServices();
             // M2.5: kit makam (lantai, dinding, dekorasi, Anglo, Guci, nisan, debu, ambien).
             M25CryptBuilder.DressArena(M25CryptBuilder.BuildAssets());
@@ -159,10 +162,15 @@ namespace Runecrypt.EditorTools
         static GameObject BuildPlayerPrefab(Fireball fireball, M1JuiceBuilder.Assets juice, M2ContentBuilder.Assets m2)
         {
             var go = new GameObject("Player") { layer = Layer("Player") };
-            var sr = go.AddComponent<SpriteRenderer>();
+            // M3s2: sprite di child Body supaya PlayerPose bisa menggeser dan memampatkannya (spec Efek Skill §5.3).
+            var bodyGo = new GameObject("Body") { layer = go.layer };
+            bodyGo.transform.SetParent(go.transform, false);
+            var sr = bodyGo.AddComponent<SpriteRenderer>();
             sr.sprite = M1Builder.LoadSprite("mage_0.png");
             sr.sortingOrder = 1;
-            SetSprites(go.AddComponent<SpriteFlipbook>(), "mage_");
+            SetSprites(bodyGo.AddComponent<SpriteFlipbook>(), "mage_");
+            var pose = go.AddComponent<PlayerPose>();
+            M3sSkillBuilder.WirePose(pose, bodyGo.transform);
             var rb = go.AddComponent<Rigidbody2D>();
             rb.gravityScale = 0f;
             rb.freezeRotation = true;
@@ -175,7 +183,7 @@ namespace Runecrypt.EditorTools
             var light = M1Builder.MakePointLight("Light", go.transform, "#FF8A3D", 3f);
             Set(pc, "shotProfile", juice.shot);
             Set(pc, "hurtProfile", juice.playerHurt);
-            Set(pc, "hitFlash", M1JuiceBuilder.AddHitFlash(go));
+            Set(pc, "hitFlash", M1JuiceBuilder.AddHitFlash(bodyGo));
             Set(pc, "lightPulse", light.gameObject.AddComponent<LightPulse>());
             Set(pc, "bodySprite", sr);
             Set(pc, "lightSource", light.GetComponent<LightSourceBehaviour>());
@@ -197,6 +205,7 @@ namespace Runecrypt.EditorTools
             go.AddComponent<CircleCollider2D>().radius = 0.4f;
             var burn = M1Builder.MakePointLight("BurnLight", go.transform, "#FF8A3D", 0.75f);
             burn.shadowsEnabled = false;
+            M3sSkillBuilder.AddBurnIcon(burn.transform);
             go.AddComponent<ChaseBrain>(); // M3a: perilaku gerak sebagai komponen otak
             var enemy = go.AddComponent<Enemy>();
             Set(enemy, "definition", def);
@@ -208,7 +217,7 @@ namespace Runecrypt.EditorTools
         }
 
         // Task 10: gelombang musuh dari 6 titik di sudut gelap ruangan.
-        static void BuildArenaDirector(GameObject[] enemyPrefabs, M2ContentBuilder.Assets m2)
+        static void BuildArenaDirector(GameObject[] enemyPrefabs, M2ContentBuilder.Assets m2, M3sSkillBuilder.Assets m3s)
         {
             var go = new GameObject("ArenaDirector");
             var director = go.AddComponent<ArenaDirector>();
@@ -237,6 +246,10 @@ namespace Runecrypt.EditorTools
             for (int i = 0; i < m2.relics.Count; i++) pool.GetArrayElementAtIndex(i).objectReferenceValue = m2.relics[i];
             so.FindProperty("relicPickupPrefab").objectReferenceValue = m2.pickup;
             so.FindProperty("pickupPoint").vector2Value = M1Builder.RoomCenter;
+            var skills = so.FindProperty("skillPool");
+            skills.arraySize = m3s.skills.Count;
+            for (int i = 0; i < m3s.skills.Count; i++) skills.GetArrayElementAtIndex(i).objectReferenceValue = m3s.skills[i];
+            so.FindProperty("skillPickupPrefab").objectReferenceValue = m3s.pickup;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

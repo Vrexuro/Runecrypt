@@ -173,3 +173,5 @@ MonoBehaviour:
   speed: 6
   range: 9
   element: 2
+  shatterFx: {fileID: 3600384118961464175, guid: 85e85f024a6853a409e02b9f8147cd96, type: 3}
+  shatterProfile: {fileID: 11400000, guid: 9af69f717e660774abd5000f07cdd70b, type: 2}

@@ -1,0 +1,124 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "dragon_seg",
+ "canvas": [
+  7,
+  7
+ ],
+ "anchor_px": [
+  3,
+  3
+ ],
+ "palette": {
+  "R": "#B8301A",
+  "e": "#FF7A2A",
+  "k": "#5A1612",
+  "o": "#FF9A3C",
+  "r": "#FF5A1F",
+  "y": "#FFD060"
+ },
+ "poses": {
+  "f0": [
+   ".kkykk.",
+   "keoReek",
+   "keeeeek",
+   "eeeeeee",
+   "keeeeek",
+   "keeyeek",
+   ".kkekk."
+  ],
+  "f1": [
+   "..kyk..",
+   ".koook.",
+   "kooRook",
+   "koooook",
+   "kooyook",
+   ".koook.",
+   "..kkk.."
+  ],
+  "f2": [
+   "...y...",
+   ".korkk.",
+   ".krRrk.",
+   "krrrrrk",
+   ".krork.",
+   ".kkrkk.",
+   "...k..."
+  ],
+  "f3": [
+   ".......",
+   "..kkk..",
+   ".kRRRk.",
+   ".kRkRk.",
+   ".kRRRk.",
+   "..kkk..",
+   "......."
+  ]
+ },
+ "layers": [
+  {
+   "name": "art",
+   "z": 0,
+   "origin": [
+    0,
+    0
+   ],
+   "rows": "f0"
+  }
+ ],
+ "frames": [
+  {
+   "name": "f0",
+   "layers": {
+    "art": {
+     "rows": "f0",
+     "dy": 0
+    }
+   }
+  },
+  {
+   "name": "f1",
+   "layers": {
+    "art": {
+     "rows": "f1",
+     "dy": 0
+    }
+   }
+  },
+  {
+   "name": "f2",
+   "layers": {
+    "art": {
+     "rows": "f2",
+     "dy": 0
+    }
+   }
+  },
+  {
+   "name": "f3",
+   "layers": {
+    "art": {
+     "rows": "f3",
+     "dy": 0
+    }
+   }
+  }
+ ],
+ "clips": {
+  "loop": {
+   "frames": [
+    "f0",
+    "f1",
+    "f2",
+    "f3"
+   ],
+   "duration_ms": [
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "loop": false
+  }
+ }
+}

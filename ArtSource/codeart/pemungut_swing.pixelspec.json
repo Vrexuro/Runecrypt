@@ -1,0 +1,176 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "pemungut_swing",
+ "canvas": [
+  48,
+  48
+ ],
+ "anchor_px": [
+  24,
+  24
+ ],
+ "palette": {
+  "B": "#E6DFCB",
+  "D": "#342852",
+  "K": "#1A1420",
+  "M": "#8A6248",
+  "P": "#544280",
+  "Q": "#6E5AA0",
+  "T": "#4E4858",
+  "U": "#8A5A6A",
+  "b": "#B8AE98",
+  "k": "#261C2C",
+  "m": "#5A3E30",
+  "t": "#8A8494"
+ },
+ "outline": {
+  "mode": "solid",
+  "color": "K"
+ },
+ "poses": {
+  "f0": [
+   "................................................",
+   "................................................",
+   "................................................",
+   "...................................TTTTTTT......",
+   ".................PP...............Mm......T.....",
+   "..................P...............Mm......T.....",
+   "...............PQQQPPP............Mm......T.....",
+   "..............PQQQQQPPP...........Mm......T.....",
+   ".............PQQQQQQQPPP..........Mm......T.....",
+   ".............PQQQkkkkkPP..........Mm......t.....",
+   ".............PQQkkkkkkkP..........Mm......t.....",
+   "............PPPQkkkkkkkPP.........Mm............",
+   ".............PPPkkkkkkkP..........Mm............",
+   ".............PPPkkkkkkkP..........Mm............",
+   ".............PPPkkkkkkkP..........Mm............",
+   "..............PPPkkkkkP...........Mm............",
+   "..............PPPPPPPPU...........Mm............",
+   ".............PPQPPPDDDDU..........Mm............",
+   ".............PPQPPPDDDDU..........Mm............",
+   "............PPQQPPPPDDPPU.......BbMm............",
+   "............PPQQPPPPDDPPPPPPP...BBMm............",
+   "...........PPPQQPPPPDDDDDPPP.PP..bMm............",
+   "...........PPPQQDPPDDDDDDDDDDPP...MmTTTTT.......",
+   "...........PPPQQDPPDDDDDDD...DD...Mm....t.......",
+   "..........PPPQQPDPPDDDDDDDU.......Mm............",
+   "..........PPPQQDPPPDDDDDDDU.......Mm............",
+   ".........PPmmmmmmmmmmmmmmmDU......Mm............",
+   ".........PPPQQQtPPDPDDDDDDDU......Mm............",
+   ".........PPPQQQDPPDPDDDDDDDU......Mm............",
+   "........PPPPQQPDPPDPDDDDDDDDU.....Mm............",
+   "........PPPPQQDPPPDPDDDDDDDDU.....Mm............",
+   ".......PPPPQQQDPPPDPPDDDDDDDDU....Mm............",
+   ".......PPPPQQQDPPPDPPDDDDDDDDU....Mm............",
+   "......PPPPQQQQDPPPDPPDDDDDDDDDU...Mm............",
+   "......PPPPQQQQDPPPDPPDDDDDDDDDU...Mm............",
+   "......PPPPQQQDPPPDPPPDDDDDDDDDU...Mm............",
+   ".....PPPPQQQQDPPPDPPPDDDDDDDDDDU..Mm............",
+   ".....PPPPQQQQDPPPDPPPDDDDDDDDDDU..Mm............",
+   "....PPPPPQQQQDPPPDPPPDDDDDDDDDDDU.Mm............",
+   "....PPPPPQQQQDPPPDPPPDDDDDDDDDDDU.Mm............",
+   "....PPPPPQQQDPPPPDPPPDDDDDDDDDDDU.Mm............",
+   "...PPPPPQQQQDPPPPDPPPDDDDDDDDDDDDUMm............",
+   "...PPPPPQQQQDPPPDPPPPDDDDDDDDDDDDUMm............",
+   "..PP..PQ..QQ..PP..PP..DD..DD..DD..Mm............",
+   "..................................Mm............",
+   "................................................",
+   "................................................",
+   "................................................"
+  ],
+  "f1": [
+   "................................................",
+   "................................................",
+   "................................................",
+   "...................................TTTTTTT......",
+   "...................PP.............Mm......T.....",
+   "....................P.............Mm......T.....",
+   ".................PQQQPPP..........Mm......T.....",
+   "................PQQQQQPPP.........Mm......T.....",
+   "...............PQQQQQQQPPP........Mm......T.....",
+   "...............PQQQkkkkkPP........Mm......t.....",
+   "...............PQQkkkkkkkP........Mm......t.....",
+   "..............PPPQkkkkkkkPP.......Mm............",
+   "...............PPPkkkkkkkP........Mm............",
+   "...............PPPkkkkkkkP........Mm............",
+   "...............PPPkkkkkkkP........Mm...B........",
+   "................PPPkkkkkP.........Mm...BB.......",
+   "................PPPPPPPPU.........Mm....B.......",
+   "...............PPQPPPDDDDU........Mm....B.......",
+   "...............PPQPPPDDDDU........Mm.....B......",
+   "..............PPQQPPPPDDPPU.....BbMm.....B......",
+   "..............PPQQPPPPDDPPPPPPP.BBMm.....B......",
+   ".............PPPQQPPPPDDDDDPPP.PPbMm......B.....",
+   ".............PPPQQDPPDDDDDDDDDDPP.MmTTTTT.B.....",
+   ".............PPPQQDPPDDDDDDD...DD.Mm....t.B.....",
+   "............PPPQQPDPPDDDDDDDU.....Mm......B.....",
+   "............PPPQQDPPPDDDDDDDU.....Mm......B.....",
+   "...........PPmmmmmmmmmmmmmmmDU....Mm......B.....",
+   "...........PPPQtQDPPDPDDDDDDDU....Mm......B.....",
+   "...........PPPQQQDPPDPDDDDDDDU....Mm.....B......",
+   "..........PPPPQQPDPPDPDDDDDDDDU...Mm.....B......",
+   "..........PPPPQQDPPPDPDDDDDDDDU...Mm.....B......",
+   ".........PPPPQQQDPPPDPPDDDDDDDDU..Mm....B.......",
+   ".........PPPPQQQDPPPDPPDDDDDDDDU..Mm....B.......",
+   "........PPPPQQQQDPPPDPPDDDDDDDDDU.Mm...BB.......",
+   "........PPPPQQQQDPPPDPPDDDDDDDDDU.Mm...B........",
+   "........PPPPQQQDPPPDPPPDDDDDDDDDU.Mm..BB........",
+   ".......PPPPQQQQDPPPDPPPDDDDDDDDDDUMm............",
+   ".......PPPPQQQQDPPPDPPPDDDDDDDDDDUMm............",
+   "......PPPPPQQQQDPPPDPPPDDDDDDDDDDDMm............",
+   "......PPPPPQQQQDPPPDPPPDDDDDDDDDDDMm............",
+   "......PPPPPQQQDPPPPDPPPDDDDDDDDDDDMm............",
+   ".....PPPPPQQQQDPPPPDPPPDDDDDDDDDDDMm............",
+   ".....PPPPPQQQQDPPPDPPPPDDDDDDDDDDDMm............",
+   "......PP..QQ..PP..PP..PP..DD..DD..Mm............",
+   "..................................Mm............",
+   "................................................",
+   "................................................",
+   "................................................"
+  ]
+ },
+ "layers": [
+  {
+   "name": "art",
+   "z": 0,
+   "origin": [
+    0,
+    0
+   ],
+   "rows": "f0"
+  }
+ ],
+ "frames": [
+  {
+   "name": "f0",
+   "layers": {
+    "art": {
+     "rows": "f0",
+     "dy": 0
+    }
+   }
+  },
+  {
+   "name": "f1",
+   "layers": {
+    "art": {
+     "rows": "f1",
+     "dy": 0
+    }
+   }
+  }
+ ],
+ "clips": {
+  "loop": {
+   "frames": [
+    "f0",
+    "f1"
+   ],
+   "duration_ms": [
+    125,
+    125
+   ],
+   "loop": true
+  }
+ }
+}

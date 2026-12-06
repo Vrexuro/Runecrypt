@@ -30,6 +30,16 @@ namespace Runecrypt.Game
             Apply();
         }
 
+        // M4a: batas kamera berganti saat pindah ruangan; snap = langsung pindah (di balik layar yang meredup).
+        public void SetRoom(Rect newRoom, bool snap)
+        {
+            room = newRoom;
+            if (!snap || target == null) return;
+            pos = CameraBounds.Clamp(target.position, room, HalfView());
+            velocity = Vector2.zero;
+            Apply();
+        }
+
         void LateUpdate()
         {
             if (target == null)

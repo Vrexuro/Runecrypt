@@ -61,7 +61,8 @@ Dahulu kala, Runecrypt adalah makam tempat para penjaga api disemayamkan. Sesuat
 
 **Cerita per lantai.**
 - **Lantai 1:** musuh Tulang adalah para penjaga yang jatuh. Pemain mengalahkan wujud pertama Sang Pemadam. Tungku makam lalu menyala lagi, dan Sang Pemadam mundur ke bawah lewat Gerbang Segel.
-- **Lantai berikutnya:** Sang Pemadam makin kuat karena menelan lebih banyak cahaya. Tulisan di dinding memberi petunjuk tentang nasib sang guru.
+- **Ruangan yang menyala lagi (3 Des 2026, spec `Docs/specs/2026-12-03-ruangan-terang-design.md`):** setiap ruang musuh yang dibersihkan menyala kembali. Roh para penjaga yang dikalahkan, berupa bara kecil, pulang ke obor-obor padam di dinding, obor menyala satu per satu, lalu ruangan menghangat. Setelah itu muncul satu baris **tulisan dinding** dari sang guru, yang menggores pesan dengan baranya dan hanya terbaca dalam cahaya. Ruang bersih ke-n selalu memperlihatkan baris ke-n, jadi 10 ruang musuh lantai 1 menceritakan turunnya sang guru sampai ruang terdalam. Naskahnya ada di aset `Data/Rooms/WallScript_Lantai1.asset`.
+- **Lantai berikutnya:** Sang Pemadam makin kuat karena menelan lebih banyak cahaya. Tulisan di dinding memberi petunjuk tentang nasib sang guru. Di lapisan lebih dalam, ruangan bersih tetap menyala tetapi tanpa tulisan baru.
 - **Lantai 3** *(jika waktu cukup)*: sang guru muncul sebagai boss tengkorak.
 
 Naskah lengkap ada di `Docs/specs/2026-11-18-peti-pintu-cerita-design.md` §8–9.
@@ -146,6 +147,7 @@ flowchart TD
 | **Health** | 6 HP, tampil sebagai 3 hati (1 hati = 2 HP) | Kena serangan biasa −1 HP. Serangan boss −2 HP. |
 | **Weapon: Bola Api** | Damage 3, 3 tembakan/detik, jangkauan 7 tile | Menembak ke arah bidikan. Memberi status **Terbakar** (1 damage/detik selama 2 detik). Bola api memancarkan cahaya radius 1,75 tile (M2.6) dan meninggalkan ekor bara. |
 | **Skill: Kobaran** | Cooldown 6 detik | Cincin api di sekitar pemain dengan radius 2,5 tile dan damage 6. Cahayanya menerangi radius 4,5 tile selama 1 detik (M2.6), lebih luas dari radius damage supaya musuh di tepi ikut Tersingkap. Kobaran dihitung sebagai api, jadi bisa memicu reaksi. |
+| **Skill senjata (2 slot)** | Q/LT dan E/LB, cooldown per skill | Serangan tambahan berelemen api yang dipungut di makam (bagian 5.6). Bola api tetap serangan dasar tanpa cooldown, Kobaran tetap skill bawaan. |
 | **Action: Dash** | Jarak 3 tile, cooldown 0,8 detik | Kebal serangan (i-frame) selama 0,2 detik. |
 | **Cahaya pemain** | Radius 3 tile, jingga hangat | Sumber cahaya utama. Musuh di dalamnya Tersingkap (bagian 5.5). Radius bisa naik lewat relic atau upgrade, dan turun di lapisan dalam atau fase 3 boss. |
 | **Kecepatan gerak** | 5 tile/detik | |
@@ -165,8 +167,11 @@ flowchart TD
 ### 4.3 Player Rewards (power-ups dan pick-ups)
 - **Orb XP:** dijatuhkan musuh dan bergerak sendiri ke pemain.
 - **Hati:** kadang jatuh dari musuh, memulihkan 2 HP.
+- **Hati kecil dari Guci Abu** (spec `Docs/specs/2026-12-02-pickup-dan-interaksi-design.md`, cara Nuclear Throne, menggantikan Bara Pemulih 2 Des 2026): peluang 20% + 50% × (HP hilang ÷ HP maksimal), dan setelah 3 guci berturut-turut gagal selama pemain terluka, guci berikutnya pasti menjatuhkan hati *(angka awal Claude, disetel saat playtest)*. Undian dari stream `loot`. Hati 8×8 px (inti putih hangat, tepi jingga, bukan merah) terlempar 0,8–1,2 tile menjauhi guci tanpa menembus dinding, memantul sekali, bisa diambil 0,25 dtk setelah mendarat, lalu ditarik magnet 1,5 tile dan memulihkan 1 HP (setengah hati). **HP penuh:** hati tetap di lantai tanpa batas waktu dan tanpa magnet; disentuh memberi dorongan kecil, bunyi pelan, dan teks "HP penuh". Ruangan yang ditinggal tetap menyimpan hatinya.
+- **Relic dan skill di lantai** tidak terambil dengan sentuhan: saat didekati muncul kartu info, dan diambil dengan tombol Interact (F / X). Lihat bagian 5.6 dan 8.2.
 - **Relic:** sebelum boss hanya didapat di ruang harta (pilih 1 dari 2). Setiap lantai pasti punya 1 ruang harta, dan ruang harta kedua hanya muncul dengan peluang 10% (keputusan user 18 Nov 2026; angka 10% usulan Claude, disetel saat playtest). Jadi dapat 2 relic sebelum boss itu jarang, tapi bisa. Ruang musuh tidak menjatuhkan relic. Daftarnya di bagian 5.2.
 - **Upgrade level-up:** pilih 1 dari 3. Daftarnya di bagian 5.3.
+- **Skill senjata:** pickup berwarna kelangkaan (bagian 5.6). Sejak M4a, relic dan skill hanya ada di ruang harta: dua tumpuan (satu relic, satu skill), ambil satu dan yang lain lenyap. Ruang musuh tidak memberi hadiah. Arena prototipe M1 masih memakai hadiah bergantian per ruangan.
 - **Peti boss:** muncul setelah boss kalah. Isinya diundi: hadiah relic (70%), Mimik (15%), atau kutukan kecil (15%). Detail di bagian 6.4.
 
 ---
@@ -250,7 +255,30 @@ Akibatnya terhadap desain:
 - Cahaya yang menyempit di lapisan lebih dalam dan di fase 2–3 boss membuat pertarungan lebih sulit, bukan hanya lebih gelap.
 - **Cahaya dari musuh yang Terbakar ikut membuatnya Tersingkap** (keputusan user, 17 Nov 2026). Jadi setelah kena bola api pertama, musuh itu Tersingkap selama Terbakar aktif. Tembakan berikutnya mendapat +25%, dan damage Terbakar sendiri menjadi 1,25/detik. Api memang dirancang "menandai" sasarannya. Kalau di uji seru (bagian 13) damage api terasa terlalu kuat, angka yang disetel adalah damage dasar atau bonus Tersingkap, bukan aturan ini.
 - **Anglo** (M2.5, spec `Docs/specs/2026-11-24-isi-makam-design.md`) adalah sumber cahaya lingkungan. Anglo menyala kalau terkena Bola Api atau Kobaran, lalu menerangi radius 2,5 tile sampai ruangan dimulai ulang. Musuh di dekatnya jadi Tersingkap dan kehilangan bonus kecepatan gelap. Reaksi tidak menyalakan Anglo. Nisan, pilar, dan sarkofagus memotong cahaya seperti dinding.
+- **Bara** (M3s2, spec `Docs/specs/2026-11-27-efek-skill-design.md`) adalah sumber cahaya aturan kecil di lantai: radius 1,5 tile selama 2–2,5 detik. Bara muncul dari anak panah Busur Arang yang menancap di dinding dan dari kawah Bintang Runtuh, sehingga musuh di dekatnya Tersingkap.
+- **Ruang musuh yang sudah bersih** (3 Des 2026) dihitung terang seluruhnya mulai saat lampu ruangannya penuh, sehingga tampilan dan aturan tetap sama. Lampu kecil obor tampak 1–2 detik lebih dulu tanpa cahaya aturan; saat itu tidak ada musuh hidup. Kutukan Redup dan cahaya pemain yang menyempit tidak memengaruhi lampu ruangan.
+- **Pengecualian aturan 2 untuk Naga Timur** (keputusan user, 27 Nov 2026). Naga tetap mendahulukan musuh yang terang dalam 7 tile, termasuk musuh yang Terbakar. Kalau tidak ada yang terang, naga mengejar musuh terdekat walaupun gelap. Gigitan ke musuh gelap tetap tanpa bonus +25%, jadi menerangi musuh lebih dulu tetap lebih menguntungkan. Naga tidak punya cahaya aturan sendiri.
 - **Pengecualian: kilatan efek** (M2.6). Kilatan moncong, kilatan di titik kena, dan kilatan besar Kobaran memakai Light2D tanpa bayangan dan **tidak** dihitung sebagai sumber cahaya aturan, sama seperti kilatan efek mati di M1.5. Durasinya paling lama 0,2 detik. Kalau ikut aturan, setiap tembakan akan menyingkap musuh di titik kena dan ketegangan gelap hilang *(keputusan Claude)*.
+
+### 5.6 Skill Senjata (M3s, efek M3s2)
+Adaptasi senjata Soul Knight menjadi **skill tambahan ber-cooldown** (keputusan user, 26 Nov 2026; spec `Docs/specs/2026-11-26-skill-senjata-design.md`). Efeknya dikembangkan di M3s2 (27 Nov 2026; spec `Docs/specs/2026-11-27-efek-skill-design.md`): setiap skill mengikuti urutan **tanda singkat → aksi tebal → kena → sisa yang memudar**, dengan referensi gaya Soul Knight dan Soul Knight Prequel, tetapi gambar dan namanya orisinal.
+- **Dua slot:** Q/LT dan E/LB. Bola api tetap serangan dasar tanpa cooldown, Kobaran tetap skill bawaan class.
+- **Semua skill berelemen api** (keputusan user). Variasi datang dari bentuk serangan dan cahaya, jadi aturan "elemen kedua datang dari ruangan dan musuh" tetap berlaku. Semua hit skill bisa memicu Uap; Cakram, Sabit, Busur, dan Bintang menyalakan Anglo dan memecahkan Guci, sedangkan Naga hanya menggigit musuh.
+- **Mengambil (sejak 2 Des 2026, spec pickup dan interaksi):** saat pemain dalam 1,25 tile, kartu info muncul di atas pickup (nama berwarna kelangkaan, jenis, kelangkaan, cooldown, efek, "[F] Ambil"; hilang di 1,6 tile; game tetap berjalan). F / X membuka panel **"Pasang X di slot mana?"**: layar meredup, waktu berhenti, Q/LT atau E/LB memilih slot, F atau Esc membatalkan. Slot berisi: skill lama jatuh ke lantai dan bisa diambil lagi. Pilihan selalu lewat panel, juga saat ada slot kosong. Q/E di dekat pickup tetap mengeluarkan skill, tidak menukar. Tombol slot yang baru dipasang memakai skill lagi setelah dilepas. Pickup yang tidak diambil hilang saat ruangan berikutnya dimulai.
+- **Pickup di lantai** ±60% ukuran sebelumnya; kilau dan cahaya titiknya tetap supaya terbaca di gelap.
+- **Ikon skill (2 Des 2026, konsep pilihan user):** Cakram Bara cakram miring dengan jejak, Sabit Bara bulan sabit dengan serpih, Busur Arang busur ditarik dengan panah menyala, Bintang Runtuh meteor ke target putus-putus, Naga Timur siluet naga tribal berahang terbuka. 16×16, satu set: garis luar 1 px #1A1420, cahaya kiri atas, gradasi api yang sama, tanpa merah mata musuh. Script: `ArtSource/scripts/make_skill_icons.py`.
+- **Efek ambil bertingkat** (tanpa guncangan layar): hati pop 1,4× dengan percikan hangat, ikon hati HUD membesar 1,3× dan teks "+1", denting kecil. Skill: hit-stop 60 ms setelah memilih slot, ikon terbang ke slot ±350 ms, banner nama 1,2 dtk, bunyi pasang. Relic: pose mengangkat 0,7 dtk (input mati dan pemain kebal, bisa dilewati dengan tombol apa pun setelah 0,3 dtk), ikon terbang ke HUD ±400 ms, banner nama dan efek 2 dtk, cahaya pemain melebar sesaat (visual saja, radius aturan cahaya tetap), jingle naik.
+- **Cooldown mengikuti skill, bukan slot.** Skill hanya memakai stat Terbakar dari relic, tidak stat bola api lain. Cahaya skill tidak menyingkap sasarannya sendiri *(keputusan Claude)*.
+- **Pose casting** memakai geser dan mampat sprite pemain ditambah titik tangan menyala, tanpa frame sprite baru *(keputusan Claude)*.
+- Semburan Api dan Lentera Terbang (M3s) diganti Cakram Bara dan Bintang Runtuh atas keputusan user di M3s2.
+
+| Skill | Kelangkaan | Cooldown | Bentuk, angka, dan efek *(angka keputusan Claude, disetel saat playtest)* |
+|---|---|---|---|
+| **Cakram Bara** | Umum | 3 dtk | Lempar 0,1 dtk; cakram berputar pergi 6 tile, berhenti di dinding, lalu kembali ke tangan menembus dinding. 4 damage saat pergi dan 4 lagi saat kembali. Percikan dari ujung pisau, kilat saat ditangkap |
+| **Sabit Bara** | Umum | 4 dtk | Ancang-ancang 0,08 dtk, tebasan 180° radius 1,8 tile, 7 damage, hit-stop 0,07 dtk, sayatan X. Serpih es musuh pecah dengan kilat "tink" kebiruan |
+| **Busur Arang** | Langka | 5 dtk | Ditahan (gerak 50%): busur bara mengikuti bidikan, tiga titik muatan di atas kepala, kilat saat penuh. Dilepas: anak panah tembus semua, 4–12 damage; **Tembakan Sempurna** 18 bila dilepas ≤ 0,15 dtk setelah penuh. Panah yang menancap di dinding menjadi Bara |
+| **Bintang Runtuh** | Langka | 7 dtk | Tanda di titik bidik (1,5–7 tile, berhenti sebelum dinding) selama 0,75 dtk dengan hitung mundur, meteor jatuh: 14 damage dalam 2 tile, hit-stop terlama, kawah dan lahar, lalu Bara 2,5 dtk |
+| **Naga Timur** | Epik | 10 dtk | Rune di bawah kaki 0,25 dtk, lalu naga bertanduk dan berkaki empat terbang 3,2 dtk dalam 5 tile dari pemain, memburu musuh terang (atau terdekat bila tidak ada yang terang): 3 damage tiap gigitan |
 
 ---
 
@@ -282,6 +310,8 @@ Makhluk berjubah raksasa berukuran 48x48 piksel. Wajahnya hanya lubang gelap den
 | **2. Pemadam** (66–33%) | Memadamkan cahaya ruangan: radius cahaya pemain −30%. Memunculkan Kristal Es dan Tiang Petir di arena, jadi pemain didorong memakai reaksi. Menghantam lantai dengan AoE lingkaran besar. |
 | **3. Kelaparan** (33–0%) | Kegelapan menutup dari tepi layar. Serangan makin cepat dan AoE beruntun. Damage yang diterimanya −50%, kecuali saat stun. Terkena Ledakan Cahaya membuatnya stun 1,5 detik dan damage yang diterimanya ×1,5 selama stun. Tiang Petir dari fase 2 tetap ada. Boss tetap bisa dikalahkan tanpa reaksi, hanya jauh lebih lama. *(keputusan Claude)* |
 
+**Ruang boss** mengikuti aturan celah 3 petak dari bagian 9.1 (6 Des 2026): empat blok pilar 3x3 digeser satu petak ke dalam, sehingga tubuh boss yang besar tidak tersangkut.
+
 Total HP boss dan durasi tiap fase disetel saat playtest. Target pertarungan boss sekitar 90–120 detik.
 
 
@@ -306,6 +336,35 @@ Keputusan user, 18 Nov 2026. Detail lengkap ada di `Docs/specs/2026-11-18-peti-p
 - Akhirnya berbeda untuk Hadiah, Mimik, dan Kutukan.
 - Selama cutscene, pemain kebal.
 
+### 6.5 Mini Boss
+Keputusan user, 3 Des 2026 (M4c). Detail lengkap ada di `Docs/specs/2026-12-03-m4c-mini-boss-design.md`. Angka di bagian ini keputusan Claude dan disetel saat playtest.
+
+**Alur ruang mini boss.** Ruang musuh ke-5 dan ke-10 yang dibersihkan berisi mini boss, bukan gelombang. Setelah layar terang dan jeda singkat, mini boss muncul dengan intro ±1,5 detik (kebal, belum menyerang). Banner namanya ("OSSUARIUM HIDUP" / "PEMUNGUT SUMBU") menggantikan banner gelombang, lalu **bar HP boss** tampil di tengah atas sampai ia mati. Saat mini boss mati, musuh panggilannya ikut runtuh, ia menjatuhkan **1 hati penuh (+2 HP)**, dan ruangan menjadi terang seperti ruang musuh lain.
+
+**Aturan bersama.** Damage setiap serangan dan sentuhan 1 HP (setengah hati). Tidak terkena knockback, tetapi kedipan, angka damage, dan hit-stop tetap ada. Aturan cahaya berlaku penuh, dan mata merahnya selalu tampak. Stun membatalkan serangan yang sedang ditelegraph, sedangkan Buta membuatnya berjalan acak tanpa menyerang. **Tanpa stun-lock** (playtest 4 Des 2026): stun atau Buta hanya bisa mengenai mini boss sekali setiap 5 detik. Fase ditentukan oleh sisa HP. Setiap kali melewati batas fase, ia kebal 1 detik lalu efek fase berjalan. Musuh panggilan tetap dibatasi 12 musuh hidup. Sprite berukuran 48x48 dan digambar lewat codeart2d.
+
+**Ossuarium Hidup** (ruang ke-5, HP 120, target 45–60 detik). Bola tulang dengan tengkorak besar bermata merah dan inti bara padam.
+
+| Fase (HP) | Perilaku |
+|---|---|
+| Intro | Serpih tulang dari lantai berkumpul ke titik spawn terjauh dari pemain, lalu menggumpal |
+| 1 (100–67%) | Mengejar pelan dan bergantian **seruduk** lalu **Semburan Serpih**. **Seruduk:** lajur telegraph 0,8 detik ke arah pemain yang terisi sampai penuh, menggelinding lurus sampai menabrak dinding, pilar, sarkofagus, atau nisan (paling lama 1,5 detik), lalu **pusing 1 detik**. Saat menabrak, **cincin 12 serpih** terlempar ke segala arah. Jeda antar-seruduk ±1,5 detik. **Semburan Serpih:** tubuh bersinar 0,4 detik, lalu 3 gelombang kipas 5 serpih cepat (50°) ke arah pemain. Ia diam selama menembak |
+| Rontok (67% dan 33%) | Satu lapisan tulang pecah dan **2 Tulang Penjaga** bangkit |
+| 2 (67–33%) | Siklusnya menjadi seruduk → **Spiral Tulang** → Semburan Serpih. **Spiral Tulang:** rune berputar di lantai 0,5 detik, lalu 30 gelombang 3 lengan serpih lambat yang berputar 14° tiap gelombang (±3 detik) |
+| 3 (33–0%) | **Inti terbuka** menjadi sumber cahaya aturan kecil, jadi ia selalu Tersingkap. Kecepatan +25%, **seruduk beruntun 2 kali** (telegraph seruduk kedua 60% lebih pendek) sebelum pusing, jeda seruduk ±1 detik |
+| Mati | Runtuh menjadi tumpukan tulang |
+
+**Efek serangan** (playtest 4–6 Des 2026): sinar muatan, rune lantai, gelombang kejut, kepulan tulang atau bara, percikan saat tembakan menabrak dinding, retakan lantai sesudah benturan, dan guncangan layar. Semua sprite efek dibuat lewat `ArtSource/scripts/make_fx_miniboss.py`, dan SFX-nya dari rekaman CC0 (bagian 14).
+
+**Pemungut Sumbu** (ruang ke-10, HP 144, target 60–75 detik). Sosok berjubah tinggi bermata merah dengan galah berisi **3 lentera nyala curian**. Setiap lentera bisa dipecah tersendiri oleh 2 bola api dasar atau hit skill apa pun, tanpa mengurangi HP Pemungut. Lentera yang pecah meninggalkan **nyala bebas** (cahaya aturan radius 2 tile) sampai pertarungan selesai dan membuatnya **terhuyung 1 detik**. Makin banyak lentera pecah, makin sering ia Tersingkap. Memecah lentera bersifat opsional.
+
+| Fase (HP) | Perilaku |
+|---|---|
+| Intro | Muncul dari gelap, ketiga lentera menyala satu per satu |
+| 1 (100–50%) | Melayang menjaga jarak 2–4 tile dan bergantian **Rentetan Lentera** lalu **Nyala Dingin**. **Rentetan Lentera:** lentera menyala terang 0,5 detik, lalu setiap lentera yang masih utuh menembakkan 2 gelombang kipas 3 bara (24°) ke arah pemain; lentera yang pecah tidak ikut menembak. **Nyala Dingin:** lingkaran telegraph 0,8 detik di posisi pemain yang berdenyut makin cepat, lalu ledakan api biru gelap radius 1,5 tile (jeda ±2,5 detik). **Ayunan Galah** tetap dipakai bila pemain mendekat: busur telegraph 0,6 detik, sapuan radius 1,8 tile dan 120°. **Memungut** setiap ±10 detik: mendatangi Anglo yang menyala atau Bara terdekat, telegraph 0,5 detik, lalu memadamkannya (bisa dibatalkan stun; dilewati bila tidak ada yang menyala) |
+| 2 (50–0%) | Ditambah **Pusaran Nyala** dalam siklus: 24 gelombang 4 lengan bara lambat yang berputar 11° tiap gelombang. Jeda Nyala Dingin menjadi ±1,4 detik. Sekali saja saat masuk fase ini: memanggil **2 Pelita Sesat** |
+| Mati | Jubah jatuh lemas, lentera tersisa pecah, dan semua nyala curian terbang ke obor ruangan sebagai bara roh |
+
 ---
 
 ## 7. Visual dan Audio
@@ -321,8 +380,10 @@ Keputusan user, 18 Nov 2026. Detail lengkap ada di `Docs/specs/2026-11-18-peti-p
   - Pemain kena: kedipan merah, hit-stop 0,08 dtk, guncangan sedang, lalu berkedip selama kebal 0,8 dtk.
   - Tembakan hanya menyentak kamera 1 piksel (tanpa guncangan) supaya tidak memicu mabuk gerak.
   - Squash and stretch dan dissolve belum dibuat.
-- **Kit makam (M2.5):** variasi lantai (biasa ±70%, retak, berlumut, ada tulang, rune pudar), overlay dinding atas (relung berisi tengkorak, obor padam, bata retak), dekorasi lepas (sarang laba-laba, rantai, tulang, panji, lilin padam), debu yang hanya tampak di area terang, dan suara ambien makam. Benda yang bisa dipakai: Anglo (saat padam, bara kecil unlit berkedip di atasnya sebagai petunjuk, tanpa cahaya aturan; satu Anglo sudah berada di dalam cahaya awal pemain), Guci Abu (pecah, peluang 15% menjatuhkan Bara Pemulih +1 HP), serta nisan, sarkofagus, dan pilar sebagai tempat berlindung.
+- **Kit makam (M2.5):** variasi lantai (biasa ±70%, retak, berlumut, ada tulang, rune pudar), overlay dinding atas (relung berisi tengkorak, obor padam, bata retak), dekorasi lepas (sarang laba-laba, rantai, tulang, panji, lilin padam), debu yang hanya tampak di area terang, dan suara ambien makam. Benda yang bisa dipakai: Anglo (saat padam, bara kecil unlit berkedip di atasnya sebagai petunjuk, tanpa cahaya aturan; satu Anglo sudah berada di dalam cahaya awal pemain), Guci Abu (pecah dan kadang melempar hati kecil +1 HP, bagian 4.3; sampai 2 Des 2026 berupa Bara Pemulih dengan peluang tetap 35%), serta nisan, sarkofagus, dan pilar sebagai tempat berlindung.
 - **Efek heboh yang tetap terbaca (M2.6):** tembakan memberi kilatan moncong dan ekor bara; bola api yang kena memberi semburan bara dan kilatan; Kobaran memberi cincin api tebal, kilatan besar, guncangan sedang, dan percikan ke segala arah. Aturannya: efek visual pemain hilang dalam ±0,4 detik; efek padat tidak lebih besar dari radius serangannya; kilatan cahaya ≤ 0,2 detik tanpa bayangan (bagian 5.5); **mata musuh dan telegraph selalu digambar di atas semua efek pemain** (sorting order 10, efek pemain ≤ 5); jumlah partikel dibatasi.
+- **Efek skill (M3s2):** aturan keterbacaan M2.6 direvisi. Kilatan ≤ 0,2 dtk; efek aksi ≤ 0,4 dtk dengan order ≤ 5; objek hidup (cakram, naga, meteor, anak panah) mengikuti umurnya; **sisa di lantai** (Bara, kawah, lingkar hangus, panah tertancap, asap) boleh sampai 3 dtk asalkan gelap atau redup dan berada di order ≤ 1. Musuh yang Terbakar memakai ikon api kecil di atas kepala. Kobaran kini memakai gelombang kejut putih, cincin lidah api, dan lingkar hangus.
+- **Ruangan terang (3 Des 2026):** setiap ruang musuh punya 4 obor padam di tembok atas (x 4, 9, 20, 25, digeser bila tembok menjorok, tidak di dekat pintu; dua peta yang tembok atasnya menjorok hanya mendapat 2–3). Saat ruangan bersih: jeda 0,6 dtk, bara roh naik dari tempat musuh tumbang lalu terbang melengkung ke obor, berangkat bergiliran tiap 0,25 dtk; obor menyala dengan kilatan kecil dan lidah api 3 frame; setelah obor terakhir, lampu ruangan hangat naik ke intensitas 0,35 dalam 1,2 dtk tanpa bayangan; lalu tulisan dinding kuning hangat bergaris gelap muncul dalam 1 dtk di dekat tembok atas. Total ±3,5 dtk, pintu tetap terbuka saat itu juga, pemain tidak dikunci. *(angka keputusan Claude, disetel saat playtest)*
 - **Penghalang setengah tinggi (M4):** nisan rendah menahan gerak tetapi bisa ditembus tembakan; pilar dan sarkofagus menahan semuanya.
 - **Keterbacaan:** benda yang bisa dipakai punya garis terang 1 piksel di sisi atas dan bentuk lebih gemuk; dekorasi lebih gelap dan rata tanpa garis terang. Tidak ada merah terang selain mata musuh.
 
@@ -330,6 +391,8 @@ Keputusan user, 18 Nov 2026. Detail lengkap ada di `Docs/specs/2026-11-18-peti-p
 SFX sintesis lewat script Python sudah dicoba dan dinilai kurang (17 Nov 2026), jadi **SFX memakai paket gratis berlisensi CC0**. Script `ArtSource/scripts/make_sfx_cc0.py` hanya memotong, mencampur, dan menormalkan file CC0 mentah. Sumber dan lisensinya dicatat di bagian kredit (§14). Musik belum ditentukan.
 - **SFX:** tembakan api, kena musuh, Kobaran, dash, Uap (desis), Ledakan Cahaya (dentum dan dengung), musuh mati, pintu jeruji turun/naik, pengambilan relic, level-up, detak jantung saat HP rendah, langkah dari arah gelap.
 - **Musik:** dengung ambient gelap berlapis untuk eksplorasi, lapisan perkusi saat pintu terkunci, tema boss yang intens, dan musik singkat di layar akhir.
+- **SFX skill (M3s2):** setiap fase skill punya bunyi khas: lempar dan tangkap cakram, sabetan, tarik, "ting", dan lepas busur, desing jatuh dan dentum meteor, raung dan gigitan naga, serta dentum Kobaran. Versi sintesis pertama dinilai user tidak cocok (29 Nov 2026), jadi semuanya dibuat ulang secara **hibrida** sesuai riset `reports/SFX skill api Runecrypt.md`: badan bunyi dari rekaman CC0 (roar makhluk untuk naga, swish untuk cakram dan sabit, ketukan kayu yang makin rapat untuk derit busur, thump batu dan retak untuk meteor), sintesis hanya untuk sub rendah. "Ting" busur penuh, lepas busur, dan desing Bintang Runtuh diganti lagi (29 Nov 2026, masukan user) dengan rekaman Freesound CC0: ping kaca dan lonceng kecil, twang longbow asli dengan wush anak panah, serta gemuruh meteor, wush api, dan siul bom jatuh yang dipadatkan ke 0,6 dtk. Script: `ArtSource/scripts/make_sfx_skills.py`. Sabit dan gigitan naga punya 3 varian acak; "ting" busur dan tink es tanpa variasi pitch. Bersamaan dengan itu tembakan bola api dipendekkan ke 0,2 dtk, Bara Pemulih kini berbunyi tonal, Guci Abu dipendekkan ke 0,55 dtk, dan pemain terluka mendapat bunyi (thud ditambah erangan pendek). *Belum ada:* prioritas suara, batas instans per bunyi, dan ducking (perlu kode, dijadwalkan terpisah).
+- **SFX ambil dan ruangan terang (2–3 Des 2026):** denting hati, bunyi pasang skill, jingle relic, desir roh naik, wuss obor menyala, dan akor hangat rendah saat ruangan terang, semuanya disintesis lewat `ArtSource/scripts/make_sfx_pickup.py`.
 - Booth expo memakai headphone.
 
 ---
@@ -343,15 +406,23 @@ SFX sintesis lewat script Python sudah dicoba dan dinilai kurang (17 Nov 2026), 
 | Bergerak | WASD | Stik kiri | WASD |
 | Bidik dan tembak | Arahkan mouse, tahan klik kiri | Stik kanan (menembak otomatis ke arah stik) | Tombol panah (8 arah) |
 | Kobaran | Klik kanan | RT | Shift kiri |
+| Skill senjata 1 / pilih slot 1 di panel | Q | LT | Q |
+| Skill senjata 2 / pilih slot 2 di panel | E | LB | E |
+| Ambil pickup (Interact) / batal panel | F | X (West) | F |
 | Dash | Spasi | A | Spasi |
-| Jeda | Esc | Start | Esc |
+| Jeda / batal panel slot | Esc | Start | Esc |
 | Pilih upgrade/relic | Klik atau tombol 1–3 | D-pad + A | 1–3 |
 
 Uji tata letak terburuk: pemain yang hanya memakai keyboard laptop tanpa mouse tetap bisa bermain penuh dengan cadangan panah.
 
 ### 8.2 Layar
 - **Layar Judul:** Mulai, Leaderboard, Pengaturan, Keluar. Attract mode setelah 60 detik tanpa input.
-- **HUD:** hati (kiri atas), bar XP dan level (bawah), ikon cooldown Kobaran dan dash (kiri bawah), deretan ikon relic (atas), minimap ruangan yang sudah dikunjungi (kanan atas), kedalaman dan timer (kanan atas di bawah minimap).
+- **HUD dasar (M4a, mockup opsi A disetujui user 1 Des 2026):** hati kiri atas (1 hati = 2 HP), "Ruang n/10" kecil di bawahnya, banner "GELOMBANG n dari m" di tengah atas ±1,5 detik saat gelombang mulai, dua slot skill kiri bawah (ikon, tombol Q/E, nama, bayangan cooldown yang menyusut), minimap kanan atas (ruangan saat ini kuning, dikunjungi ungu, tetangga terlihat samar, bingkai emas ruang harta dan merah ruang boss), seed kecil kanan bawah.
+- **Bar HP mini boss (M4c, 3 Des 2026):** bar merah berbingkai piksel di tengah atas dengan nama mini boss kecil di bawahnya, tampil sejak banner nama sampai mini boss mati. "Ruang n/10" tetap tampil.
+- **Kartu info pickup (2 Des 2026):** kotak kecil world-space di atas relic atau skill terdekat (masuk 1,25 tile, keluar 1,6 tile): nama berwarna kelangkaan, jenis dan kelangkaan (+ cooldown untuk skill), 1–3 baris efek, "[F] Ambil" ("[X] Ambil" bila perangkat terakhir gamepad). Tinggi kartu mengikuti panjang teks efek.
+- **Panel pilih slot:** layar meredup, waktu berhenti, judul "Pasang X di slot mana?", dua kolom [Q] dan [E] ([LT]/[LB] di gamepad) berisi ikon dan nama skill terpasang atau "(kosong)", serta keterangan "dijatuhkan ke lantai" bila terisi; bawahnya "[F] atau Esc: batal".
+- **Banner ambil:** nama skill (1,2 dtk) atau nama dan efek relic (2 dtk) di tengah atas di bawah banner gelombang; ikon hati yang terisi berdenyut dengan teks "+1".
+- **HUD lengkap (target):** hati (kiri atas), bar XP dan level (bawah), ikon cooldown Kobaran, dash, dan dua slot skill senjata dengan ikon dan cooldown (kiri bawah; sementara di prototipe berupa teks), deretan ikon relic (atas), minimap ruangan yang sudah dikunjungi (kanan atas), kedalaman dan timer (kanan atas di bawah minimap).
 - **Panel Level-up:** 3 kartu upgrade. Game berhenti sejenak selama memilih.
 - **Jeda:** Lanjut, Pengaturan, Keluar ke Judul. Seed run ditampilkan kecil di pojok.
 - **Layar Akhir:** statistik run termasuk seed, input nama 3 huruf (bisa dipakai dengan gamepad), lalu leaderboard 10 besar.
@@ -367,11 +438,14 @@ Uji tata letak terburuk: pemain yang hanya memakai keyboard laptop tanpa mouse t
   - Kodenya 8 karakter Crockford base32 (tanpa I, L, O, U) dengan 1 karakter checksum, jadi seed yang diketik dengan satu huruf salah ditolak.
   - Saat ini seed tampil di HUD, dan untuk debug bisa dipaksa lewat field `debugSeed` di ArenaDirector. Input seed oleh pemain di layar judul direncanakan menyusul (M5 atau sesudahnya).
   - Yang **tidak** mengikuti seed: efek kosmetik (guncangan, serpihan, pitch suara) dan gerak musuh per frame, karena gerak bergantung pada fisika dan input pemain.
-- Lantai disusun di grid. Random walk dari ruang awal menghasilkan **10–14 ruangan**.
+- Lantai disusun di grid 7x7 (M4a, ala Isaac): tumbuh dari ruang awal, sel yang sudah punya lebih dari satu tetangga dilewati sehingga susunannya pohon tanpa loop. Isinya ruang awal, **10 ruang musuh** (keputusan user 1 Des 2026), 1 ruang harta (10% ada yang kedua), dan ruang boss: 13–14 ruangan. Kalau 200 percobaan gagal, dipakai lantai cadangan buatan tangan.
+- **Mini boss** muncul di ruang musuh ke-5 dan ke-10 yang dibersihkan, ke arah mana pun pemain pergi: Ossuarium Hidup (ke-5) dan Pemungut Sumbu (ke-10). Rinciannya di bagian 6.5. Pintu ruang boss terkunci sampai 10 ruang musuh bersih.
+- **Arena mini boss** (keputusan user 6 Des 2026, spec `Docs/specs/2026-12-06-arena-mini-boss-design.md`): saat pemain tiba di ruang yang akan menjadi ruang bersih ke-5 atau ke-10, ruangan itu dicetak ulang dengan salah satu arena khusus, supaya mini boss yang besar tidak tersangkut di celah sempit. Arena dipilih dari stream `arena`. Tiga arenanya adalah Pelataran Anglo (enam blok pilar, dua anglo), Galeri Petir (dua baris nisan, dua tiang petir, genangan es), dan Makam Tengah (blok sarkofagus di tengah, nisan di sudut). Ruang musuh biasa tidak berubah. Menambah arena cukup dengan file `arena_<nama>.txt`.
+- **Aturan celah 3 petak** untuk arena dan ruang boss: celah antar gugus objek, termasuk dari objek ke tembok, minimal 3 petak, dan dicek otomatis oleh test (`RoomClearanceTests`). Arena tetap mengikuti aturan kepadatan penghalang 8–15% dan wajib punya anglo serta minimal 4 titik spawn.
 - **Ruang boss** ditempatkan di ujung buntu terjauh dari ruang awal. **Ruang harta** pasti ada 1 di ujung buntu lain. Ruang harta kedua muncul dengan peluang 10%, kalau masih ada ujung buntu tersisa (bagian 4.3).
-- Setiap ruangan adalah **prefab Tilemap buatan tangan** berukuran **lebih besar dari satu layar** (sekitar 30x17 tile, kamera mengikuti pemain; M2.6). Prefab menandai titik pintu (atas, bawah, kiri, kanan), titik spawn musuh, dan posisi benda reaksi. Pintu yang tidak terhubung ditutup tembok.
-- Target MVP: **10 prefab ruang musuh**, 1 ruang awal/tutorial, 2 ruang harta, dan 1 arena boss.
-- Prefab ruangan memakai kit makam M2.5 (prefab Anglo, Guci Abu, nisan, sarkofagus, dan sprite dekorasi). Benda yang menahan gerak ditaruh di pinggir dan sudut, menjauhi titik spawn dan pintu. Saat pemain masuk ruangan, sinyal `RoomEvents.Started` mengembalikan Anglo dan guci ke keadaan awal.
+- Setiap ruangan adalah **peta teks 30x17** (`Assets/Runecrypt/Data/Rooms/Maps/`, M4a) yang dicap ke Tilemap saat run dimulai, lebih besar dari satu layar (kamera mengikuti pemain; M2.6). Peta menandai pintu di tengah keempat dinding, titik spawn, benda reaksi, dan prop kit makam; pintu yang tidak terhubung ditutup tembok. Menambah ruangan cukup menambah file teks. Layout dicerminkan acak (10 layout = 40 varian) dan tidak berulang dalam satu lantai. Pindah ruangan memakai layar meredup ±0,3 detik; hanya ruangan saat ini yang aktif.
+- 10 arketipe ruang musuh (3 mudah, 4 sedang, 3 sulit; riset `reports/Desain ruangan dan lantai roguelite.md`): Kapel Empat Pilar, Galeri Nisan, Ladang Kristal, Ruang Terbelah, Kolam Beku, Sudut Runtuh, Pulau Terang, Salib Makam, Sarkofagus Terjaga, Lingkar Tiang. Ditambah ruang awal, ruang harta, dan ruang boss.
+- Prefab ruangan memakai kit makam M2.5 (prefab Anglo, Guci Abu, nisan, sarkofagus, dan sprite dekorasi). Penghalang padat (pilar, sarkofagus, tembok dalam) **juga ditaruh di tengah arena**, 8–15% luas lantai dalam 3–6 gugus, supaya pertarungan terjadi di antara penutup dan bayangan membentuk kantong gelap (keputusan user 1 Des 2026, membalik aturan pinggir-dan-sudut lama). Zona 3,5 tile di depan pintu tetap kosong, titik spawn minimal 6 tile dari pintu, dan tiap ruang musuh punya 1–2 Guci Abu. Saat pemain masuk ruangan, sinyal `RoomEvents.Started` mengembalikan Anglo dan guci ke keadaan awal.
 
 ### 9.2 Ruang Tutorial
 Kontrol terukir di lantai, dengan ikon yang menyesuaikan perangkat input yang terakhir dipakai. Isinya: 2 Pelita Sesat, 1 Genangan Beku, dan 1 Tiang Petir, supaya pemain langsung memicu kedua reaksi.
@@ -411,6 +485,10 @@ Catatan untuk tim: dengan 20 menit per run, satu laptop booth melayani sekitar 3
 **MVP (wajib):** 1 class (Pyromancer), generator lantai, 5 musuh (termasuk Mimik), 15 relic, peti boss dengan Mimik dan kutukan, 3 jenis pintu dan Gerbang Segel, komik pembuka, cutscene peti, 2 reaksi (Uap, Ledakan Cahaya), 1 boss 3 fase, HUD, leaderboard lokal, SFX dan musik dasar, lapisan lebih dalam (dibuat dengan prefab yang sama).
 
 **Urutan pemotongan kalau jadwal tertinggal** *(keputusan Claude)*: attract mode → pintu ruang harta → komik 5 panel menjadi 3 → tulisan dinding → minimap → gamepad (keyboard+mouse tetap) → prefab ruang musuh dari 10 menjadi 6 → relic dari 15 menjadi 10 → lapisan lebih dalam. Yang **tidak pernah dipotong**: loop ruangan, cahaya, 2 reaksi, 5 musuh, boss, peti boss dengan ketiga hasilnya, Gerbang Segel, leaderboard, dan suara.
+
+**Ditambahkan 26 Nov 2026:** skill senjata M3s (4 skill api, 2 slot), dikerjakan sebelum M3b. Skill ke-5 Api Hitam masuk daftar "jika waktu cukup".
+
+**Diubah 27 Nov 2026 (M3s2):** pool skill menjadi 5 (Cakram Bara, Sabit Bara, Busur Arang, Bintang Runtuh, Naga Timur) dengan efek baru. Naga Timur dikerjakan terakhir dan bisa dikeluarkan dari pool lewat data kalau tidak terbaca sebagai naga.
 
 **Jika waktu cukup (berurutan):** Shrine dan relic terkutuk → class kedua (Frost Warden) dan reaksi Shatter → Shop → 30 relic → Stormcaller → co-op lokal 2 pemain → lantai kedua dengan tema baru.
 
@@ -461,7 +539,11 @@ Playtest dilakukan minimal sekali seminggu setelah prototipe jalan, terutama di 
 | 25 Nov 2026 | User (anggota tim) | M2.5 Isi Makam (`feature/m2-5-isi-makam`), diuji bersama M2.6 | (2) User sengaja menyalakan Anglo karena tahu Anglo ada, tetapi pemain yang tidak tahu kemungkinan tidak menemukannya. Pertanyaan (1), (3), dan (4) dijawab lewat uji M2.6. | Bara petunjuk unlit berkedip di atas Anglo padam, tanpa Light2D sehingga aturan cahaya tidak berubah, dan satu Anglo dipindah ke (2,5; −1,5), di dalam cahaya awal pemain (spec `2026-11-25-petunjuk-anglo-design.md`) | Belum diuji dengan pemain baru |
 | 25 Nov 2026 | User (anggota tim) | M2.6 Skala dan Efek (`feature/m2-6-skala-dan-efek`) | (1)(2) Kesan arena dan efek sudah lebih baik dari sebelumnya, tetapi masih jauh dibanding Soul Knight. (3) Belum dijawab. | Belum diputuskan; perlu dirinci bagian mana yang paling terasa beda (jumlah dan ragam musuh, senjata dan skill, kepadatan efek, atau isi ruangan) | Belum diuji ulang |
 | 26 Nov 2026 | User (anggota tim) | M3a Musuh Baru dan Sisi Es (`feature/m3a-musuh-es`) | "Sejauh ini sudah oke." Tidak ada masalah yang dilaporkan. Usulan baru dari user: item seperti senjata ala Soul Knight (dibahas lewat brainstorming). | Tidak ada perbaikan | — |
+| 27 Nov 2026 | User (anggota tim) | M3s Skill Senjata, dibahas lewat mockup efek | Efek skill masih tipis; "jangan cuma heboh, tapi juga keren". Semburan Api dan Lentera Terbang kurang bagus. Naga versi pertama terlihat seperti cacing | M3s2 Efek Skill: bahasa efek tanda-aksi-kena-sisa, Cakram Bara dan Bintang Runtuh menggantikan dua skill, Naga Timur (Epik) berbentuk naga, SFX khas | Menunggu uji M3s2 |
+| *(menunggu)* | User | M3s2 Efek Skill (`feature/m3s2-efek-skill`) | Pertanyaan: (1) apakah tiap skill terasa keren dan berbeda; (2) apakah Naga Timur terbaca sebagai naga; (3) apakah Tembakan Sempurna terasa; (4) apakah Bintang Runtuh terlalu kuat; (5) apakah SFX sintesis cukup | | |
+| *(menunggu)* | User | M3s Skill Senjata (`feature/m3s-skill-senjata`) | Pertanyaan: (1) apakah keempat skill terasa berbeda satu sama lain; (2) apakah menukar skill dengan Q/E jelas; (3) apakah Kobaran tetap dipakai; (4) apakah game terasa lebih seru dibanding M3a | | |
 | 1 Des 2026 | User (anggota tim) | M3b Sisi Petir (`feature/m3b-sisi-petir`) | Jubah Guntur, Tiang Petir, Ledakan Cahaya, Mimik, Gema Guntur, dan hitungan musuh gelombang semuanya oke, tetapi permainan **terasa terlalu mudah**: (1) pemain diberi terlalu banyak kesempatan; Tiang Petir terisi lagi tiap 5 detik sehingga gelap tidak terasa mengancam. (2) RNG belum terasa, kemungkinan karena baru satu ruangan. (3) Serangan monoton; perlu relic yang mengubah serangan menjadi unik, dan relic itu harus langka. (4) Gerakan musuh mudah ditebak. (5) Arena terlalu datar. | Ditunda ke milestone terjadwal, belum ada perubahan kode (keputusan user). Penyebab dari kode: pickup relic sementara masih muncul tiap ruangan, dan kesulitan baru naik +1 musuh per ruangan (`1 + ruangan + urutan gelombang`, maksimal 8). (1) Jeda isi ulang Tiang Petir (`respawnSeconds` 5) disetel saat balancing M6. (2) Generator lantai dan rumus kesulitan per ruangan dan per lantai di M4. (3) Relic langka dari ruang harta dan 15 relic berkelangkaan di M4; relic pengubah bentuk serangan masih usulan. (4)(5) Usulan, lihat di bawah tabel. | Belum diuji ulang |
+| *(menunggu)* | User | M4c Mini Boss (`feature/m4c-mini-boss`), menu debug "Ke Ruang Mini Boss 5/10" | Pertanyaan: (1) apakah kedua mini boss terasa berbeda dari ruang gelombang; (2) apakah telegraph seruduk dan ayunan galah cukup terbaca; (3) apakah memecah lentera Pemungut terasa bermanfaat dan ditemukan tanpa diberi tahu; (4) apakah lama pertarungan pas (target 45–60 dan 60–75 detik); (5) apakah satu hati penuh sebagai hadiah terasa cukup. Catatan verifikasi Claude: telegraph seruduk yang berhenti dekat penghalang tampak seperti kotak pendek, dan lentera ketiga Pemungut tampak di tangan, bukan di galah | | |
 | | | | | | |
 
 Pertanyaan tetap untuk penguji: Apa yang membingungkan di 30 detik pertama? Bagian mana yang terlalu gelap? Kapan terasa bosan? Apakah ingin mencoba lagi? Khusus prototipe M1: apakah genangan es sengaja ditembak, dan apakah terasa beda musuh di terang dan di gelap?
@@ -485,14 +567,38 @@ Usulan dari sesi M3b (1 Des 2026, belum diputuskan): musuh berperisai atau denga
 | 0.7 | 25 Nov 2026 | M2.6 Skala dan Efek, dari analisis Soul Knight: arena 30x17 dengan kamera mengikuti pemain, 3 gelombang per ruangan dengan batas 12 musuh hidup, satu lantai sampai boss sekitar 20 menit, cahaya bola api 1,75 dan Kobaran 4,5 tile, efek heboh dengan aturan keterbacaan, pengecualian kilatan efek dari aturan cahaya, rencana objek elemen yang melukai semua dan penghalang setengah tinggi, nama class dipertahankan, tanpa aim assist |
 | 0.8 | 26 Nov 2026 | Seed run: semua keacakan isi run dari satu seed dengan stream per sistem, kode seed 8 karakter dengan checksum, seed tampil di HUD (input seed oleh pemain menyusul). Perbaikan bug: musuh memutari penghalang alih-alih macet mengejar garis lurus |
 | 0.9 | 26 Nov 2026 | M3a Musuh Baru dan Sisi Es: Pelita Sesat (menukik bertelegraph) dan Biarawan Beku (serpih es, genangan saat mati), muatan elemen musuh 4 dtk, Kristal Es yang pecah melukai musuh, gelombang campuran dari budget, relic Mahkota Asap, sprite dari codeart2d |
-| 1.0 | 1 Des 2026 | M3b Sisi Petir: reaksi Ledakan Cahaya dengan kilat seluruh ruangan yang memudar, Tiang Petir (permanen, cahaya ujung saat bermuatan), Jubah Guntur (teleport dan kilatan bertelegraph), Mimik (lompat bertanda, mati berdarah, hadiah relic dari stream `chest`) lewat peti tidur sementara, relic Gema Guntur. Perbaikan: musuh di luar gelombang tidak lagi mengurangi hitungan musuh hidup arena |
-**Kredit aset:** semua sprite dibuat sendiri lewat script Python. Sejak 25 Nov 2026 sprite baru (petunjuk Anglo, musuh M3a dan M3b, Kristal Es, serpih es, Tiang Petir, peti Mimik, Ledakan Cahaya, kilatan, efek mati) digambar lewat kode dengan skill codeart2d dari [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (MIT), tanpa model gambar; spesifikasinya di `ArtSource/codeart/`. SFX memakai paket berikut, semuanya berlisensi CC0 (domain publik), dipotong dan dicampur lewat `ArtSource/scripts/make_sfx_cc0.py`:
+| 1.0 | 26 Nov 2026 | M3s Skill Senjata: dua slot skill berelemen api (Q/LT, E/LB) dengan cooldown per skill, empat skill (Semburan Api, Sabit Bara, Lentera Terbang, Busur Arang), pickup dan menukar skill, hadiah ruangan bergantian skill dan relic, sprite codeart2d |
+| 1.1 | 27 Nov 2026 | M3s2 Efek Skill: bahasa efek tanda-aksi-kena-sisa, pool 5 skill (Cakram Bara dan Bintang Runtuh menggantikan Semburan Api dan Lentera Terbang, Naga Timur Epik), Tembakan Sempurna, Bara sebagai cahaya aturan kecil, pengecualian aturan 2 untuk Naga, pose casting, efek Kobaran baru, aturan keterbacaan untuk sisa di lantai, SFX skill sintesis |
+| 1.2 | 29 Nov 2026 | SFX skill dibuat ulang secara hibrida dari rekaman CC0 (riset SFX), tembakan dipendekkan, Bara Pemulih tonal, Guci Abu dipendekkan, SFX pemain terluka, kredit 6 paket CC0 baru |
+| 1.3 | 29 Nov 2026 | Ting dan lepas busur serta desing Bintang Runtuh diganti rekaman Freesound CC0, kredit 9 file Freesound |
+| 1.4 | 1 Des 2026 | M3b Sisi Petir: reaksi Ledakan Cahaya dengan kilat seluruh ruangan yang memudar, Tiang Petir (permanen, cahaya ujung saat bermuatan), Jubah Guntur (teleport dan kilatan bertelegraph), Mimik (lompat bertanda, mati berdarah, hadiah relic dari stream `chest`) lewat peti tidur sementara, relic Gema Guntur. Perbaikan: musuh di luar gelombang tidak lagi mengurangi hitungan musuh hidup arena |
+| 1.5 | 2 Des 2026 | M4a Lantai dan HUD dasar: generator lantai 10 ruang musuh dari peta teks, mini boss di ruang bersih ke-5 dan ke-10, penghalang di tengah arena, hadiah hanya di ruang harta, HUD opsi A dan minimap |
+| 1.6 | 3 Des 2026 | Pickup dan interaksi: hati kecil dari guci dengan peluang ala Nuclear Throne dan jaminan (menggantikan Bara Pemulih), kartu info dan tombol Interact (F / X) untuk relic dan skill, panel pilih slot Q/E yang menghentikan waktu, efek ambil bertingkat, pickup skill 60%, lima ikon skill baru, SFX ambil sintesis |
+| 1.8 | 3 Des 2026 | M4c Mini Boss: Ossuarium Hidup (ruang ke-5) dan Pemungut Sumbu (ruang ke-10) dengan fase dari sisa HP, intro kebal, musuh panggilan, lentera yang bisa dipecah menjadi nyala bebas, hadiah satu hati penuh, bar HP boss di HUD, sprite codeart2d, dan SFX sintesis (§6.5, §8.2) |
+| 1.7 | 3 Des 2026 | Ruangan terang setelah bersih: obor dinding yang dinyalakan roh penjaga, lampu ruangan hangat, ruang bersih dihitung terang, 10 tulisan dinding sang guru (satu per ruang bersih, lapisan dalam tanpa tulisan), tiga SFX sintesis |
+**Kredit aset:** semua sprite dibuat sendiri lewat script Python. Sejak 25 Nov 2026 sprite baru (petunjuk Anglo, musuh M3a dan M3b, Kristal Es, serpih es, Tiang Petir, peti Mimik, Ledakan Cahaya, kilatan, efek mati, ikon dan efek skill senjata M3s dan M3s2) digambar lewat kode dengan skill codeart2d dari [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (MIT), tanpa model gambar; spesifikasinya di `ArtSource/codeart/`. SFX memakai paket berikut, semuanya berlisensi CC0 (domain publik, dicek di halaman OpenGameArt dan Freesound 29 Nov 2026), dipotong dan dicampur lewat `ArtSource/scripts/make_sfx_cc0.py` dan `make_sfx_skills.py`. SFX ambil pickup (denting hati, bunyi pasang skill, jingle relic; 3 Des 2026) disintesis murni lewat `ArtSource/scripts/make_sfx_pickup.py` tanpa bahan luar. Sprite dan SFX mini boss M4c (3 Des 2026) juga dibuat sendiri: sprite lewat `ArtSource/scripts/codeart_m4c.py` (codeart2d), SFX-nya sejak 6 Des 2026 dipotong dari rekaman CC0 di tabel ini lewat `ArtSource/scripts/make_sfx_miniboss_cc0.py` (versi sintesis ditolak saat playtest karena terdengar buatan); hanya gemuruh banner dan muatan seruduk lama yang masih sintesis (`make_sfx_miniboss.py`). Paket 7 Assorted Sound Effects (Joth) sudah diunduh tetapi belum dipakai:
 
 | Paket | Pembuat | Lisensi | Dipakai untuk |
 |---|---|---|---|
-| [Fire Staff Collection](https://opengameart.org/content/fire-staff-sound-effects) | LEGIT Audio | CC0 | Tembakan bola api, ekor desis saat kena, Anglo menyala, Bara Pemulih diambil |
-| [Deep Bone Crack/Break SFX](https://opengameart.org/content/deep-bone-crackbreak-sfx) | Zane Little Music | CC0 | Kematian Tulang Penjaga |
-| [Bones Rattle](https://opengameart.org/content/bones-rattle) | congusbongus | CC0 | Klik tulang saat kena dan saat mati |
-| [Steam Release Sounds](https://opengameart.org/content/steam-release-sounds) | bart | CC0 (pembuat meminta atribusi) | Uap |
-| [75 CC0 breaking / falling / hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) | rubberduck | CC0 | Guci Abu pecah |
+| [Fire Staff Collection](https://opengameart.org/content/fire-staff-sound-effects) | LEGIT Audio | CC0 | Tembakan bola api, ekor desis saat kena, Anglo menyala, Bara Pemulih diambil, gemeretak api di semua SFX skill, desing Bintang Runtuh, sisa api semburan dan ayunan Pemungut |
+| [Deep Bone Crack/Break SFX](https://opengameart.org/content/deep-bone-crackbreak-sfx) | Zane Little Music | CC0 | Kematian Tulang Penjaga, retak serpih tulang dan dentum Ossuarium, ledakan Nyala Dingin |
+| [Bones Rattle](https://opengameart.org/content/bones-rattle) | congusbongus | CC0 | Klik tulang saat kena dan saat mati, semburan dan rontokan tulang Ossuarium |
+| [Steam Release Sounds](https://opengameart.org/content/steam-release-sounds) | bart | CC0 (pembuat meminta atribusi) | Uap, desis anglo dipadamkan Pemungut, ekor Nyala Dingin |
+| [75 CC0 breaking / falling / hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) | rubberduck | CC0 | Guci Abu pecah, tangkap Cakram, hantaman Bintang Runtuh, derit Busur, gigitan Naga, Kobaran, pemain terluka, batu remuk dan tabrakan Ossuarium, lentera pecah |
+| [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) | rubberduck | CC0 | Desing bilah Sabit dan Cakram, roar Naga Timur, serpih meteor, api Kobaran, Bara Pemulih, semburan bara lentera Pemungut, kerikil tabrakan Ossuarium |
+| [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck | CC0 | Roar rendah dan gigitan Naga Timur |
+| [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) | artisticdude | CC0 | Putaran Cakram Bara, tebasan Sabit Bara, wush anak panah, ayunan tongkat Pemungut |
+| [Ice breaking/shattering](https://opengameart.org/content/ice-breakingshattering) | IgnasD | CC0 | "Tink" serpih es yang ditebas, es pecah Nyala Dingin |
+| [Gem collect SFX](https://opengameart.org/content/gem-collect-sfx) | Bobjt | CC0 | Kilau Bara Pemulih |
+| [Hurt Sound Effects](https://opengameart.org/content/hurt-sound-effects) | EZduzziteh | CC0 | Erangan pemain terluka |
+| [UI Hover Glass Ping](https://freesound.org/s/878247/) (Freesound, preview HQ) | Qvantor | CC0 | Ping kaca "ting" Busur Arang penuh |
+| [Cartoon Wink Ting](https://freesound.org/s/882268/) (Freesound, preview HQ) | Qvantor | CC0 | Lonceng kecil berkilau di "ting" Busur Arang |
+| [Arrow - Bow manipulation & tree branch](https://freesound.org/s/734609/) (Freesound, preview HQ) | Vrymaa | CC0 | Derit tali menegang di "ting" Busur Arang |
+| [Arrow Loose](https://freesound.org/s/394185/) (Freesound, preview HQ) | saturdaysoundguy | CC0 | Twang lepas Busur Arang |
+| [OWI_Bow String 2](https://freesound.org/s/542517/) (Freesound, preview HQ) | matthewHoldenSound | CC0 | Bobot senar lepas Busur Arang |
+| [Arrow Whoosh 2](https://freesound.org/s/391444/) (Freesound, preview HQ) | saturdaysoundguy | CC0 | Wush anak panah |
+| [SCI-FI Falling meteor](https://freesound.org/s/496908/) (Freesound, preview HQ) | Quezthepoet | CC0 | Gemuruh Bintang Runtuh yang mendekat |
+| [Magic - Blast or Whoosh](https://freesound.org/s/802725/) (Freesound, preview HQ) | Vrymaa | CC0 | Wush api Bintang Runtuh |
+| [Falling Bomb](https://freesound.org/s/506313/) (Freesound, preview HQ) | Daleonfire | CC0 | Siul jatuh Bintang Runtuh |
 | [Loopable Dungeon Ambience](https://opengameart.org/content/loopable-dungeon-ambience) | JaggedStone | CC0 | Suara ambien makam (angin rendah dan tetesan air) |
+| [Ghost breath](https://opengameart.org/content/ghost-breath) | qubodup | CC0 (dicatat saat riset 29 Nov 2026; halaman tidak bisa dibuka otomatis 6 Des, perlu dicek ulang) | Napas hantu saat mini boss menghimpun serangan |

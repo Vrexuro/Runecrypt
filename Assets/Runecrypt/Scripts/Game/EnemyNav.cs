@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Runecrypt.Core;
 using UnityEngine;
 
@@ -14,16 +15,35 @@ namespace Runecrypt.Game
         const float CellProbe = 0.8f;               // sel terhalang kalau kotak 0,8 di tengahnya menyentuh penghalang
         const int LookAhead = 6;
 
-        static readonly FlowField field = new FlowField();
+        // Satu field per ukuran badan: sel dianggap terhalang kalau badan selebar itu tidak muat di tengahnya
+        // (mini boss r 1,1 tidak boleh diarahkan ke celah 1 tile; laporan user 3 Des 2026).
+        sealed class Layer
+        {
+            public readonly FlowField Field = new FlowField();
+            public readonly float Probe;
+            public bool Built;
+            public float BuiltAt;
+            public Vector2Int Target;
+            public Layer(float probe) { Probe = probe; }
+        }
+
+        static readonly Dictionary<int, Layer> layers = new Dictionary<int, Layer>();
         static readonly Collider2D[] overlap = new Collider2D[1];
         static readonly RaycastHit2D[] hits = new RaycastHit2D[1];
         static ContactFilter2D filter;
-        static bool hasFilter, built;
-        static float builtAt;
-        static Vector2Int builtTarget;
+        static bool hasFilter;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { built = false; hasFilter = false; }
+        static void ResetStatics() { layers.Clear(); hasFilter = false; }
+
+        // Badan kecil memakai probe 0,8 seperti sebelumnya; badan besar selebar diameternya (toleransi 0,9 seperti Clear).
+        static Layer LayerFor(float radius)
+        {
+            float probe = Mathf.Max(CellProbe, radius * 2f * 0.9f);
+            int key = Mathf.RoundToInt(probe * 10f);
+            if (!layers.TryGetValue(key, out var layer)) layers[key] = layer = new Layer(probe);
+            return layer;
+        }
 
         static ContactFilter2D Filter
         {
@@ -45,7 +65,9 @@ namespace Runecrypt.Game
             if (to.sqrMagnitude < 1e-6f) return Vector2.zero;
             if (Clear(from, target, radius)) return to.normalized;
 
-            Rebuild(Cell(target));
+            var layer = LayerFor(radius);
+            Rebuild(layer, Cell(target));
+            var field = layer.Field;
             // Ikuti jalur beberapa sel ke depan dan bidik sel terjauh yang terlihat, supaya geraknya tidak zig-zag.
             var cell = Cell(from);
             Vector2 aim = default;
@@ -61,19 +83,19 @@ namespace Runecrypt.Game
             return has ? (aim - from).normalized : to.normalized;
         }
 
-        static void Rebuild(Vector2Int target)
+        static void Rebuild(Layer layer, Vector2Int target)
         {
             float now = Time.time;
-            float age = now - builtAt;
-            bool stale = !built || age < 0f || age >= MaxAge || (target != builtTarget && age >= MinRebuild);
+            float age = now - layer.BuiltAt;
+            bool stale = !layer.Built || age < 0f || age >= MaxAge || (target != layer.Target && age >= MinRebuild);
             if (!stale) return;
             var area = new RectInt(target.x - HalfW, target.y - HalfH, 2 * HalfW + 1, 2 * HalfH + 1);
             var f = Filter;
-            field.Build(area, target, c =>
-                Physics2D.OverlapBox(Center(c), new Vector2(CellProbe, CellProbe), 0f, f, overlap) > 0);
-            built = true;
-            builtAt = now;
-            builtTarget = target;
+            var size = new Vector2(layer.Probe, layer.Probe);
+            layer.Field.Build(area, target, c => Physics2D.OverlapBox(Center(c), size, 0f, f, overlap) > 0);
+            layer.Built = true;
+            layer.BuiltAt = now;
+            layer.Target = target;
         }
 
         static bool Clear(Vector2 from, Vector2 to, float radius)

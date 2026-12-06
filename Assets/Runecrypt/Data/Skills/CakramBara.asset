@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a9189cc07e29d1478efd59abfbd30ca, type: 3}
+  m_Name: CakramBara
+  m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.SkillDefinition
+  displayName: Cakram Bara
+  description: 'Lempar cakram api yang kembali ke tangan: 4 damage saat pergi dan
+    4 lagi saat kembali.'
+  icon: {fileID: 21300000, guid: e009ee3cf4ed1cb439f40a1be3889f07, type: 3}
+  rarity: 0
+  cooldown: 3
+  effectPrefab: {fileID: 7676918860912700274, guid: 5738b314696bb0d4d958c932b0c1a850, type: 3}

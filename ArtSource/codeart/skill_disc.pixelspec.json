@@ -1,0 +1,73 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "skill_disc",
+ "canvas": [
+  16,
+  16
+ ],
+ "anchor_px": [
+  8,
+  8
+ ],
+ "palette": {
+  "W": "#FFFFFF",
+  "e": "#FF7A2A",
+  "k": "#5A1612",
+  "o": "#FF9A3C",
+  "w": "#FFF3B0",
+  "y": "#FFD060"
+ },
+ "poses": {
+  "f0": [
+   "................",
+   "................",
+   "................",
+   ".........oyo....",
+   "..w.....oyyowww.",
+   "..w...kkkk......",
+   "..wo.keeeek.....",
+   "..yy.keyyek.....",
+   "...oykeyWek.....",
+   "....okeeeek.....",
+   "......kkkko.....",
+   ".........oo.....",
+   ".........oo.....",
+   "........ow......",
+   ".......ww.......",
+   "................"
+  ]
+ },
+ "layers": [
+  {
+   "name": "art",
+   "z": 0,
+   "origin": [
+    0,
+    0
+   ],
+   "rows": "f0"
+  }
+ ],
+ "frames": [
+  {
+   "name": "f0",
+   "layers": {
+    "art": {
+     "rows": "f0",
+     "dy": 0
+    }
+   }
+  }
+ ],
+ "clips": {
+  "loop": {
+   "frames": [
+    "f0"
+   ],
+   "duration_ms": [
+    100
+   ],
+   "loop": true
+  }
+ }
+}

@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Runecrypt/Scenes/M4_Lantai.unity
+    guid: a2d8a5dccd4299d40911de1fa77025ba
+  - enabled: 1
     path: Assets/Runecrypt/Scenes/M1_Prototype.unity
     guid: 861a334af0f265248b1ed8bce1cfa118
   - enabled: 1

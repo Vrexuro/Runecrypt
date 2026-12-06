@@ -15,6 +15,7 @@ namespace Runecrypt.EditorTools
     public static class M25CryptBuilder
     {
         const string CryptArt = "Assets/Runecrypt/Art/Crypt/";
+        const string UiArt = "Assets/Runecrypt/Art/UI/";
         const string PrefabDir = "Assets/Runecrypt/Prefabs/";
         const string FeedbackDir = "Assets/Runecrypt/Data/Feedback/";
         const string UnlitMat = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
@@ -24,7 +25,9 @@ namespace Runecrypt.EditorTools
         {
             public Brazier brazier;
             public AshUrn urn;
-            public HealingEmber ember;
+            public HeartPickup heart;
+            public WallTorch torch;
+            public EmberSpirit ember;
             public GameObject tombstone;
             public GameObject sarcophagus;
             public Sprite pillarSprite;
@@ -34,10 +37,11 @@ namespace Runecrypt.EditorTools
         public static Assets BuildAssets()
         {
             Directory.CreateDirectory(PrefabDir);
-            var ember = BuildEmber();
+            var heart = BuildHeart();
             var a = new Assets
             {
-                brazier = BuildBrazier(), ember = ember, urn = BuildUrn(ember),
+                brazier = BuildBrazier(), heart = heart, urn = BuildUrn(heart),
+                torch = BuildWallTorch(), ember = BuildEmberSpirit(),
                 tombstone = BuildCover("Tombstone", "tombstone", new Vector2(0.75f, 0.8f), new Vector2(0f, -0.05f)),
                 sarcophagus = BuildCover("Sarcophagus", "sarcophagus", new Vector2(1.85f, 0.8f), new Vector2(0f, -0.05f)),
                 pillarSprite = Sprite("pillar"),
@@ -64,35 +68,109 @@ namespace Runecrypt.EditorTools
             return p;
         }
 
-        static void SetFrames(SpriteFlipbook fb, string prefix, int count, float fps)
+        // Profil efek ambil (spec Pickup §5.5): hit-stop dan klip dipasang ulang setiap build, tanpa guncangan layar.
+        internal static FeedbackProfile TakeProfile(string name, float hitStop, float volume, string clip)
         {
-            var so = new SerializedObject(fb);
-            var frames = so.FindProperty("frames");
-            frames.arraySize = count;
-            for (int i = 0; i < count; i++) frames.GetArrayElementAtIndex(i).objectReferenceValue = Sprite($"{prefix}{i}");
-            so.FindProperty("fps").floatValue = fps;
-            so.ApplyModifiedPropertiesWithoutUndo();
+            var p = Profile(name, 0f, volume, clip);
+            p.hitStop = hitStop;
+            p.shakeTrauma = 0f;
+            EditorUtility.SetDirty(p);
+            return p;
         }
 
-        static HealingEmber BuildEmber()
+        // Hati kecil 8x8 (spec Pickup §5.2) menggantikan Bara Pemulih. Sprite unlit di anak "Visual" yang naik-turun
+        // saat terlempar; akar tetap di lantai untuk hitungan jarak.
+        static HeartPickup BuildHeart()
         {
-            var go = new GameObject("HealingEmber");
+            var go = new GameObject("HeartPickup");
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(go.transform, false);
+            var sr = visual.AddComponent<SpriteRenderer>();
+            sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(UiArt + "pickup_heart_0.png");
+            sr.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(UnlitMat); // terlihat di gelap tanpa menerangi musuh
+            sr.sortingOrder = 1;
+            var fb = visual.AddComponent<SpriteFlipbook>();
+            var fso = new SerializedObject(fb);
+            var frames = fso.FindProperty("frames");
+            frames.arraySize = 2;
+            for (int i = 0; i < 2; i++)
+                frames.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(UiArt + $"pickup_heart_{i}.png");
+            fso.FindProperty("fps").floatValue = 2f; // denyut pelan
+            fso.ApplyModifiedPropertiesWithoutUndo();
+            var h = go.AddComponent<HeartPickup>();
+            var so = new SerializedObject(h);
+            so.FindProperty("visual").objectReferenceValue = visual.transform;
+            var take = TakeProfile("HeartPickup", 0f, 0.8f, "sfx_heart_pickup");
+            take.particlePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "EmberBurst.prefab"); // percikan hangat
+            so.FindProperty("pickupProfile").objectReferenceValue = take;
+            so.FindProperty("fullProfile").objectReferenceValue = TakeProfile("HeartFull", 0f, 0.3f, "sfx_heart_pickup");
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return Save(go).GetComponent<HeartPickup>();
+        }
+
+        // Ruangan terang (spec 2026-12-03 §5.2): obor dinding padam; api, lampu kecil, dan kilatan menyala saat Ignite.
+        static WallTorch BuildWallTorch()
+        {
+            var go = new GameObject("WallTorch");
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = Sprite("wall_torch_dead");
+            sr.sortingOrder = 1; // di atas tile tembok
+            var flame = go.AddComponent<SpriteFlipbook>();
+            var fso = new SerializedObject(flame);
+            var frames = fso.FindProperty("frames");
+            frames.arraySize = 3;
+            for (int i = 0; i < 3; i++) frames.GetArrayElementAtIndex(i).objectReferenceValue = Sprite($"wall_torch_lit_{i}");
+            fso.FindProperty("fps").floatValue = 8f;
+            fso.ApplyModifiedPropertiesWithoutUndo();
+            flame.enabled = false;
+            var light = M1Builder.MakePointLight("Light", go.transform, "#FFB060", 2f);
+            light.intensity = 0.8f;
+            light.shadowsEnabled = false;
+            light.transform.localPosition = new Vector3(0f, 0.3f, 0f);
+            light.enabled = false;
+            var flash = M1Builder.MakePointLight("Flash", go.transform, "#FFE296", 1.5f);
+            flash.intensity = 2f;
+            flash.shadowsEnabled = false;
+            flash.gameObject.AddComponent<FlareFade>();
+            // Lampu obor dan kilatan hanya tampilan: buang cahaya aturan bawaan MakePointLight (spec §5.5).
+            Object.DestroyImmediate(light.GetComponent<LightSourceBehaviour>());
+            Object.DestroyImmediate(flash.GetComponent<LightSourceBehaviour>());
+            flash.gameObject.SetActive(false);
+            var torch = go.AddComponent<WallTorch>();
+            var so = new SerializedObject(torch);
+            so.FindProperty("flame").objectReferenceValue = flame;
+            so.FindProperty("torchLight").objectReferenceValue = light;
+            so.FindProperty("flash").objectReferenceValue = flash.GetComponent<FlareFade>();
+            so.FindProperty("igniteProfile").objectReferenceValue = TakeProfile("TorchIgnite", 0f, 0.7f, "sfx_torch_ignite");
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return Save(go).GetComponent<WallTorch>();
+        }
+
+        // Roh penjaga: bara unlit kecil dengan jejak pendek (spec §5.3).
+        static EmberSpirit BuildEmberSpirit()
+        {
+            var go = new GameObject("EmberSpirit");
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = Sprite("ember_pickup_0");
-            sr.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(UnlitMat); // berpendar tanpa memancarkan cahaya
-            sr.sortingOrder = 1;
-            SetFrames(go.AddComponent<SpriteFlipbook>(), "ember_pickup_", 2, 3f);
-            var col = go.AddComponent<CircleCollider2D>();
-            col.isTrigger = true;
-            col.radius = 0.35f;
-            var e = go.AddComponent<HealingEmber>();
-            var so = new SerializedObject(e);
-            so.FindProperty("pickupProfile").objectReferenceValue = Profile("EmberPickup", 0f, 0.8f, "sfx_ember_pickup");
+            sr.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(UnlitMat);
+            sr.sortingOrder = 5;
+            go.transform.localScale = Vector3.one * 0.6f;
+            var trail = go.AddComponent<TrailRenderer>();
+            trail.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(UnlitMat);
+            trail.time = 0.25f;
+            trail.startWidth = 0.12f;
+            trail.endWidth = 0f;
+            trail.startColor = new Color(1f, 0.8f, 0.4f, 0.9f);
+            trail.endColor = new Color(1f, 0.54f, 0.24f, 0f);
+            trail.sortingOrder = 4;
+            var spirit = go.AddComponent<EmberSpirit>();
+            var so = new SerializedObject(spirit);
+            so.FindProperty("riseProfile").objectReferenceValue = TakeProfile("SpiritRise", 0f, 0.5f, "sfx_spirit_rise");
             so.ApplyModifiedPropertiesWithoutUndo();
-            return Save(go).GetComponent<HealingEmber>();
+            return Save(go).GetComponent<EmberSpirit>();
         }
 
-        static AshUrn BuildUrn(HealingEmber ember)
+        static AshUrn BuildUrn(HeartPickup heart)
         {
             var go = new GameObject("AshUrn") { layer = LayerMask.NameToLayer("Props") };
             var body = go.AddComponent<SpriteRenderer>();
@@ -106,7 +184,7 @@ namespace Runecrypt.EditorTools
             EditorUtility.SetDirty(breakProfile);
             var urn = go.AddComponent<AshUrn>();
             var so = new SerializedObject(urn);
-            so.FindProperty("emberPrefab").objectReferenceValue = ember;
+            so.FindProperty("heartPrefab").objectReferenceValue = heart;
             so.FindProperty("body").objectReferenceValue = body;
             so.FindProperty("wholeSprite").objectReferenceValue = Sprite("urn_a");
             so.FindProperty("brokenSprite").objectReferenceValue = Sprite("urn_broken");

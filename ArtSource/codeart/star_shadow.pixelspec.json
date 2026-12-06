@@ -1,0 +1,66 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "star_shadow",
+ "canvas": [
+  24,
+  14
+ ],
+ "anchor_px": [
+  12,
+  7
+ ],
+ "palette": {
+  "x": "#100A0C"
+ },
+ "poses": {
+  "f0": [
+   "........................",
+   "......xxxxxxxxxxxx......",
+   "....xxxxxxxxxxxxxxxx....",
+   "..xxxxxxxxxxxxxxxxxxxx..",
+   ".xxxxxxxxxxxxxxxxxxxxxx.",
+   ".xxxxxxxxxxxxxxxxxxxxxx.",
+   ".xxxxxxxxxxxxxxxxxxxxxx.",
+   ".xxxxxxxxxxxxxxxxxxxxxx.",
+   ".xxxxxxxxxxxxxxxxxxxxxx.",
+   ".xxxxxxxxxxxxxxxxxxxxxx.",
+   "..xxxxxxxxxxxxxxxxxxxx..",
+   "....xxxxxxxxxxxxxxxx....",
+   "......xxxxxxxxxxxx......",
+   "........................"
+  ]
+ },
+ "layers": [
+  {
+   "name": "art",
+   "z": 0,
+   "origin": [
+    0,
+    0
+   ],
+   "rows": "f0"
+  }
+ ],
+ "frames": [
+  {
+   "name": "f0",
+   "layers": {
+    "art": {
+     "rows": "f0",
+     "dy": 0
+    }
+   }
+  }
+ ],
+ "clips": {
+  "loop": {
+   "frames": [
+    "f0"
+   ],
+   "duration_ms": [
+    1000
+   ],
+   "loop": false
+  }
+ }
+}

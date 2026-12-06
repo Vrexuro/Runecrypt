@@ -65,7 +65,8 @@ namespace Runecrypt.Game
             float intensity = Mathf.Lerp(baseIntensity, flashIntensity, k);
             if (!Mathf.Approximately(globalLight.intensity, intensity)) globalLight.intensity = intensity;
             var color = k <= 0f ? baseColor : Color.Lerp(baseColor, flashColor, k);
-            if (globalLight.color != color) globalLight.color = color;
+            // Equals (persis), bukan != yang mendekati: warna hasil pudar yang nyaris sama tidak boleh tertinggal.
+            if (!globalLight.color.Equals(color)) globalLight.color = color;
         }
 
         class RoomLight : ILightSource

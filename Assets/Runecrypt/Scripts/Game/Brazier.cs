@@ -32,7 +32,10 @@ namespace Runecrypt.Game
             FeedbackPlayer.Play(igniteProfile, transform.position);
         }
 
-        void OnRoomStarted()
+        void OnRoomStarted() => Extinguish();
+
+        // Padam dan bisa dinyalakan lagi oleh api (Pemungut Sumbu memadamkan Anglo, spec M4c §5.4).
+        public void Extinguish()
         {
             state.Reset();
             Apply();

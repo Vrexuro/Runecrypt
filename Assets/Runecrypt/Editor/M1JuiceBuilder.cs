@@ -71,7 +71,8 @@ namespace Runecrypt.EditorTools
             a.shot.particlePrefab = muzzle;
             a.hitLit.particlePrefab = hitBurst;
             a.hitDark.particlePrefab = hitBurst;
-            foreach (var p in new[] { a.shot, a.hitLit, a.hitDark }) EditorUtility.SetDirty(p);
+            a.playerHurt.clips = new[] { Clip("sfx_player_hurt") }; // M3s2: SFX terluka dari make_sfx_cc0.py
+            foreach (var p in new[] { a.shot, a.hitLit, a.hitDark, a.playerHurt }) EditorUtility.SetDirty(p);
             AssetDatabase.SaveAssets();
             return a;
         }
@@ -144,7 +145,7 @@ namespace Runecrypt.EditorTools
         internal static GameObject BuildBlazeSparks()
         {
             var go = new GameObject("BlazeSparks");
-            var ps = AddSparks(go, 18, 5f, 8f, 0.35f, 0.4f);
+            var ps = AddSparks(go, 44, 5f, 9f, 0.35f, 0.4f); // M3s2: 44 percikan memancar
             var shape = ps.shape;
             shape.radius = 0.5f;
             return Save(go, "BlazeSparks");

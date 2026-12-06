@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a9189cc07e29d1478efd59abfbd30ca, type: 3}
+  m_Name: NagaTimur
+  m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.SkillDefinition
+  displayName: Naga Timur
+  description: 'Panggil naga api yang memburu musuh terang (atau terdekat) selama
+    3 dtk: 3 damage tiap gigitan.'
+  icon: {fileID: 21300000, guid: cde455dffc191954d931623b56acf77b, type: 3}
+  rarity: 2
+  cooldown: 10
+  effectPrefab: {fileID: 3231629090927735186, guid: 15a57226de1baad408203220924711ca, type: 3}

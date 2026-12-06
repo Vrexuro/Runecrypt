@@ -5010,6 +5010,7 @@ MonoBehaviour:
   damage: 3
   speed: 12
   range: 7
+  wallImpact: {fileID: 0}
 --- !u!1 &7883581534404699336
 GameObject:
   m_ObjectHideFlags: 0

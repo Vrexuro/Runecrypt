@@ -216,6 +216,7 @@ namespace Runecrypt.EditorTools
         {
             var burn = M1Builder.MakePointLight("BurnLight", go.transform, "#FF8A3D", 0.75f);
             burn.shadowsEnabled = false;
+            M3sSkillBuilder.AddBurnIcon(burn.transform); // ikon api M3s2, sama dengan musuh M3a
             var enemy = go.GetComponent<Enemy>(); // otak memakai RequireComponent(Enemy)
             if (enemy == null) enemy = go.AddComponent<Enemy>();
             Set(enemy, "definition", def);

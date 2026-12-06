@@ -1,0 +1,72 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "p3_bayang_kembar",
+ "canvas": [
+  48,
+  32
+ ],
+ "palette": {
+  "B": "#D9D1BD",
+  "D": "#342852",
+  "E": "#E0474C",
+  "H": "#1A142077",
+  "K": "#1A1420",
+  "P": "#544280",
+  "h": "#54428077",
+  "m": "#6A4A3A",
+  "q": "#E0474C99",
+  "t": "#8A8494",
+  "w": "#FFE296"
+ },
+ "outline": {
+  "mode": "selout",
+  "color": "K",
+  "map": {
+   "h": "H",
+   "q": "H"
+  }
+ },
+ "layers": [
+  {
+   "name": "art",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "................................................",
+    "................................................",
+    "......hhh............ttt...........hhh..........",
+    "........HHhh...........wwtt..........HHhh.......",
+    ".......hhhHHHhh.......PPPwwwtt......hhhHHHhh....",
+    "......hhHHHhhHH......PPDDDPPww.....hhHHHhhHH....",
+    "......hHHHHHh.h......PDDDDDP.m.....hHHHHHh.h....",
+    "......hHqHqHh.h......PDEDEDP.m.....hHqHqHh.h....",
+    ".......HHHHH..h.......DDDDD..m......HHHHH..h....",
+    ".......hHHHh..h.......PDDDP..m......hHHHh..h....",
+    ".......hhhhh..h.......PPPPP..m......hhhhh..h....",
+    "......hhhhhhh.h......PPPPPPP.m.....hhhhhhh.h....",
+    "......HHHHHHH.h......DDDDDDD.m.....HHHHHHH.h....",
+    "......hhhhhhh.h......PPPPPPP.m.....hhhhhhh.h....",
+    "......h.h.h.h.h....BBBBBB.P.Pm....h.h.h.h.hh....",
+    ".....hhhhhhhhhh.....PPPPPBBBBB....hhhhhhhhhh....",
+    ".....HHHHHHHHHh.....DDDDDDDDDm....HHHHHHHHHh....",
+    ".....hhhhhhhhhh.....PPPPPPPPPm....hhhhhhhhhh....",
+    "....hhhhhhhhhhh....PPPPPPPPPPm...hhhhhhhhhhh....",
+    "....hhhhhhhhhhh....PPPPPPPPPPm...hhhhhhhhhhh....",
+    "....HHHHHHHHHHh....DDDDDDDDDDm...HHHHHHHHHHh....",
+    "...hhhhhhhhhhhhh..PPPPPPPPPPPmP.hhhhhhhhhhhhh...",
+    "...hhhhhhhhhhhhh..PPPPPPPPPPPmP.hhhhhhhhhhhhh...",
+    "...hhhhhhhhhhhhh..PPPPPPPPPPPmP.hhhhhhhhhhhhh...",
+    "..H.H.H.H.H.H.h.H.D.D.D.D.D.DmD.H.H.H.H.H.HhH...",
+    "..hhhhhhhhhhhhhhhPPPPPPPPPPPPmPPhhhhhhhhhhhhhh..",
+    "..hhhhhhhhhhhhhhhPPPPPPPPPPPPmPPhhhhhhhhhhhhhh..",
+    "..hhhhhhhhhhhhhhhPPPPPPPPPPPPmPPhhhhhhhhhhhhhh..",
+    ".HHHHHHHHHHHHHhHDDDDDDDDDDDDDmDDDHHHHHHHHHHhHHH.",
+    "................................................",
+    "................................................",
+    "................................................"
+   ]
+  }
+ ]
+}

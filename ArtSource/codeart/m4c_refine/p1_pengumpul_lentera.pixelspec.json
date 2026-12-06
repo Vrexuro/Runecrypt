@@ -1,0 +1,105 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "p1_pengumpul_lentera",
+ "canvas": [
+  48,
+  48
+ ],
+ "palette": {
+  "B": "#E6DFCB",
+  "D": "#342852",
+  "E": "#E0474C",
+  "K": "#1A1420",
+  "M": "#8A6248",
+  "P": "#544280",
+  "Q": "#6E5AA0",
+  "T": "#4E4858",
+  "U": "#8A5A6A",
+  "b": "#B8AE98",
+  "e": "#FF9A8A",
+  "k": "#261C2C",
+  "m": "#5A3E30",
+  "o": "#FF8A3D",
+  "t": "#8A8494",
+  "w": "#FFE296",
+  "y": "#FFCC66"
+ },
+ "variants": {
+  "terang": {},
+  "gelap": {
+   "B": "#2A2432",
+   "b": "#241F2C",
+   "D": "#17131F",
+   "P": "#1C1729",
+   "Q": "#211B30",
+   "U": "#241C28",
+   "m": "#1E171C",
+   "M": "#251D22",
+   "t": "#2A2630",
+   "T": "#201C26"
+  }
+ },
+ "outline": {
+  "mode": "solid",
+  "color": "K"
+ },
+ "layers": [
+  {
+   "name": "art",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "................................................",
+    "................................................",
+    "................................................",
+    "...................................TTTTTTT......",
+    "..................PP..............Mm......T.....",
+    "...................P..............Mm......T.....",
+    "................PQQQPPP...........Mm......T.....",
+    "...............PQQQQQPPP..........Mm......T.....",
+    "..............PQQQQQQQPPP.........Mm......T.....",
+    "..............PQQQkkkkkPP.........Mm......t.....",
+    "..............PQQkkkkkkkP.........Mm......t.....",
+    ".............PPPQkekkkkkPP........Mm......t.....",
+    "..............PPPkEkkkEkP.........Mm.....TTT....",
+    "..............PPPkkkkkkkP.........Mm....TwwyT...",
+    "..............PPPkkkkkkkP.........Mm....TwyoT...",
+    "...............PPPkkkkkP..........Mm....TyooT...",
+    "...............PPPPPPPPU..........Mm.....TTT....",
+    "..............PPQPPPDDDDU.........Mm............",
+    "..............PPQPPPDDDDU.........Mm............",
+    ".............PPQQPPPPDDPPU......BbMm............",
+    ".............PPQQPPPPDDPPPPPPP..BBMm............",
+    "............PPPQQPPPPDDDDDPPP.PP.bMm............",
+    "............PPPQQDPPDDDDDDDDDDPP..MmTTTTT.......",
+    "............PPPQQDPPDDDDDDD...DD..Mm....t.......",
+    "...........PPPQQPDPPDDDDDDDU......Mm....t.......",
+    "...........PPPQQDPPPDDDDDDDU......Mm...TTT......",
+    "..........PPmmmmmmmmmmmmmmmDU.....Mm..TwwyT.....",
+    "..........PPPQQtDPPDPDDDDDDDU.....Mm..TwyoT.....",
+    "..........PPPQQtDPPDPDDDDDDDU.....Mm..TyooT.....",
+    ".........PPPUQTTTPPDPDDDDDDDDU....Mm...TTT......",
+    ".........PPPUTwwyTPDPDDDDDDDDU....Mm............",
+    "........PPPPUTwyoTPDPPDDDDDDDDU...Mm............",
+    "........PPPPUTyooTPDPPDDDDDDDDU...Mm............",
+    ".......PPPPQUQTTTPPDPPDDDDDDDDDU..Mm............",
+    ".......PPPPQQQQDPPDPPPDDDDDDDDDU..Mm............",
+    ".......PPPPQQQDPPPDPPPDDDDDDDDDU..Mm............",
+    "......PPPPQQQQDPPPDPPPDDDDDDDDDDU.Mm............",
+    "......PPPPQQQQDPPPDPPPDDDDDDDDDDU.Mm............",
+    ".....PPPPPQQQQDPPPDPPPDDDDDDDDDDDUMm............",
+    ".....PPPPPQQQQDPPPDPPPDDDDDDDDDDDUMm............",
+    "....PPPPPQQQQDPPPPDPPPDDDDDDDDDDDDMm............",
+    "....PPPPPQQQQDPPPPDPPPDDDDDDDDDDDDMm............",
+    "....PPPPPQQQQDPPPPDPPPDDDDDDDDDDDDMm............",
+    "...P..PP..QQ..PP..PP..PD..DD..DD..Mm............",
+    "..................................Mm............",
+    "................................................",
+    "................................................",
+    "................................................"
+   ]
+  }
+ ]
+}

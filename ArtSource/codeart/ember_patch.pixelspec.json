@@ -1,0 +1,76 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "ember_patch",
+ "canvas": [
+  5,
+  3
+ ],
+ "anchor_px": [
+  2,
+  1
+ ],
+ "palette": {
+  "R": "#B8301A",
+  "k": "#5A1612",
+  "o": "#FF9A3C",
+  "r": "#FF5A1F",
+  "w": "#FFF3B0",
+  "y": "#FFD060"
+ },
+ "poses": {
+  "f0": [
+   ".rwr.",
+   "RoyoR",
+   ".kRk."
+  ],
+  "f1": [
+   ".ryr.",
+   "RyoyR",
+   ".kRk."
+  ]
+ },
+ "layers": [
+  {
+   "name": "art",
+   "z": 0,
+   "origin": [
+    0,
+    0
+   ],
+   "rows": "f0"
+  }
+ ],
+ "frames": [
+  {
+   "name": "f0",
+   "layers": {
+    "art": {
+     "rows": "f0",
+     "dy": 0
+    }
+   }
+  },
+  {
+   "name": "f1",
+   "layers": {
+    "art": {
+     "rows": "f1",
+     "dy": 0
+    }
+   }
+  }
+ ],
+ "clips": {
+  "loop": {
+   "frames": [
+    "f0",
+    "f1"
+   ],
+   "duration_ms": [
+    167,
+    167
+   ],
+   "loop": true
+  }
+ }
+}

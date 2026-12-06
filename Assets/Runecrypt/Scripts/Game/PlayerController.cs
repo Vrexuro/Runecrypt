@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using Runecrypt.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 
 namespace Runecrypt.Game
 {
@@ -42,6 +44,10 @@ namespace Runecrypt.Game
         public event Action Died;
         public PlayerStats Stats { get; } = new PlayerStats();
         public IReadOnlyList<RelicDefinition> Relics => relics;
+        // M3s: dua slot skill senjata (Q/LT, E/LB). Skill baru cukup data + prefab SkillEffect.
+        public SkillLoadout Skills { get; } = new SkillLoadout();
+        // M3s2: pose casting (null pada pemain uji tanpa komponen ini).
+        public PlayerPose Pose { get; private set; }
 
         readonly List<RelicDefinition> relics = new List<RelicDefinition>();
         float speed;
@@ -53,11 +59,22 @@ namespace Runecrypt.Game
         Vector2 aim = Vector2.right;
         Vector2 dashVelocity;
         float dashUntil, invulnerableUntil, blinkUntil;
+        readonly SkillEffect[] held = new SkillEffect[SkillLoadout.Slots];
+        readonly float[] heldSince = new float[SkillLoadout.Slots];
+        readonly bool[] swapLock = new bool[SkillLoadout.Slots];
+        // Titik bidik di dunia: kursor bila arah dari mouse, selain itu sejauh AimReach di depan (spec Efek Skill §5.3).
+        const float AimReach = 4.5f;
+        Vector2 mouseAimPoint;
+        bool aimFromMouse;
+        // Pose mengangkat relic (spec Pickup §5.5): input mati, bisa dilewati setelah jeda singkat.
+        float poseUntil, poseSkippableAt, invulnerableBeforePose;
+        Coroutine widen;
 
         void Awake()
         {
             Instance = this;
             body = GetComponent<Rigidbody2D>();
+            Pose = GetComponent<PlayerPose>();
             cam = Camera.main;
             controls = new RunecryptControls();
             fire = new Cooldown(1f / shotsPerSecond);
@@ -100,12 +117,25 @@ namespace Runecrypt.Game
 
         void Update()
         {
+            if (SlotChooser.IsOpen) return; // waktu berhenti; Q/E milik panel pilih slot (spec Pickup §5.4)
             var g = controls.Gameplay;
+            if (poseUntil > 0f && !InPose) EndPose(); // pose selesai dengan sendirinya: tangan turun
+            if (InPose)
+            {
+                if (AnyButtonPressed(g)) TrySkipPose();
+                if (InPose) return;
+            }
             float now = Time.time;
+
+            // M3s2: skill yang ditahan mengikuti bidikan dan lama tahan terbaru (spec Efek Skill §5.3).
+            for (int i = 0; i < SkillLoadout.Slots; i++)
+                if (held[i] != null) held[i].Hold(Cast(now - heldSince[i]));
 
             Vector2 mouseWorld = cam.ScreenToWorldPoint(g.AimPoint.ReadValue<Vector2>());
             var aimResult = AimSelector.Select(g.AimStick.ReadValue<Vector2>(), g.AimKeys.ReadValue<Vector2>(), mouseWorld, body.position, aim);
             aim = aimResult.Direction;
+            aimFromMouse = aimResult.FromMouse;
+            mouseAimPoint = mouseWorld;
 
             // WasPressedThisFrame: klik singkat yang turun-naik di antara dua frame tetap menembak.
             bool wantFire = aimResult.AutoFire || g.Fire.IsPressed() || g.Fire.WasPressedThisFrame();
@@ -124,10 +154,14 @@ namespace Runecrypt.Game
             if (g.Blaze.WasPressedThisFrame() && blaze.IsReady(now) && blazePrefab != null)
             {
                 blaze.Start(now);
+                if (Pose != null) Pose.Kick(Vector2.zero, 1.5f, 0.15f); // M3s2: memampat, tanpa jeda input
                 var shot = Stats.Shot(fireballPrefab.Defaults);
                 Instantiate(blazePrefab, body.position, Quaternion.identity)
                     .Init(Stats.Get(Stat.BlazeDamage, blazeDamage), blazeRadius, shot.BurnDuration, shot.BurnDamagePerTick);
             }
+
+            ReadSkill(0, g.Skill1, now);
+            ReadSkill(1, g.Skill2, now);
 
             if (g.Dash.WasPressedThisFrame() && dash.IsReady(now))
             {
@@ -155,9 +189,9 @@ namespace Runecrypt.Game
 
         void FixedUpdate()
         {
-            body.linearVelocity = Time.time < dashUntil
+            body.linearVelocity = InPose ? Vector2.zero : Time.time < dashUntil
                 ? dashVelocity
-                : Vector2.ClampMagnitude(controls.Gameplay.Move.ReadValue<Vector2>(), 1f) * speed;
+                : Vector2.ClampMagnitude(controls.Gameplay.Move.ReadValue<Vector2>(), 1f) * speed * MoveMultiplier;
         }
 
         public void TakeHit(HitInfo hit)
@@ -170,6 +204,146 @@ namespace Runecrypt.Game
             FeedbackPlayer.Play(hurtProfile, body.position, hitFlash);
         }
 
+        // ---------- M3s: skill senjata ----------
+        void ReadSkill(int slot, UnityEngine.InputSystem.InputAction action, float now)
+        {
+            if (action.WasPressedThisFrame()) PressSkill(slot, now);
+            if (action.WasReleasedThisFrame()) ReleaseSkill(slot, now);
+        }
+
+        // Gerak dikalikan efek yang sedang ditahan (Busur Arang: 50% saat mengisi).
+        internal float MoveMultiplier
+        {
+            get
+            {
+                float m = 1f;
+                foreach (var fx in held) if (fx != null) m = Mathf.Min(m, fx.MoveMultiplier);
+                return m;
+            }
+        }
+
+        internal bool PressSkill(int slot, float now)
+        {
+            if (Health.IsDead || swapLock[slot] || SlotChooser.IsOpen) return false;
+            if (held[slot] != null || !Skills.IsReady(slot, now)) return false;
+            var prefab = Skills.Get(slot).effectPrefab;
+            if (prefab == null) return false;
+            var go = Instantiate(prefab, body.position, Quaternion.identity);
+            go.SetActive(true);
+            var fx = go.GetComponent<SkillEffect>();
+            if (fx == null) { Destroy(go); return false; }
+            bool isHeld = fx.IsHeld;
+            fx.Begin(Cast(0f));
+            if (isHeld) { held[slot] = fx; heldSince[slot] = now; }
+            else Skills.StartCooldown(slot, now);
+            return true;
+        }
+
+        internal void ReleaseSkill(int slot, float now)
+        {
+            swapLock[slot] = false;
+            var fx = held[slot];
+            held[slot] = null;
+            if (fx == null) return;
+            fx.Release(Cast(now - heldSince[slot]));
+            Skills.StartCooldown(slot, now);
+        }
+
+        // Memasang skill di slot (panel pilih slot). Efek yang sedang ditahan dibatalkan tetapi cooldown-nya tetap
+        // berjalan, dan tombol slot itu baru memakai skill lagi setelah dilepas (spec Skill Senjata §5.2).
+        internal SkillDefinition SwapSkill(int slot, SkillDefinition s, float now)
+        {
+            CancelHeld(slot, now);
+            swapLock[slot] = true;
+            return Skills.Swap(slot, s);
+        }
+
+        // Panel slot dan pose relic mematikan input, jadi lepas tombol tidak tercatat: skill yang ditahan dibatalkan.
+        internal void CancelHeldSkills()
+        {
+            for (int i = 0; i < SkillLoadout.Slots; i++) CancelHeld(i, Time.time);
+        }
+
+        void CancelHeld(int slot, float now)
+        {
+            var fx = held[slot];
+            held[slot] = null;
+            if (fx == null) return;
+            fx.Cancel();
+            Skills.StartCooldown(slot, now);
+        }
+
+        SkillCast Cast(float heldSeconds)
+        {
+            // Skill hanya memakai stat Terbakar dari stat bola api (spec §5.3).
+            var burn = fireballPrefab != null ? Stats.Shot(fireballPrefab.Defaults) : default;
+            return new SkillCast
+            {
+                Caster = this, Origin = body.position, Aim = aim, HeldSeconds = heldSeconds,
+                Target = aimFromMouse ? mouseAimPoint : (Vector2)body.position + aim * AimReach,
+                BurnDuration = fireballPrefab != null ? burn.BurnDuration : 2f,
+                BurnDamagePerTick = fireballPrefab != null ? burn.BurnDamagePerTick : 1f,
+            };
+        }
+
+        // ---------- efek ambil (spec Pickup §5.5) ----------
+        internal bool InPose => Time.time < poseUntil;
+
+        public void BeginPose(float seconds, float skippableAfter)
+        {
+            CancelHeldSkills(); // lepas tombol selama pose tidak tercatat
+            poseUntil = Time.time + seconds;
+            poseSkippableAt = Time.time + skippableAfter;
+            invulnerableBeforePose = invulnerableUntil;
+            invulnerableUntil = Mathf.Max(invulnerableUntil, poseUntil); // tidak dihukum karena input dimatikan
+            if (Pose != null) Pose.SetHand(HandPose.Raised, 1f);
+        }
+
+        internal void TrySkipPose()
+        {
+            if (InPose && Time.time >= poseSkippableAt) EndPose();
+        }
+
+        internal void EndPose()
+        {
+            bool was = poseUntil > 0f;
+            if (Time.time < poseUntil) invulnerableUntil = invulnerableBeforePose; // dilewati: kebal pose ikut berakhir
+            poseUntil = 0f;
+            if (widen != null) { StopCoroutine(widen); widen = null; }
+            RestoreLight();
+            if (was && Pose != null && Array.TrueForAll(held, h => h == null)) Pose.SetHand(HandPose.Hidden, 0f);
+        }
+
+        static bool AnyButtonPressed(RunecryptControls.GameplayActions g) =>
+            (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) || g.Fire.WasPressedThisFrame()
+            || g.Dash.WasPressedThisFrame() || g.Interact.WasPressedThisFrame() || g.Skill1.WasPressedThisFrame()
+            || g.Skill2.WasPressedThisFrame() || g.Blaze.WasPressedThisFrame();
+
+        // Hanya Light2D yang melebar; radius aturan cahaya (LightSourceBehaviour.Radius) tidak berubah.
+        public void WidenLight(float factor, float seconds)
+        {
+            if (lightSource == null || lightSource.GetComponent<Light2D>() == null) return;
+            if (widen != null) StopCoroutine(widen);
+            widen = StartCoroutine(Widen(lightSource.GetComponent<Light2D>(), factor, seconds));
+        }
+
+        System.Collections.IEnumerator Widen(Light2D light, float factor, float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                light.pointLightOuterRadius = lightSource.Radius * (1f + (factor - 1f) * Mathf.Sin(Mathf.PI * t / seconds));
+                yield return null;
+            }
+            widen = null;
+            RestoreLight();
+        }
+
+        void RestoreLight()
+        {
+            var light = lightSource != null ? lightSource.GetComponent<Light2D>() : null;
+            if (light != null) light.pointLightOuterRadius = lightSource.Radius;
+        }
+
         void SetBodyAlpha(float a)
         {
             var c = bodySprite.color;
@@ -178,6 +352,7 @@ namespace Runecrypt.Game
 
         void OnDied()
         {
+            for (int i = 0; i < SkillLoadout.Slots; i++) CancelHeld(i, Time.time);
             if (bodySprite != null) SetBodyAlpha(1f); // Update berhenti setelah ini; jangan tertinggal transparan
             body.linearVelocity = Vector2.zero;
             enabled = false;

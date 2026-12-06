@@ -143,7 +143,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.RelicPickup
   relic: {fileID: 0}
-  pickupProfile: {fileID: 11400000, guid: f5646d1d25ab1f74c9d95cff42c01ffd, type: 2}
+  pickupProfile: {fileID: 11400000, guid: caa8ffb0f44a2cb4799005115e193b39, type: 2}
 --- !u!1 &2514316659641306019
 GameObject:
   m_ObjectHideFlags: 0

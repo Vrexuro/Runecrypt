@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d348b29d74ba134187effbc7f8d9dd2, type: 3}
+  m_Name: RoomPalette
+  m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.RoomPalette
+  floorTiles:
+  - {fileID: 11400000, guid: b2cde9071aa13b54fa182d42e93445e1, type: 2}
+  - {fileID: 11400000, guid: 61f3215e8511c854cb63cdd9e8fbae94, type: 2}
+  - {fileID: 11400000, guid: 65ad58c5b9e3e094da7a79e6fc14a4d9, type: 2}
+  - {fileID: 11400000, guid: 30ef5333f60d53147acfacb7751e674b, type: 2}
+  - {fileID: 11400000, guid: bf359ec563b8164489277bf5502d8a42, type: 2}
+  floorWeights: 0e00000002000000020000000100000001000000
+  wallTile: {fileID: 11400000, guid: 459d012b03fbeb3439208d032691b2f0, type: 2}
+  pillarTile: {fileID: 0}
+  doorBarsSprite: {fileID: 21300000, guid: bedd27088dfc15446af17a975f556219, type: 3}
+  tombstone: {fileID: 2084358442912177000, guid: 047cfa9d3c262cb41ae005efebe90ac9, type: 3}
+  sarcophagus: {fileID: 4252957661868320492, guid: e8fb054233fc89948b477901ac1d043d, type: 3}
+  brazier: {fileID: 7080688376617773692, guid: f3936f9a9961ed946abf06e6e30b3b90, type: 3}
+  urn: {fileID: 6301432394649738036, guid: cf580a4becda6d44a86824b5e9e5cd38, type: 3}
+  frostPuddle: {fileID: 7389842128354570647, guid: c9a32a6d7a58b524e8551927d2fcace7, type: 3}
+  iceCrystal: {fileID: 979014550282514005, guid: def60e71c7c92164887eabb78f528dee, type: 3}
+  lightningPillar: {fileID: 8491835670739496425, guid: 1331346edfa6a5f4caa0e7b161d09308, type: 3}
