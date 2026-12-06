@@ -253,9 +253,9 @@ namespace Runecrypt.Tests
             return script;
         }
 
-        static FloorDirector MakeLit(int depth = 1)
+        static FloorDirector MakeLit(int depth = 1, bool arena = false)
         {
-            var d = Make(configure: f => f.ConfigureIllumination(
+            var d = Make(arena: arena, configure: f => f.ConfigureIllumination(
                 AssetDatabase.LoadAssetAtPath<WallTorch>("Assets/Runecrypt/Prefabs/WallTorch.prefab"),
                 AssetDatabase.LoadAssetAtPath<EmberSpirit>("Assets/Runecrypt/Prefabs/EmberSpirit.prefab"),
                 TestScript(), depth));
@@ -575,6 +575,27 @@ namespace Runecrypt.Tests
             bool same = first == d.CurrentInstance;
             yield return new ExitPlayMode();
             Assert.IsTrue(same, "arena tidak dicetak ulang dua kali");
+        }
+
+        // Review akhir arena: obor dan cahaya ruangan dipasang ulang pada arena, lalu menyala saat arena bersih.
+        [UnityTest]
+        public IEnumerator ArenaSwap_ReattachesIllumination_AndLightsOnClear()
+        {
+            yield return new EnterPlayMode();
+            var d = MakeLit(arena: true);
+            yield return null;
+            var room = FirstOf(d, RoomKind.Enemy);
+            yield return EnterSlotRoom(d, room, 4);
+            var glow = d.IlluminationOf(room);
+            bool onArena = glow != null && glow.transform.parent == d.CurrentInstance.transform;
+            int torches = glow != null ? glow.TorchCount : 0;
+            yield return ClearCurrent(d);
+            yield return Until(() => glow != null && glow.Done, 10f);
+            bool done = glow != null && glow.Done;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(onArena, "illumination menempel pada instance arena yang baru");
+            Assert.AreEqual(4, torches);
+            Assert.IsTrue(done, "arena bersih menjadi terang");
         }
     }
 }

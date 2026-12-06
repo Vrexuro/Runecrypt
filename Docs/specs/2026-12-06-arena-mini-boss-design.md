@@ -25,7 +25,7 @@ Mini boss berbadan besar (Ossuarium berjari-jari 1,1, jadi lebarnya sekitar 2,2 
 - **Kapan ditukar.** Saat pemain tiba di ruang musuh yang belum bersih dan `FloorProgress.PlanNext().MiniBossSlot` bernilai benar, ruang itu dicetak ulang memakai layout arena:
   - sisi pintu yang terbuka tetap sama;
   - obor, bara, dan lampu ruangan dipasang ulang.
-- **Pemilihan arena.** Arena dipilih secara acak dari stream RNG lantai, jadi dengan seed yang sama arenanya juga sama.
+- **Pemilihan arena.** Arena dipilih acak dari stream RNG sendiri bernama `arena`, sehingga stream lain tidak bergeser. Dengan seed yang sama, arenanya juga sama. Arena tidak dicerminkan.
 - **Jenis data.** Arena adalah `RoomLayoutDefinition` dengan jenis baru `RoomKind.Arena`. Dengan begitu tidak ikut kantong layout ruang musuh biasa. Menambah arena cukup dengan file teks dan aset baru, tanpa kode baru.
 - **Aturan celah.** Objek penghalang yang bersentuhan (8 arah) dihitung sebagai satu gugus. Tembok dan pintu dihitung sebagai satu gugus cincin. Jarak Chebyshev antar dua gugus dikurangi 1 harus ≥ 3. Lantai, titik spawn, dan genangan es tidak dihitung sebagai penghalang.
 - **Unsur yang tetap ada di setiap arena:**
