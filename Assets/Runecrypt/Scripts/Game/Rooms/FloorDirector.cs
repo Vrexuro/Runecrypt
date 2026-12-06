@@ -77,6 +77,8 @@ namespace Runecrypt.Game
         public int WavesInRoom => plan != null ? plan.Waves : 0;
         internal int Alive => alive;
         internal IEnumerable<string> LayoutNames => Layout.Rooms.Select(r => layoutNames[r]);
+        internal string LayoutNameOf(FloorRoom r) => layoutNames[r];
+        readonly HashSet<FloorRoom> arenaRooms = new HashSet<FloorRoom>(); // sudah dicetak ulang sebagai arena
         internal IReadOnlyList<Vector2> FallenInRoom => fallen;
         internal RoomIllumination IlluminationOf(FloorRoom r) => illuminations.TryGetValue(r, out var g) ? g : null;
 
@@ -153,16 +155,36 @@ namespace Runecrypt.Game
                     map = def.Map;
                     layoutNames[room] = def.displayName;
                 }
-                var open = Layout.Exits(room).Select(e => e.side).ToList();
-                var origin = new Vector2Int(room.Cell.x * RoomMap.Width, room.Cell.y * RoomMap.Height);
-                var inst = RoomStamper.Stamp(map, palette, origin, transform, $"Room_{room.Cell.x}_{room.Cell.y}_{room.Kind}", open);
-                foreach (var g in inst.Gates) g.PlayerExited += OnGateExited;
-                // Sebelum SetLive(false): obor dan lampu ruangan ikut nonaktif bersama ruangannya.
-                if (room.Kind == RoomKind.Enemy && torchPrefab != null && emberPrefab != null)
-                    illuminations[room] = RoomIllumination.Attach(inst, torchPrefab, emberPrefab, TorchSlots.Pick(map), roomLitProfile);
-                inst.SetLive(false);
-                instances[room] = inst;
+                StampRoom(room, map);
             }
+        }
+
+        RoomInstance StampRoom(FloorRoom room, RoomMap map)
+        {
+            var open = Layout.Exits(room).Select(e => e.side).ToList();
+            var origin = new Vector2Int(room.Cell.x * RoomMap.Width, room.Cell.y * RoomMap.Height);
+            var inst = RoomStamper.Stamp(map, palette, origin, transform, $"Room_{room.Cell.x}_{room.Cell.y}_{room.Kind}", open);
+            foreach (var g in inst.Gates) g.PlayerExited += OnGateExited;
+            // Sebelum SetLive(false): obor dan lampu ruangan ikut nonaktif bersama ruangannya.
+            if (room.Kind == RoomKind.Enemy && torchPrefab != null && emberPrefab != null)
+                illuminations[room] = RoomIllumination.Attach(inst, torchPrefab, emberPrefab, TorchSlots.Pick(map), roomLitProfile);
+            inst.SetLive(false);
+            instances[room] = inst;
+            return inst;
+        }
+
+        // Ruang slot mini boss dicetak ulang dengan arena berceleh lebar (spec arena 2026-12-06) supaya boss besar tidak tersangkut.
+        void SwapToArenaIfMiniBossSlot(FloorRoom room)
+        {
+            if (room.Kind != RoomKind.Enemy || cleared.Contains(room) || arenaRooms.Contains(room)) return;
+            var arenas = layouts.Where(l => l.kind == RoomKind.Arena).ToArray();
+            if (arenas.Length == 0 || !Progress.PlanNext().MiniBossSlot) return;
+            var def = arenas[Run.Random.Stream("arena").Next(arenas.Length)];
+            Destroy(instances[room].gameObject); // illumination anak ruangan, ikut hancur
+            illuminations.Remove(room);
+            StampRoom(room, def.Map);
+            layoutNames[room] = "arena " + def.displayName;
+            arenaRooms.Add(room);
         }
 
         void Start()
@@ -199,6 +221,7 @@ namespace Runecrypt.Game
         {
             PickupFx.ClearAll(); // pose, banner, dan ikon terbang tidak terbawa ke ruangan lain
             if (Current != null) instances[Current].SetLive(false);
+            SwapToArenaIfMiniBossSlot(target);
             Current = target;
             var inst = instances[target];
             inst.SetLive(true);

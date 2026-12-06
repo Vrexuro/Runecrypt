@@ -24,7 +24,7 @@ namespace Runecrypt.Tests
             return d;
         }
 
-        internal static FloorDirector Make(int enemyRooms = 2, float fade = 0.05f, System.Action<FloorDirector> configure = null)
+        internal static FloorDirector Make(int enemyRooms = 2, float fade = 0.05f, System.Action<FloorDirector> configure = null, bool arena = false)
         {
             CryptKitPlayModeTests.MakePlayer(new Vector2(-500f, 0f));
             var template = ProjectilePlayModeTests.MakeEnemy(new Vector2(-900f, 0f), hp: 5f);
@@ -37,7 +37,7 @@ namespace Runecrypt.Tests
                     Def("khusus_awal", RoomKind.Start), Def("khusus_harta", RoomKind.Treasure), Def("khusus_boss", RoomKind.Boss),
                     Def("mudah_kapel_empat_pilar", RoomKind.Enemy), Def("mudah_galeri_nisan", RoomKind.Enemy),
                     Def("sedang_ruang_terbelah", RoomKind.Enemy, RoomTier.Medium),
-                },
+                }.Concat(arena ? new[] { Def("arena_pelataran_anglo", RoomKind.Arena) } : new RoomLayoutDefinition[0]).ToArray(),
                 RoomStamperPlayModeTests.TestPalette(), new List<Enemy> { template },
                 AssetDatabase.FindAssets("t:RelicDefinition").Select(g => AssetDatabase.LoadAssetAtPath<RelicDefinition>(AssetDatabase.GUIDToAssetPath(g))).ToList(),
                 AssetDatabase.FindAssets("t:SkillDefinition").Select(g => AssetDatabase.LoadAssetAtPath<SkillDefinition>(AssetDatabase.GUIDToAssetPath(g))).ToList(),
@@ -494,6 +494,87 @@ namespace Runecrypt.Tests
             Assert.AreEqual(5, cleared, "musuh panggilan tidak menahan ruangan");
             Assert.IsTrue(addsGone, "ikut runtuh");
             Assert.AreEqual(1, fallen, "musuh panggilan tidak menjadi asal bara");
+        }
+
+        // Arena mini boss (spec 2026-12-06): ruang slot mini boss dicetak ulang sebagai arena saat pemain tiba.
+        static IEnumerator EnterSlotRoom(FloorDirector d, FloorRoom room, int cleared)
+        {
+            while (d.Progress.Cleared < cleared) d.Progress.MarkCleared();
+            d.EnterRoom(room, DoorSide.Up);
+            yield return Until(() => d.Current == room && !d.Transitioning);
+        }
+
+        [UnityTest]
+        public IEnumerator MiniBossSlotRoom_UsesArenaLayout()
+        {
+            yield return new EnterPlayMode();
+            var d = Make(arena: true);
+            yield return null;
+            var room = FirstOf(d, RoomKind.Enemy);
+            yield return EnterSlotRoom(d, room, 4);
+            string name = d.LayoutNameOf(room);
+            yield return new ExitPlayMode();
+            StringAssert.StartsWith("arena ", name);
+        }
+
+        [UnityTest]
+        public IEnumerator NormalRoom_KeepsItsLayout()
+        {
+            yield return new EnterPlayMode();
+            var d = Make(arena: true);
+            yield return null;
+            var room = FirstOf(d, RoomKind.Enemy);
+            yield return EnterSlotRoom(d, room, 0);
+            string name = d.LayoutNameOf(room);
+            yield return new ExitPlayMode();
+            Assert.IsFalse(name.StartsWith("arena "), name);
+        }
+
+        [UnityTest]
+        public IEnumerator ArenaSwap_KeepsOpenSidesAndGates()
+        {
+            yield return new EnterPlayMode();
+            var d = Make(arena: true);
+            yield return null;
+            var room = FirstOf(d, RoomKind.Enemy);
+            yield return EnterSlotRoom(d, room, 4);
+            var sides = d.Layout.Exits(room).Select(e => e.side).ToList();
+            int gates = d.CurrentInstance.Gates.Count();
+            bool allPresent = sides.All(s => d.CurrentInstance.Gate(s) != null);
+            yield return new ExitPlayMode();
+            Assert.AreEqual(sides.Count, gates);
+            Assert.IsTrue(allPresent, "setiap sisi exit punya pintu");
+        }
+
+        [UnityTest]
+        public IEnumerator NoArenaLayouts_KeepsOriginalLayout()
+        {
+            yield return new EnterPlayMode();
+            var d = Make();
+            yield return null;
+            var room = FirstOf(d, RoomKind.Enemy);
+            yield return EnterSlotRoom(d, room, 4);
+            string name = d.LayoutNameOf(room);
+            yield return new ExitPlayMode();
+            Assert.IsFalse(name.StartsWith("arena "), name);
+        }
+
+        [UnityTest]
+        public IEnumerator MiniBossSlotRoom_SwapsOnlyOnce()
+        {
+            yield return new EnterPlayMode();
+            var d = Make(arena: true);
+            yield return null;
+            var room = FirstOf(d, RoomKind.Enemy);
+            yield return EnterSlotRoom(d, room, 4);
+            var first = d.CurrentInstance;
+            d.EnterRoom(d.Layout.Start, DoorSide.Up);
+            yield return Until(() => d.Current == d.Layout.Start && !d.Transitioning);
+            d.EnterRoom(room, DoorSide.Up);
+            yield return Until(() => d.Current == room && !d.Transitioning);
+            bool same = first == d.CurrentInstance;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(same, "arena tidak dicetak ulang dua kali");
         }
     }
 }

@@ -42,7 +42,7 @@ namespace Runecrypt.Tests
         {
             var dir = Path.Combine(Application.dataPath, "Runecrypt/Data/Rooms/Maps");
             var files = Directory.GetFiles(dir, "*.txt").Where(f => !Path.GetFileName(f).StartsWith("khusus_")).ToArray();
-            Assert.AreEqual(10, files.Length, "10 arketipe ruang musuh");
+            Assert.AreEqual(13, files.Length, "10 arketipe ruang musuh + 3 arena mini boss");
             int checkedDoors = 0;
             foreach (var file in files)
             {
