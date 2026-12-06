@@ -75,8 +75,7 @@ namespace Runecrypt.EditorTools
                     AssetDatabase.CreateAsset(def, path);
                 }
                 def.map = AssetDatabase.LoadAssetAtPath<TextAsset>(MapsDir + name + ".txt");
-                def.kind = name == "khusus_awal" ? RoomKind.Start : name == "khusus_harta" ? RoomKind.Treasure
-                    : name == "khusus_boss" ? RoomKind.Boss : RoomKind.Enemy;
+                def.kind = RoomLayoutDefinition.KindFromName(name);
                 def.tier = name.StartsWith("sulit_") ? RoomTier.Hard : name.StartsWith("sedang_") ? RoomTier.Medium : RoomTier.Easy;
                 def.displayName = name.Substring(name.IndexOf('_') + 1).Replace('_', ' ');
                 EditorUtility.SetDirty(def);

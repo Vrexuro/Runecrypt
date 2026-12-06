@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Runecrypt.Core
 {
-    public enum RoomKind { Start, Enemy, Treasure, Boss }
+    public enum RoomKind { Start, Enemy, Treasure, Boss, Arena } // Arena: hanya layout pengganti ruang slot mini boss, bukan ruang lantai
 
     [Serializable]
     public class FloorSpec

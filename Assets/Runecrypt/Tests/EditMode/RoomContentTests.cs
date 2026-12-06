@@ -54,6 +54,17 @@ namespace Runecrypt.Tests
             }
         }
 
+        // Arena mini boss: peta berawalan arena_ menjadi layout Arena, bukan ruang musuh (dipakai M4aFloorBuilder).
+        [Test]
+        public void KindFromName_ArenaPrefix_IsArena()
+        {
+            Assert.AreEqual(RoomKind.Arena, RoomLayoutDefinition.KindFromName("arena_pelataran_anglo"));
+            Assert.AreEqual(RoomKind.Boss, RoomLayoutDefinition.KindFromName("khusus_boss"));
+            Assert.AreEqual(RoomKind.Start, RoomLayoutDefinition.KindFromName("khusus_awal"));
+            Assert.AreEqual(RoomKind.Treasure, RoomLayoutDefinition.KindFromName("khusus_harta"));
+            Assert.AreEqual(RoomKind.Enemy, RoomLayoutDefinition.KindFromName("sulit_salib_makam"));
+        }
+
         [Test]
         public void TreasureMap_PedestalTilesAreFloor()
         {
