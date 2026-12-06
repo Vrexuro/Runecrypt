@@ -1,6 +1,6 @@
 # Arena mini boss dan aturan celah 3 petak (desain singkat)
 
-Tanggal: 6 Des 2026. Status: menunggu persetujuan user. Cabang: `feature/m4c-mini-boss`.
+Tanggal: 6 Des 2026. Status: disetujui user 6 Des 2026, diimplementasikan (rencana `Docs/plans/2026-12-06-arena-mini-boss.md`). Cabang: `feature/m4c-mini-boss`.
 
 ## Maksud
 Mini boss berbadan besar (Ossuarium berjari-jari 1,1, jadi lebarnya sekitar 2,2 petak) sering tersangkut di antara makam, pilar, dan tembok. Penyebabnya, mini boss muncul di ruang musuh biasa yang kebetulan menjadi ruang bersih ke-5 atau ke-10, padahal celah di layout biasa hanya 1–2 petak. Permintaan user (6 Des 2026): ruang mini boss dan ruang boss harus punya jarak antar objek yang lebih lebar.
