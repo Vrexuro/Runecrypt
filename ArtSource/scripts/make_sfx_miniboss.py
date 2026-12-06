@@ -95,6 +95,9 @@ def cold_boom():
                (sweep_sine(3200, 1800, 0.4, 0.5) * env(0.4, 0.005, 10), 0.02, 0.15))
 
 
+CC0_OWNED = {"sfx_boss_shed", "sfx_bone_shard", "sfx_staff_swing", "sfx_glass_break", "sfx_snuff_hiss",
+             "sfx_cold_boom"}
+
 SOUNDS = {"sfx_boss_charge": boss_charge, "sfx_boss_shed": boss_shed, "sfx_bone_shard": bone_shard,
           "sfx_boss_banner": boss_banner, "sfx_staff_swing": staff_swing, "sfx_glass_break": glass_break,
           "sfx_snuff_hiss": snuff_hiss, "sfx_cold_boom": cold_boom}
@@ -103,4 +106,6 @@ if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "Assets/Runecrypt/Audio")
     out.mkdir(parents=True, exist_ok=True)
     for name, make in SOUNDS.items():
+        if name in CC0_OWNED:  # sejak 6 Des 2026 dibuat dari rekaman oleh make_sfx_miniboss_cc0.py
+            continue
         save(out, name, make())
