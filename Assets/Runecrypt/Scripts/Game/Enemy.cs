@@ -190,9 +190,19 @@ namespace Runecrypt.Game
             if (go != null && go.activeSelf != shown) go.SetActive(shown);
         }
 
-        public void Blind(float until) => blindUntil = Mathf.Max(blindUntil, until);
+        public void Blind(float until) { if (TakeControl()) blindUntil = Mathf.Max(blindUntil, until); }
         // Stun (GDD §5.4): diam sesaat dan tidak menyerang. Knockback tetap berlaku. Dipakai Ledakan Cahaya (M3).
-        public void Stun(float until) => stunUntil = Mathf.Max(stunUntil, until);
+        public void Stun(float until) { if (TakeControl()) stunUntil = Mathf.Max(stunUntil, until); }
+
+        float controlReadyAt;
+        // Mini boss: stun/buta hanya kena sekali tiap controlCooldown detik; panggilan berulang selama efek berjalan ditolak.
+        bool TakeControl()
+        {
+            if (definition.controlCooldown <= 0f) return true;
+            if (Time.time < controlReadyAt) return false;
+            controlReadyAt = Time.time + definition.controlCooldown;
+            return true;
+        }
 
         void OnCollisionStay2D(Collision2D c)
         {

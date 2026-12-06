@@ -1,4 +1,5 @@
 using System.Collections;
+using Runecrypt.Core;
 using UnityEngine;
 
 namespace Runecrypt.Game
@@ -21,6 +22,8 @@ namespace Runecrypt.Game
         [Tooltip("Getar mata selama telegraph (opsional); tubuh digerakkan fisika.")]
         [SerializeField] Transform shakeVisual;
         [SerializeField] float shakeAmount = 0.06f;
+        [Tooltip("Saat menabrak dinding/benda padat: getar keras, hit-stop, debu dan puing (particlePrefab), dentum.")]
+        [SerializeField] FeedbackProfile impactProfile;
 
         enum Step { None, Telegraph, Roll, Daze }
         Step step;
@@ -33,6 +36,9 @@ namespace Runecrypt.Game
         public bool Dazed => step == Step.Daze;
         // Ossuarium fase 3 menggelinding lebih cepat; lajur ikut memanjang.
         public float SpeedScale { get; set; } = 1f;
+        // Seruduk berturut-turut sebelum pusing (Ossuarium fase 3: 2). Seruduk susulan ditelegraph lebih singkat.
+        public int Chain { get; set; } = 1;
+        [SerializeField] float chainTelegraphScale = 0.6f, chainPause = 0.2f;
         internal bool TelegraphShown => telegraphLine != null && telegraphLine.enabled;
         internal float RollReach => enemy.TopSpeed * rollMultiplier * SpeedScale * maxRoll;
         internal float LaneLength => laneLength;
@@ -57,28 +63,39 @@ namespace Runecrypt.Game
 
         protected override IEnumerator Run()
         {
-            var player = LivePlayer();
-            if (player == null) yield break;
-            dir = ((Vector2)player.transform.position - body.position).normalized;
-            if (dir == Vector2.zero) dir = Vector2.right;
-            step = Step.Telegraph;
-            LayLane();
-            if (shakeVisual != null) { restPos = shakeVisual.localPosition; shaking = true; }
-            float start = Time.time;
-            while (Time.time < start + telegraph)
+            for (int k = 0; k < Mathf.Max(1, Chain); k++)
             {
-                SetFill((Time.time - start) / telegraph);
-                if (shaking) shakeVisual.localPosition = restPos + (Vector3)(Random.insideUnitCircle * shakeAmount);
-                yield return null;
-            }
-            SetFill(1f);
-            StopShake();
+                var player = LivePlayer();
+                if (player == null) yield break;
+                if (k > 0)
+                {
+                    step = Step.Telegraph;
+                    body.linearVelocity = Vector2.zero;
+                    yield return Wait(chainPause);
+                }
+                dir = ((Vector2)player.transform.position - body.position).normalized;
+                if (dir == Vector2.zero) dir = Vector2.right;
+                step = Step.Telegraph;
+                LayLane();
+                if (shakeVisual != null) { restPos = shakeVisual.localPosition; shaking = true; }
+                float length = k == 0 ? telegraph : telegraph * chainTelegraphScale;
+                float start = Time.time;
+                while (Time.time < start + length)
+                {
+                    SetFill((Time.time - start) / length);
+                    if (shaking) shakeVisual.localPosition = restPos + (Vector3)(Random.insideUnitCircle * shakeAmount);
+                    yield return null;
+                }
+                SetFill(1f);
+                StopShake();
 
-            step = Step.Roll;
-            blocked = false;
-            ShowLane(false);
-            float end = Time.time + maxRoll;
-            while (!blocked && Time.time < end) yield return null;
+                step = Step.Roll;
+                blocked = false;
+                ShowLane(false);
+                float end = Time.time + maxRoll;
+                while (!blocked && Time.time < end) yield return null;
+                if (blocked) FeedbackPlayer.Play(impactProfile, body.position + dir * castRadius);
+            }
 
             step = Step.Daze;
             body.linearVelocity = Vector2.zero;

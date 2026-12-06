@@ -133,6 +133,19 @@ namespace Runecrypt.Tests
             Assert.That(laneEndX, Is.InRange(X + 4.2f, X + 4.6f), "lajur berhenti di depan pilar");
         }
 
+        internal static void AssertPattern(SerializedObject brain, string field, int count, int waves, float fan, bool aim, float spin = 0f)
+        {
+            var b = brain.FindProperty(field).objectReferenceValue as RadialBurst;
+            Assert.IsNotNull(b, field);
+            var so = new SerializedObject(b);
+            Assert.AreEqual(count, so.FindProperty("count").intValue, field);
+            Assert.AreEqual(waves, so.FindProperty("waves").intValue, field);
+            Assert.AreEqual(fan, so.FindProperty("fanAngle").floatValue, 1e-4f, field);
+            Assert.AreEqual(aim, so.FindProperty("aimAtPlayer").boolValue, field);
+            Assert.AreEqual(spin, so.FindProperty("spin").floatValue, 1e-4f, field);
+            Assert.IsNotNull(so.FindProperty("shotPrefab").objectReferenceValue, field);
+        }
+
         [Test]
         public void Prefab_ValuesMatchSpec()
         {
@@ -149,11 +162,16 @@ namespace Runecrypt.Tests
             Assert.AreEqual(0.8f, charge.FindProperty("telegraph").floatValue, 1e-4f);
             Assert.AreEqual(1.5f, charge.FindProperty("maxRoll").floatValue, 1e-4f);
             Assert.AreEqual(1f, charge.FindProperty("daze").floatValue, 1e-4f);
-            Assert.AreEqual(3f, charge.FindProperty("cooldown").floatValue, 1e-4f);
+            Assert.AreEqual(1.5f, charge.FindProperty("cooldown").floatValue, 1e-4f, "spike tekanan: jeda seruduk dipendekkan");
             Assert.AreEqual(1f, charge.FindProperty("damage").floatValue, 1e-4f);
-            var burst = new SerializedObject(go.GetComponent<RadialBurst>());
-            Assert.AreEqual(8, burst.FindProperty("count").intValue);
-            Assert.AreEqual(0.5f, burst.FindProperty("telegraph").floatValue, 1e-4f);
+            Assert.AreEqual(5f, enemy.Definition.controlCooldown, 1e-4f, "stun/buta sekali tiap 5 detik");
+            var brain = new SerializedObject(go.GetComponent<OssuariumBrain>());
+            Assert.AreEqual(2, brain.FindProperty("phase3Chain").intValue);
+            Assert.AreEqual(1f, brain.FindProperty("phase3Cooldown").floatValue, 1e-4f);
+            // Serangan jarak jauh (spec addendum 3 Des 2026): kipas serpih, spiral, cincin benturan.
+            AssertPattern(brain, "volley", count: 5, waves: 3, fan: 50f, aim: true);
+            AssertPattern(brain, "spiral", count: 3, waves: 30, fan: 360f, aim: false, spin: 14f);
+            AssertPattern(brain, "impactBurst", count: 12, waves: 1, fan: 360f, aim: false);
             var heart = new SerializedObject(new SerializedObject(boss).FindProperty("heartPrefab").objectReferenceValue);
             Assert.AreEqual(2f, heart.FindProperty("heal").floatValue, 1e-4f, "satu hati penuh");
             Assert.GreaterOrEqual(go.transform.Find("Eyes").GetComponent<SpriteRenderer>().sortingOrder, 9);

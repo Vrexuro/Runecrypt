@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using Runecrypt.Core;
 using Runecrypt.Game;
@@ -32,6 +33,7 @@ namespace Runecrypt.Tests
                 var p = so.FindProperty(field);
                 if (value is float f) p.floatValue = f;
                 else if (value is int i) p.intValue = i;
+                else if (value is bool b) p.boolValue = b;
                 else p.objectReferenceValue = (Object)value;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -183,6 +185,25 @@ namespace Runecrypt.Tests
             Assert.AreEqual(8, shots.Length);
             Assert.AreEqual(8, moving);
             Assert.Less(sum.magnitude, 0.01f, "arah tersebar rata melingkar");
+        }
+
+        // Spike jarak jauh: kipas terarah ke pemain, beberapa gelombang.
+        [UnityTest]
+        public IEnumerator RadialBurst_AimedFan_FiresCountTimesWaves_TowardPlayer()
+        {
+            yield return new EnterPlayMode();
+            var player = Player(new Vector2(X, 10f));
+            var e = ProjectilePlayModeTests.MakeEnemy(new Vector2(X, 0f), 120f);
+            var burst = Add<RadialBurst>(e, ("count", 3), ("waves", 2), ("waveGap", 0.1f), ("fanAngle", 30f), ("aimAtPlayer", true),
+                ("telegraph", 0.1f), ("shotPrefab", ShotTemplate()));
+            burst.Begin(Time.time);
+            yield return FloorDirectorPlayModeTests.Until(() => !burst.Busy, 3f);
+            yield return new WaitForFixedUpdate();
+            var dirs = Object.FindObjectsByType<EnemyShot>(FindObjectsSortMode.None)
+                .Select(s => s.GetComponent<Rigidbody2D>().linearVelocity).Where(v => v.sqrMagnitude > 0.01f).ToList();
+            yield return new ExitPlayMode();
+            Assert.AreEqual(6, dirs.Count, "3 tembakan x 2 gelombang");
+            Assert.IsTrue(dirs.All(v => Vector2.Angle(v, Vector2.up) <= 15.5f), "semua dalam kipas 30 derajat ke arah pemain");
         }
 
         // ---------- Ayunan galah ----------

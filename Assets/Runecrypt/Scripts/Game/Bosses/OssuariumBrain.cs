@@ -18,6 +18,14 @@ namespace Runecrypt.Game
         [SerializeField] GameObject coreLight;
         [SerializeField] float phase3Speed = 1.25f, phase3Cooldown = 2f;
         [SerializeField] FeedbackProfile shedProfile;
+        [Header("Serangan jarak jauh (spike 3 Des 2026): siklus tetap per fase, mudah dipelajari")]
+        [Tooltip("Semburan kipas terbidik; dipakai di semua fase.")]
+        [SerializeField] RadialBurst volley;
+        [Tooltip("Spiral serpih; mulai fase 2.")]
+        [SerializeField] RadialBurst spiral;
+        [Tooltip("Lingkaran serpih saat seruduk berhenti (mulai pusing).")]
+        [SerializeField] RadialBurst impactBurst;
+        [SerializeField] int phase3Chain = 2;
         [Header("Intro: serpih tulang berkumpul")]
         [SerializeField] Sprite shardSprite;
         [SerializeField] int introShards = 14;
@@ -26,18 +34,19 @@ namespace Runecrypt.Game
         MiniBoss boss;
         Enemy enemy;
         ChargeAttack charge;
-        RadialBurst burst;
         SpriteRenderer body;
         Sprite[] currentFrames;
         float speed = 1f;
-        bool burstNext, showingDaze;
+        int cursor;
+        bool showingDaze, wasDazed;
+
+        bool Firing => (volley != null && volley.Busy) || (spiral != null && spiral.Busy) || (impactBurst != null && impactBurst.Busy);
 
         void Awake()
         {
             boss = GetComponent<MiniBoss>();
             enemy = GetComponent<Enemy>();
             charge = GetComponent<ChargeAttack>();
-            burst = GetComponent<RadialBurst>();
             body = GetComponent<SpriteRenderer>();
             if (coreLight != null) coreLight.SetActive(false);
             boss.PhaseEntered += OnPhase;
@@ -51,27 +60,31 @@ namespace Runecrypt.Game
         public Vector2 Steer(in EnemyContext c)
         {
             if (charge.TrySteer(out var d)) return d; // kecepatan gelinding fase 3 ada di charge.SpeedScale
-            if (boss.InIntro || (burst != null && burst.Busy) || !c.PlayerAlive) return Vector2.zero;
+            if (boss.InIntro || Firing || !c.PlayerAlive) return Vector2.zero;
             return c.ChaseDir * speed;
         }
 
         void Update()
         {
             ShowDaze(charge.Dazed);
+            float now = Time.time;
+            // Benturan seruduk memuntahkan serpih ke segala arah.
+            if (charge.Dazed && !wasDazed && impactBurst != null && impactBurst.Ready(now)) impactBurst.Begin(now);
+            wasDazed = charge.Dazed;
             var p = PlayerController.Instance;
             if (!enemy.enabled || boss.InIntro || enemy.IsStunnedOrBlind || p == null || p.Health.IsDead) return;
-            if (charge.Busy || (burst != null && burst.Busy)) return;
-            float now = Time.time;
-            if (burstNext && burst != null && burst.Ready(now))
+            if (charge.Busy || Firing) return;
+            // Fase 1: seruduk → semburan. Fase 2+: seruduk → spiral → semburan.
+            BossAttack next = (cursor % (boss.Phase >= 1 ? 3 : 2)) switch
             {
-                burst.Begin(now);
-                burstNext = false;
-            }
-            else if (charge.Ready(now))
-            {
-                charge.Begin(now);
-                burstNext = boss.Phase >= 1; // fase 2 ke atas: Hujan Serpih di antara seruduk
-            }
+                0 => charge,
+                1 => boss.Phase >= 1 && spiral != null ? spiral : volley,
+                _ => volley,
+            };
+            if (next == null) { cursor++; return; }
+            if (!next.Ready(now)) return;
+            next.Begin(now);
+            cursor++;
         }
 
         void OnPhase(int phase)
@@ -83,6 +96,7 @@ namespace Runecrypt.Game
             if (coreLight != null) coreLight.SetActive(true);
             speed = phase3Speed;
             charge.SpeedScale = phase3Speed;
+            charge.Chain = phase3Chain;
             charge.Cooldown = phase3Cooldown;
         }
 

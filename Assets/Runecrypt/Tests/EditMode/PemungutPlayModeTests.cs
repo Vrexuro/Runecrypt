@@ -189,6 +189,13 @@ namespace Runecrypt.Tests
             Assert.AreEqual(4f, brain.FindProperty("maxRange").floatValue, 1e-4f);
             Assert.AreEqual(10f, brain.FindProperty("snuffInterval").floatValue, 1e-4f);
             Assert.AreEqual(1f, brain.FindProperty("staggerSeconds").floatValue, 1e-4f);
+            Assert.AreEqual(2.5f, lob.FindProperty("cooldown").floatValue, 1e-4f);
+            Assert.AreEqual(1.4f, brain.FindProperty("phase2LobCooldown").floatValue, 1e-4f);
+            Assert.AreEqual(5f, enemy.Definition.controlCooldown, 1e-4f);
+            OssuariumPlayModeTests.AssertPattern(brain, "lanternVolley", count: 3, waves: 2, fan: 24f, aim: true);
+            OssuariumPlayModeTests.AssertPattern(brain, "flameSpiral", count: 4, waves: 24, fan: 360f, aim: false, spin: -11f);
+            var origins = new SerializedObject(brain.FindProperty("lanternVolley").objectReferenceValue).FindProperty("origins");
+            Assert.AreEqual(3, origins.arraySize, "semburan keluar dari ketiga lentera");
             var lanterns = go.GetComponentsInChildren<BreakablePart>(true);
             Assert.AreEqual(3, lanterns.Length, "3 lentera");
             foreach (var l in lanterns)

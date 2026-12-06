@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff2a782adcda6da47b9d91cf4745aa96, type: 3}
+  m_Name: OssuariumImpact
+  m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.FeedbackProfile
+  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  flashAlpha: 0
+  flashDuration: 0
+  hitStop: 0.07
+  shakeTrauma: 0.75
+  particlePrefab: {fileID: 4824951586952654063, guid: e0317a0bf68c94745a9caedc01de9a9d, type: 3}
+  clips:
+  - {fileID: 8300000, guid: d672c1ec0b4ea5344865c0293180eff2, type: 3}
+  volume: 0.8
+  pitchJitter: 0.05

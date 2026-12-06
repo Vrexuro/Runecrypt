@@ -16,6 +16,13 @@ namespace Runecrypt.Game
         [Tooltip("Jarak pusat Pemungut ke pusat sasaran untuk mulai memungut. Anglo padat 0,8 + tubuh r 0,8 → pusat tidak bisa lebih dekat dari ±1,2.")]
         [SerializeField] float snuffReach = 2f, standOff = 1.5f;
         [SerializeField] float staggerSeconds = 1f;
+        [Tooltip("Jeda Nyala Dingin mulai fase 2 (lemparan sudah dipakai sejak fase 1).")]
+        [SerializeField] float phase2LobCooldown = 1.4f;
+        [Header("Serangan jarak jauh (spike 3 Des 2026)")]
+        [Tooltip("Tiap lentera utuh menembakkan kipas terbidik: memecah lentera melemahkan rentetan.")]
+        [SerializeField] RadialBurst lanternVolley;
+        [Tooltip("Pusaran nyala dari tubuh; mulai fase 2.")]
+        [SerializeField] RadialBurst flameSpiral;
         [SerializeField] Enemy summonPrefab;
         [SerializeField] int summonCount = 2;
         [SerializeField] SpriteFlipbook bodyFlipbook;
@@ -31,10 +38,12 @@ namespace Runecrypt.Game
         float nextSnuffAt, staggerUntil, approachUntil = -1f;
         Vector2 snuffAt;
         bool summoned, showingSwing;
+        int cursor;
 
         internal bool Staggered => Time.time < staggerUntil;
         bool Approaching => Time.time < approachUntil;
-        bool Busy => swing.Busy || snuffer.Busy || (lob != null && lob.Busy);
+        bool Busy => swing.Busy || snuffer.Busy || (lob != null && lob.Busy)
+            || (lanternVolley != null && lanternVolley.Busy) || (flameSpiral != null && flameSpiral.Busy);
 
         void Awake()
         {
@@ -90,7 +99,22 @@ namespace Runecrypt.Game
                 swing.Begin(now);
                 FeedbackPlayer.Play(swingProfile, at);
             }
-            else if (boss.Phase >= 1 && lob != null && lob.Ready(now)) lob.Begin(now);
+            else Ranged(now);
+        }
+
+        // Siklus jarak jauh tetap: rentetan lentera → Nyala Dingin (→ pusaran nyala mulai fase 2).
+        void Ranged(float now)
+        {
+            BossAttack next = (cursor % (boss.Phase >= 1 ? 3 : 2)) switch
+            {
+                0 => lanternVolley,
+                1 => lob,
+                _ => flameSpiral,
+            };
+            if (next == null) { cursor++; return; }
+            if (!next.Ready(now)) return;
+            next.Begin(now);
+            cursor++;
         }
 
         void StartSnuff(float now)
@@ -102,6 +126,7 @@ namespace Runecrypt.Game
 
         void OnPhase(int phase)
         {
+            if (lob != null) lob.Cooldown = phase2LobCooldown;
             if (summoned) return;
             summoned = true;
             boss.Summon(summonPrefab, summonCount);
@@ -113,6 +138,8 @@ namespace Runecrypt.Game
             swing.Cancel();
             snuffer.Cancel();
             if (lob != null) lob.Cancel();
+            if (lanternVolley != null) lanternVolley.Cancel();
+            if (flameSpiral != null) flameSpiral.Cancel();
             approachUntil = -1f;
         }
 

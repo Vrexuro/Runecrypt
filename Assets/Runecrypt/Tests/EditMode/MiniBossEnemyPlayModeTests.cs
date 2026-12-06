@@ -32,6 +32,24 @@ namespace Runecrypt.Tests
             Assert.AreEqual(0, damaged);
         }
 
+        // Spike tanpa stun-lock: stun/buta kedua dalam jendela controlCooldown ditolak.
+        [UnityTest]
+        public IEnumerator ControlCooldown_SecondStunInWindow_Ignored()
+        {
+            yield return new EnterPlayMode();
+            var boss = ProjectilePlayModeTests.MakeEnemy(new Vector2(X, 0f), 12f);
+            boss.Definition.controlCooldown = 5f;
+            var plain = ProjectilePlayModeTests.MakeEnemy(new Vector2(X, 5f), 12f);
+            foreach (var e in new[] { boss, plain }) e.Stun(Time.time + 0.1f);
+            float end = Time.realtimeSinceStartup + 0.25f;
+            while (Time.realtimeSinceStartup < end) yield return null;
+            foreach (var e in new[] { boss, plain }) e.Stun(Time.time + 2f);
+            bool bossStunned = boss.IsStunnedOrBlind, plainStunned = plain.IsStunnedOrBlind;
+            yield return new ExitPlayMode();
+            Assert.IsFalse(bossStunned, "stun kedua dalam 5 detik ditolak");
+            Assert.IsTrue(plainStunned, "musuh biasa tetap bisa di-stun ulang");
+        }
+
         [UnityTest]
         public IEnumerator IgnoresKnockback_VelocityUnchanged()
         {
