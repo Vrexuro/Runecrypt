@@ -40,7 +40,7 @@ namespace Runecrypt.Tests
             foreach (var file in Files())
             {
                 string name = Path.GetFileNameWithoutExtension(file);
-                if (name.StartsWith("khusus_")) continue;
+                if (name.StartsWith("khusus_") || name.StartsWith("arena_")) continue; // arena: aturan celah sendiri (RoomClearanceTests)
                 var map = RoomMap.Parse(File.ReadAllText(file));
                 int urns = 0, pillars = 0;
                 for (int y = 0; y < RoomMap.Height; y++)
