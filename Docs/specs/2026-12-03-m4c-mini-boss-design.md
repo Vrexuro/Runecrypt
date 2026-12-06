@@ -148,3 +148,39 @@ Sosok berjubah tinggi, mata merah di dalam tudung, galah berkait dengan **3 lent
 - **Ancang-ancang tubuh:** mata bergetar selama telegraph, memakai cara yang sama dengan Hujan Serpih.
 - **Test:** panjang lajur tidak melebihi jarak gelinding dan berhenti di depan pilar; isi bertambah dari dekat 0 ke penuh selama telegraph.
 - **Di luar cakupan:** busur ayunan dan lingkaran Nyala Dingin Pemungut tetap seperti sekarang. Keduanya bisa memakai bahasa isian yang sama di putaran polish berikutnya.
+
+## Addendum 4–6 Des 2026: tekanan, serangan jarak jauh, efek, dan SFX (hasil playtest)
+
+**Masalah dari playtest user:** kedua mini boss kurang menantang dan jarang mengancam. Ada dua penyebab:
+- jeda antar-serangan terlalu panjang;
+- serangan bos jarak dekat, padahal pemain menyerang dari jauh (Pemungut hampir tidak pernah mengayun, karena ia menjaga jarak 2–4 tile sedangkan ayunannya hanya 1,8 tile).
+
+Ketiga perubahan di bawah dicoba dulu sebagai spike, lalu disetujui user:
+
+- **Tekanan.**
+  - Jeda seruduk 3 → 1,5 detik (fase 3: 1 detik).
+  - Fase 3 Ossuarium menyeruduk beruntun 2 kali.
+  - Stun atau Buta hanya kena sekali setiap 5 detik (`EnemyDefinition.controlCooldown`).
+- **Serangan jarak jauh.**
+  - `RadialBurst` kini berbasis data: kipas atau cincin (`fanAngle`), arah ke pemain (`aimAtPlayer`), beberapa gelombang (`waves`, `waveGap`), putaran per gelombang (`spin`), dan titik asal (`origins`). Titik asal yang `BreakablePart`-nya pecah dilewati.
+  - Ossuarium: Semburan Serpih, Spiral Tulang, dan cincin 12 serpih saat seruduk menabrak.
+  - Pemungut: Rentetan Lentera (dari setiap lentera utuh), Nyala Dingin sejak fase 1, dan Pusaran Nyala di fase 2.
+  - Rincian angka ada di GDD §6.5.
+- **Efek.**
+  - Profil umpan balik untuk muatan, tembakan, pembuka, dan benturan dinding.
+  - Sinar muatan dan rune lantai.
+  - Gelombang kejut (`ExpandFade`), kepulan, percikan, dan retakan lantai.
+  - Peluru berputar dan berjejak, dengan cahaya biasa (bukan cahaya aturan).
+- **SFX.** Hasil sintesis ditolak user karena terdengar buatan, lalu diganti potongan rekaman CC0 lewat `ArtSource/scripts/make_sfx_miniboss_cc0.py`.
+- **Dihapus:** ArcSwing sapuan yang sempat ditambahkan di spike pertama.
+
+**Test:**
+- `Prefab_ValuesMatchSpec` (Ossuarium dan Pemungut) memeriksa angka dan pola baru.
+- `RadialBurst_AimedFan_FiresCountTimesWaves_TowardPlayer` memeriksa kipas yang diarahkan ke pemain.
+- `ControlCooldown_SecondStunInWindow_Ignored` memeriksa jeda kebal stun.
+- Test ini ditulis setelah spike. Test jeda kebal stun sudah dibuktikan bisa gagal dengan mematikan aturannya sementara.
+
+**Risiko yang belum diukur:**
+- FPS saat banyak bara bercahaya di layar.
+- Guncangan layar yang beruntun selama spiral.
+- Ossuarium yang terpojok masih bisa menyeruduk ke penghalang berulang kali.
