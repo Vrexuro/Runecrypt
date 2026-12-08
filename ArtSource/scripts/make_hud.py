@@ -90,6 +90,41 @@ def pickup_heart(pulse):
     return img
 
 
+# Ikon Peta Lentera 5x5 (spec 2026-12-08 §5.3). Tengkorak dan bingkai segel putih, diwarnai lewat Image.color.
+CHEST = ["01110", "11111", "10101", "11111", "11111"]
+SKULL = ["01110", "11111", "10101", "01110", "01010"]
+CROWN = ["10101", "10101", "11111", "11111", "01110"]
+
+
+def icon(rows, color):
+    img = Image.new("RGBA", (5, 5), (0, 0, 0, 0))
+    rgb = Image.new("RGB", (1, 1), color).getpixel((0, 0))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch == "1":
+                img.putpixel((x, y), rgb + (255,))
+    return img
+
+
+def seal_frame(w, h):
+    """Bingkai 1 px putus-putus selang-seling, putih."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    for x in range(w):
+        for y in (0, h - 1):
+            if (x + y) % 2 == 0:
+                img.putpixel((x, y), (255, 255, 255, 255))
+    for y in range(h):
+        for x in (0, w - 1):
+            if (x + y) % 2 == 0:
+                img.putpixel((x, y), (255, 255, 255, 255))
+    return img
+
+
+icon(CHEST, YELLOW).save(OUT / "hud_map_chest.png")
+icon(SKULL, "#FFFFFF").save(OUT / "hud_map_skull.png")
+icon(CROWN, "#D9D1BD").save(OUT / "hud_map_crown.png")
+seal_frame(12, 7).save(OUT / "hud_map_seal_s.png")
+seal_frame(24, 15).save(OUT / "hud_map_seal_l.png")
 pickup_heart(False).save(OUT / "pickup_heart_0.png")
 pickup_heart(True).save(OUT / "pickup_heart_1.png")
 heart(True, True).save(OUT / "hud_heart_full.png")
@@ -97,5 +132,6 @@ heart(True, False).save(OUT / "hud_heart_half.png")
 heart(False, False).save(OUT / "hud_heart_empty.png")
 frame().save(OUT / "hud_slot_frame.png")
 Image.new("RGBA", (4, 4), (255, 255, 255, 255)).save(OUT / "hud_pixel.png")
-assert all((OUT / f).exists() for f in ("hud_heart_full.png", "hud_slot_frame.png", "hud_pixel.png"))
+assert all((OUT / f).exists() for f in ("hud_heart_full.png", "hud_slot_frame.png", "hud_pixel.png", "hud_map_chest.png",
+                                       "hud_map_skull.png", "hud_map_crown.png", "hud_map_seal_s.png", "hud_map_seal_l.png"))
 print("HUD sprites ->", OUT)

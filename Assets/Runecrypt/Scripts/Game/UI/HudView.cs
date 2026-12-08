@@ -11,6 +11,7 @@ namespace Runecrypt.Game
     public class HudView : MonoBehaviour
     {
         [SerializeField] Sprite heartFull, heartHalf, heartEmpty, slotFrame, pixel;
+        [SerializeField] Sprite mapChest, mapSkull, mapCrown, mapSealSmall, mapSealLarge; // Peta Lentera
         [SerializeField] float bannerSeconds = 1.5f, bannerFade = 0.5f;
 
         static readonly Color Gold = Hex("#FFCC66"), Purple = Hex("#544280"), Red = Hex("#E0474C"), Bone = Hex("#D9D1BD");
