@@ -203,6 +203,16 @@ namespace Runecrypt.Game
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Map"",
+                    ""type"": ""Button"",
+                    ""id"": ""661fed6f-e02d-4731-9f8d-420d8f9ef791"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -502,6 +512,28 @@ namespace Runecrypt.Game
                     ""action"": ""Interact"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""da96e78f-a8e2-4529-9de2-f6de878c64db"",
+                    ""path"": ""<Keyboard>/tab"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""KeyboardMouse"",
+                    ""action"": ""Map"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""495073c7-436e-4f69-ad9b-f0868a2563ee"",
+                    ""path"": ""<Gamepad>/select"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Gamepad"",
+                    ""action"": ""Map"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -549,6 +581,7 @@ namespace Runecrypt.Game
             m_Gameplay_Skill1 = m_Gameplay.FindAction("Skill1", throwIfNotFound: true);
             m_Gameplay_Skill2 = m_Gameplay.FindAction("Skill2", throwIfNotFound: true);
             m_Gameplay_Interact = m_Gameplay.FindAction("Interact", throwIfNotFound: true);
+            m_Gameplay_Map = m_Gameplay.FindAction("Map", throwIfNotFound: true);
         }
 
         ~@RunecryptControls()
@@ -640,6 +673,7 @@ namespace Runecrypt.Game
         private readonly InputAction m_Gameplay_Skill1;
         private readonly InputAction m_Gameplay_Skill2;
         private readonly InputAction m_Gameplay_Interact;
+        private readonly InputAction m_Gameplay_Map;
         /// <summary>
         /// Provides access to input actions defined in input action map "Gameplay".
         /// </summary>
@@ -695,6 +729,10 @@ namespace Runecrypt.Game
             /// Provides access to the underlying input action "Gameplay/Interact".
             /// </summary>
             public InputAction @Interact => m_Wrapper.m_Gameplay_Interact;
+            /// <summary>
+            /// Provides access to the underlying input action "Gameplay/Map".
+            /// </summary>
+            public InputAction @Map => m_Wrapper.m_Gameplay_Map;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -754,6 +792,9 @@ namespace Runecrypt.Game
                 @Interact.started += instance.OnInteract;
                 @Interact.performed += instance.OnInteract;
                 @Interact.canceled += instance.OnInteract;
+                @Map.started += instance.OnMap;
+                @Map.performed += instance.OnMap;
+                @Map.canceled += instance.OnMap;
             }
 
             /// <summary>
@@ -798,6 +839,9 @@ namespace Runecrypt.Game
                 @Interact.started -= instance.OnInteract;
                 @Interact.performed -= instance.OnInteract;
                 @Interact.canceled -= instance.OnInteract;
+                @Map.started -= instance.OnMap;
+                @Map.performed -= instance.OnMap;
+                @Map.canceled -= instance.OnMap;
             }
 
             /// <summary>
@@ -941,6 +985,13 @@ namespace Runecrypt.Game
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnInteract(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Map" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnMap(InputAction.CallbackContext context);
         }
     }
 }

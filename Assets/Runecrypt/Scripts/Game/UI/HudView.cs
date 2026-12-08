@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Runecrypt.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Runecrypt.Game
@@ -36,6 +37,15 @@ namespace Runecrypt.Game
 
         public static HudView Instance { get; private set; }
         internal FloorMapView Minimap { get; private set; }
+        internal FloorMapView FullMap { get; private set; }
+        internal bool FullMapShown => fullMapRoot != null && fullMapRoot.activeSelf;
+        // Pengganti tombol untuk test; tombol asli dibaca dari action Map setiap frame.
+        internal void SetMapHeld(bool held) => mapHeldByTest = held;
+
+        RunecryptControls controls;
+        GameObject minimapPlate, fullMapRoot;
+        Text fullMapInfo;
+        bool mapHeldByTest, mapFromGamepad;
 
         public string BannerText => banner.text;
         public float BannerAlpha => bannerGroup.alpha;
@@ -54,6 +64,7 @@ namespace Runecrypt.Game
         void Awake()
         {
             Instance = this;
+            controls = new RunecryptControls();
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var canvas = gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -144,11 +155,16 @@ namespace Runecrypt.Game
             director.RoomCleared += OnRoomCleared;
             minimap = new MinimapModel(director.Layout);
             BuildMinimap(director.Layout);
+            BuildFullMap(director.Layout);
             if (director.Current != null) OnRoomEntered(director.Current);
         }
 
+        void OnEnable() => controls.Enable();
+        void OnDisable() => controls.Disable();
+
         void OnDestroy()
         {
+            controls.Dispose();
             if (Instance == this) Instance = null;
             if (director == null) return;
             director.WaveStarted -= ShowBanner;
@@ -168,6 +184,7 @@ namespace Runecrypt.Game
             if (boss != null) SetBossRatio(boss.Enemy.HpRatio);
             if (Minimap != null && player != null && director.CurrentInstance != null)
                 Minimap.SetPlayer(director.Current, player.transform.position, director.CurrentInstance.WorldRect);
+            UpdateFullMap();
         }
 
         void UpdateHearts()
@@ -320,11 +337,52 @@ namespace Runecrypt.Game
             Minimap.Rect.anchoredPosition = Vector2.zero;
             plate.rectTransform.sizeDelta = Minimap.Rect.sizeDelta + new Vector2(8f, 8f);
             inner.rectTransform.sizeDelta = Minimap.Rect.sizeDelta + new Vector2(6f, 6f);
+            minimapPlate = plate.gameObject;
+        }
+
+        // Peta penuh (spec 2026-12-08 §5.5): overlay tengah selama Tab/View ditahan; permainan tetap berjalan.
+        void BuildFullMap(FloorLayout layout)
+        {
+            var shade = Image("FullMap", root, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, pixel);
+            shade.rectTransform.anchorMin = Vector2.zero;
+            shade.rectTransform.anchorMax = Vector2.one;
+            shade.color = new Color(0f, 0f, 0f, 0.7f);
+            fullMapRoot = shade.gameObject;
+            FullMap = FloorMapView.Create(shade.rectTransform, "Map", layout, new Vector2Int(24, 15), 8, MapSprites(mapSealLarge));
+            FullMap.Rect.anchorMin = FullMap.Rect.anchorMax = FullMap.Rect.pivot = new Vector2(0.5f, 0.5f);
+            FullMap.Rect.anchoredPosition = new Vector2(0f, 8f);
+            var plate = Image("Plate", shade.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), FullMap.Rect.sizeDelta + new Vector2(18f, 38f), pixel);
+            plate.color = Hex("#3A2F55");
+            var inner = Image("Inner", plate.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, plate.rectTransform.sizeDelta - new Vector2(2f, 2f), pixel);
+            inner.color = Hex("#0E0C16");
+            plate.transform.SetAsFirstSibling(); // pelat di bawah peta
+            fullMapInfo = Label("Info", shade.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -FullMap.Rect.sizeDelta.y / 2f - 4f), 8, TextAnchor.UpperCenter);
+            fullMapInfo.rectTransform.sizeDelta = new Vector2(240f, 14f);
+            fullMapInfo.color = Bone;
+            fullMapRoot.SetActive(false);
+        }
+
+        void UpdateFullMap()
+        {
+            if (fullMapRoot == null) return;
+            var map = controls.Gameplay.Map;
+            if (map.activeControl != null) mapFromGamepad = map.activeControl.device is Gamepad;
+            bool open = (mapHeldByTest || map.IsPressed()) && !GamePause.IsPaused && !director.Transitioning;
+            if (fullMapRoot.activeSelf != open) fullMapRoot.SetActive(open);
+            minimapPlate.SetActive(!open);
+            if (!open) return;
+            fullMapInfo.text = $"Ruang {director.Progress.RoomNumber}/{director.Progress.EnemyRooms} · lepas {(mapFromGamepad ? "View" : "Tab")} untuk menutup";
+            if (player != null && director.CurrentInstance != null)
+                FullMap.SetPlayer(director.Current, player.transform.position, director.CurrentInstance.WorldRect);
         }
 
         MapSprites MapSprites(Sprite seal) => new MapSprites { pixel = pixel, chest = mapChest, skull = mapSkull, crown = mapCrown, seal = seal };
 
-        void RefreshMap() => Minimap?.Refresh(minimap, director.Progress.BossUnlocked);
+        void RefreshMap()
+        {
+            Minimap?.Refresh(minimap, director.Progress.BossUnlocked);
+            FullMap?.Refresh(minimap, director.Progress.BossUnlocked);
+        }
 
         void OnRoomEntered(FloorRoom room)
         {

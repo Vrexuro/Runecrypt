@@ -35,6 +35,15 @@ namespace Runecrypt.EditorTools
             GoToEnemyRoom();
         }
 
+        // Peta Lentera: buka/tutup peta penuh seolah Tab ditahan, untuk screenshot tanpa keyboard.
+        static bool mapHeld;
+        [MenuItem(Root + "Tahan atau Lepas Peta Penuh")]
+        static void ToggleFullMap()
+        {
+            mapHeld = !mapHeld;
+            HudView.Instance.SetMapHeld(mapHeld);
+        }
+
         [MenuItem(Root + "Kalahkan Musuh Hidup")]
         static void KillAlive()
         {

@@ -194,5 +194,69 @@ namespace Runecrypt.Tests
             yield return new ExitPlayMode();
             Assert.AreEqual(MapIcon.MiniBoss, icon);
         }
+
+        // ---------- Peta Lentera Task 5: peta penuh (spec 2026-12-08 §5.5) ----------
+        [UnityTest]
+        public IEnumerator FullMap_ShowsWhileHeld_GameKeepsRunning()
+        {
+            yield return new EnterPlayMode();
+            HudView hud = null;
+            yield return Floor((fd, h) => hud = h);
+            hud.SetMapHeld(true);
+            yield return null;
+            bool shown = hud.FullMapShown, miniOn = hud.Minimap.gameObject.activeInHierarchy;
+            float scale = Time.timeScale;
+            hud.SetMapHeld(false);
+            yield return null;
+            bool shownAfter = hud.FullMapShown, miniAfter = hud.Minimap.gameObject.activeInHierarchy;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(shown, "peta penuh tampil saat ditahan");
+            Assert.IsFalse(miniOn, "minimap disembunyikan");
+            Assert.AreEqual(1f, scale, 1e-4f, "permainan tidak dijeda");
+            Assert.IsFalse(shownAfter);
+            Assert.IsTrue(miniAfter);
+        }
+
+        [UnityTest]
+        public IEnumerator FullMap_RefreshesWhileOpen()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            hud.SetMapHeld(true);
+            var room = FloorDirectorPlayModeTests.FirstOf(d, RoomKind.Enemy);
+            d.EnterRoom(room, DoorSide.Up);
+            yield return FloorDirectorPlayModeTests.Until(() => d.Current == room && !d.Transitioning);
+            yield return FloorDirectorPlayModeTests.ClearCurrent(d);
+            yield return null;
+            bool shown = hud.FullMapShown;
+            Color cell = hud.FullMap.CellColor(room), frame = hud.FullMap.FrameColor(room);
+            yield return new ExitPlayMode();
+            Assert.IsTrue(shown);
+            AssertColor("#B9874A", cell, "peta penuh ikut menyala");
+            AssertColor("#FFCC66", frame, "peta penuh ikut pindah ruang saat ini");
+        }
+
+        [UnityTest]
+        public IEnumerator FullMap_BlockedWhilePausedOrTransitioning()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            hud.SetMapHeld(true);
+            GamePause.IsPaused = true;
+            yield return null;
+            bool whilePaused = hud.FullMapShown;
+            GamePause.IsPaused = false;
+            d.EnterRoom(FloorDirectorPlayModeTests.FirstOf(d, RoomKind.Enemy), DoorSide.Up);
+            yield return FloorDirectorPlayModeTests.Until(() => d.Transitioning, 2f);
+            yield return null;
+            bool sawMoving = d.Transitioning, whileMoving = hud.FullMapShown;
+            yield return new ExitPlayMode();
+            GamePause.IsPaused = false;
+            Assert.IsFalse(whilePaused, "tidak terbuka saat layar Tumbang");
+            Assert.IsTrue(sawMoving, "transisi teramati");
+            Assert.IsFalse(whileMoving, "tidak terbuka saat transisi ruangan");
+        }
     }
 }
