@@ -5,21 +5,22 @@ using UnityEngine.UI;
 
 namespace Runecrypt.Game
 {
-    public struct MapSprites { public Sprite pixel, chest, skull, crown, seal; }
+    public struct MapSprites { public Sprite pixel, frame, chest, skull, crown, seal; }
 
     // Peta Lentera (spec 2026-12-08 §5): satu kotak per ruangan, sambungan pintu, ikon, dan titik pemain.
     // Dipakai dua kali oleh HudView: minimap (12x7) dan peta penuh (24x15).
+    // Tanpa latar (spec 2026-12-09): kotak berlubang, semua elemen bertepi gelap 1 px supaya terbaca di atas lantai.
     public class FloorMapView : MonoBehaviour
     {
-        static readonly Color Plate = Hex("#0E0C16"), SeenLine = Hex("#8C7AC0"), VisitFill = Hex("#1C1828"), Ember = Hex("#E07A3A"),
+        static readonly Color Ink = Hex("#07060B"), SeenLine = Hex("#8C7AC0"), VisitFill = Hex("#1C1828"), Ember = Hex("#E07A3A"),
             LitFill = Hex("#B9874A"), LitEdge = Hex("#F2C27A"), Gold = Hex("#FFCC66"), Red = Hex("#E0474C"), Bone = Hex("#D9D1BD"),
             SealDimCol = Hex("#6E2A30");
         static readonly Vector2Int Dot = new Vector2Int(2, 2);
 
-        class Cell { public Image frame, fill, seal, icon; }
+        class Cell { public Image ink, frame, fill, seal, icon; }
 
         readonly Dictionary<FloorRoom, Cell> cells = new Dictionary<FloorRoom, Cell>();
-        readonly List<(FloorRoom a, FloorRoom b, Image img)> links = new List<(FloorRoom, FloorRoom, Image)>();
+        readonly List<(FloorRoom a, FloorRoom b, Image img, Image ink)> links = new List<(FloorRoom, FloorRoom, Image, Image)>();
         readonly Dictionary<FloorRoom, MapIcon> icons = new Dictionary<FloorRoom, MapIcon>();
         Vector2Int cellSize;
         int gap;
@@ -46,7 +47,8 @@ namespace Runecrypt.Game
             foreach (var r in layout.Rooms) size = Mathf.Max(size, Mathf.Max(r.Cell.x, r.Cell.y) + 1);
             Rect.sizeDelta = new Vector2(size * (cell.x + gap) - gap, size * (cell.y + gap) - gap);
 
-            // Sambungan lebih dulu supaya tergambar di bawah kotak.
+            // Sambungan lebih dulu supaya tergambar di bawah kotak; semua tepi gelap garis di bawah semua garis.
+            var segs = new List<(FloorRoom a, FloorRoom b, Vector2 pos, Vector2 size, Vector2 pad)>();
             foreach (var r in layout.Rooms)
                 foreach (var (_, o) in layout.Exits(r))
                 {
@@ -54,15 +56,25 @@ namespace Runecrypt.Game
                     bool horizontal = o.Cell.x != r.Cell.x;
                     var p = Origin(r);
                     var pos = horizontal ? new Vector2(p.x + cell.x, p.y + cell.y / 2 - 1) : new Vector2(p.x + cell.x / 2 - 1, p.y + cell.y);
-                    links.Add((r, o, Img("Link", Rect, pos, horizontal ? new Vector2(gap, 2) : new Vector2(2, gap), s.pixel)));
+                    segs.Add((r, o, pos, horizontal ? new Vector2(gap, 2) : new Vector2(2, gap), horizontal ? new Vector2(0, 1) : new Vector2(1, 0)));
                 }
+            var inks = new List<Image>();
+            foreach (var g in segs)
+            {
+                var ink = Img("LinkInk", Rect, g.pos - g.pad, g.size + g.pad * 2, s.pixel);
+                ink.color = Ink;
+                inks.Add(ink);
+            }
+            for (int i = 0; i < segs.Count; i++)
+                links.Add((segs[i].a, segs[i].b, Img("Link", Rect, segs[i].pos, segs[i].size, s.pixel), inks[i]));
             foreach (var r in layout.Rooms)
             {
                 var p = Origin(r);
                 var c = new Cell
                 {
-                    frame = Img("Frame", Rect, p, cell, s.pixel),
+                    ink = Sliced(Img("Ink", Rect, p - Vector2.one, cell + Vector2Int.one * 2, s.frame)),
                     fill = Img("Fill", Rect, p + Vector2.one, cell - Vector2Int.one * 2, s.pixel),
+                    frame = Sliced(Img("Frame", Rect, p, cell, s.frame)),
                     seal = Img("Seal", Rect, p, cell, s.seal),
                     icon = Img("Icon", Rect, p + new Vector2((cell.x - 5) / 2, (cell.y - 5) / 2), new Vector2(5, 5), null),
                 };
@@ -79,9 +91,9 @@ namespace Runecrypt.Game
 
         public void Refresh(MinimapModel model, bool bossUnlocked)
         {
-            foreach (var (a, b, img) in links)
+            foreach (var (a, b, img, ink) in links)
             {
-                img.enabled = model.ShowLink(a, b);
+                img.enabled = ink.enabled = model.ShowLink(a, b);
                 img.color = model.LinkLit(a, b) ? LitFill : SeenLine;
             }
             foreach (var kv in cells)
@@ -91,8 +103,9 @@ namespace Runecrypt.Game
                 var icon = model.IconOf(r, bossUnlocked);
                 icons[r] = icon;
                 bool box = state != MapCellState.Hidden;
-                c.frame.enabled = c.fill.enabled = box;
-                c.fill.color = state == MapCellState.Cleared ? LitFill : state == MapCellState.Visited ? VisitFill : Plate;
+                c.ink.enabled = c.frame.enabled = c.fill.enabled = box;
+                c.ink.color = Ink;
+                c.fill.color = state == MapCellState.Cleared ? LitFill : state == MapCellState.Visited ? VisitFill : Color.clear; // terlihat = berlubang
                 c.frame.color = model.IsCurrent(r) ? Gold
                     : state == MapCellState.Cleared ? LitEdge : state == MapCellState.Visited ? Ember : SeenLine;
                 c.seal.enabled = icon == MapIcon.SealDim;
@@ -114,6 +127,12 @@ namespace Runecrypt.Game
 
         internal Color CellColor(FloorRoom r) => cells[r].fill.color;
         internal Color FrameColor(FloorRoom r) => cells[r].frame.color;
+        internal bool InkShown(FloorRoom r) => cells[r].ink.enabled;
+        internal bool LinkInkShown(FloorRoom a, FloorRoom b)
+        {
+            foreach (var l in links) if ((l.a == a && l.b == b) || (l.a == b && l.b == a)) return l.ink.enabled;
+            return false;
+        }
         internal MapIcon ShownIcon(FloorRoom r) => icons.TryGetValue(r, out var i) ? i : MapIcon.None;
 
         void Update()
@@ -136,6 +155,8 @@ namespace Runecrypt.Game
             img.raycastTarget = false;
             return img;
         }
+
+        static Image Sliced(Image img) { img.type = Image.Type.Sliced; return img; }
 
         static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.magenta;
     }

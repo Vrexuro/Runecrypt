@@ -43,7 +43,7 @@ namespace Runecrypt.Game
         internal void SetMapHeld(bool held) => mapHeldByTest = held;
 
         RunecryptControls controls;
-        GameObject minimapPlate, fullMapRoot;
+        GameObject fullMapRoot;
         Text fullMapInfo;
         bool mapHeldByTest, mapFromGamepad;
 
@@ -325,40 +325,30 @@ namespace Runecrypt.Game
             if (rt != null) Destroy(rt.gameObject);
         }
 
-        // Peta Lentera (spec 2026-12-08 §5.4): minimap kanan atas di atas pelat gelap berbingkai.
+        // Peta Lentera (spec 2026-12-08 §5.4, 2026-12-09): minimap kanan atas, tanpa pelat supaya musuh di belakangnya tetap terlihat.
         void BuildMinimap(FloorLayout layout)
         {
-            var plate = Image("MinimapPlate", root, new Vector2(1f, 1f), new Vector2(-4f, -4f), Vector2.zero, pixel);
-            plate.color = Hex("#3A2F55");
-            var inner = Image("Inner", plate.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, pixel);
-            inner.color = Hex("#0E0C16");
-            Minimap = FloorMapView.Create(plate.rectTransform, "Minimap", layout, new Vector2Int(12, 7), 3, MapSprites(mapSealSmall));
-            Minimap.Rect.anchorMin = Minimap.Rect.anchorMax = Minimap.Rect.pivot = new Vector2(0.5f, 0.5f);
-            Minimap.Rect.anchoredPosition = Vector2.zero;
-            plate.rectTransform.sizeDelta = Minimap.Rect.sizeDelta + new Vector2(8f, 8f);
-            inner.rectTransform.sizeDelta = Minimap.Rect.sizeDelta + new Vector2(6f, 6f);
-            minimapPlate = plate.gameObject;
+            Minimap = FloorMapView.Create(root, "Minimap", layout, new Vector2Int(12, 7), 3, MapSprites(mapSealSmall));
+            Minimap.Rect.anchorMin = Minimap.Rect.anchorMax = Minimap.Rect.pivot = new Vector2(1f, 1f);
+            Minimap.Rect.anchoredPosition = new Vector2(-4f, -4f);
         }
 
-        // Peta penuh (spec 2026-12-08 §5.5): overlay tengah selama Tab/View ditahan; permainan tetap berjalan.
+        // Peta penuh (spec 2026-12-08 §5.5, 2026-12-09): overlay tengah selama Tab/View ditahan, tanpa menggelapkan layar.
         void BuildFullMap(FloorLayout layout)
         {
-            var shade = Image("FullMap", root, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, pixel);
-            shade.rectTransform.anchorMin = Vector2.zero;
-            shade.rectTransform.anchorMax = Vector2.one;
-            shade.color = new Color(0f, 0f, 0f, 0.7f);
-            fullMapRoot = shade.gameObject;
-            FullMap = FloorMapView.Create(shade.rectTransform, "Map", layout, new Vector2Int(24, 15), 8, MapSprites(mapSealLarge));
+            var full = Rect("FullMap", root, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            full.anchorMin = Vector2.zero;
+            full.anchorMax = Vector2.one;
+            fullMapRoot = full.gameObject;
+            FullMap = FloorMapView.Create(full, "Map", layout, new Vector2Int(24, 15), 8, MapSprites(mapSealLarge));
             FullMap.Rect.anchorMin = FullMap.Rect.anchorMax = FullMap.Rect.pivot = new Vector2(0.5f, 0.5f);
             FullMap.Rect.anchoredPosition = new Vector2(0f, 8f);
-            var plate = Image("Plate", shade.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), FullMap.Rect.sizeDelta + new Vector2(18f, 38f), pixel);
-            plate.color = Hex("#3A2F55");
-            var inner = Image("Inner", plate.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, plate.rectTransform.sizeDelta - new Vector2(2f, 2f), pixel);
-            inner.color = Hex("#0E0C16");
-            plate.transform.SetAsFirstSibling(); // pelat di bawah peta
-            fullMapInfo = Label("Info", shade.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -FullMap.Rect.sizeDelta.y / 2f - 4f), 8, TextAnchor.UpperCenter);
+            fullMapInfo = Label("Info", full, new Vector2(0.5f, 0.5f), new Vector2(0f, -FullMap.Rect.sizeDelta.y / 2f - 4f), 8, TextAnchor.UpperCenter);
             fullMapInfo.rectTransform.sizeDelta = new Vector2(240f, 14f);
             fullMapInfo.color = Bone;
+            var shadow = fullMapInfo.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = Hex("#07060B");
+            shadow.effectDistance = new Vector2(1f, -1f);
             fullMapRoot.SetActive(false);
         }
 
@@ -369,14 +359,14 @@ namespace Runecrypt.Game
             if (map.activeControl != null) mapFromGamepad = map.activeControl.device is Gamepad;
             bool open = (mapHeldByTest || map.IsPressed()) && !GamePause.IsPaused && !director.Transitioning;
             if (fullMapRoot.activeSelf != open) fullMapRoot.SetActive(open);
-            minimapPlate.SetActive(!open);
+            Minimap.gameObject.SetActive(!open);
             if (!open) return;
             fullMapInfo.text = $"Ruang {director.Progress.RoomNumber}/{director.Progress.EnemyRooms} · lepas {(mapFromGamepad ? "View" : "Tab")} untuk menutup";
             if (player != null && director.CurrentInstance != null)
                 FullMap.SetPlayer(director.Current, player.transform.position, director.CurrentInstance.WorldRect);
         }
 
-        MapSprites MapSprites(Sprite seal) => new MapSprites { pixel = pixel, chest = mapChest, skull = mapSkull, crown = mapCrown, seal = seal };
+        MapSprites MapSprites(Sprite seal) => new MapSprites { pixel = pixel, frame = mapFrame, chest = mapChest, skull = mapSkull, crown = mapCrown, seal = seal };
 
         void RefreshMap()
         {

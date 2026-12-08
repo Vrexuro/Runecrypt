@@ -195,6 +195,64 @@ namespace Runecrypt.Tests
             Assert.AreEqual(MapIcon.MiniBoss, icon);
         }
 
+        // ---------- Peta tanpa latar (spec 2026-12-09) ----------
+        [UnityTest]
+        public IEnumerator Map_SeenRoomIsHollow()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            FloorRoom seen = null;
+            foreach (var (_, o) in d.Layout.Exits(d.Layout.Start)) if (o != d.Layout.Boss) { seen = o; break; }
+            float a = hud.Minimap.CellColor(seen).a;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0f, a, 1e-4f, "ruang terlihat berlubang");
+        }
+
+        [UnityTest]
+        public IEnumerator Map_InkOnlyOnDrawnRooms()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            var L = d.Layout; var m = hud.Minimap;
+            FloorRoom seen = null, hidden = null; (FloorRoom a, FloorRoom b) hiddenPair = (null, null);
+            foreach (var (_, o) in L.Exits(L.Start)) if (o != L.Boss) seen = o;
+            foreach (var r in L.Rooms)
+            {
+                if (r == L.Boss || r.Distance < 2) continue;
+                hidden ??= r;
+                foreach (var (_, o) in L.Exits(r))
+                    if (o != L.Boss) hiddenPair = (r, o); // ujung r tersembunyi, jadi garis tersembunyi
+            }
+            bool start = m.InkShown(L.Start), hid = m.InkShown(hidden), boss = m.InkShown(L.Boss);
+            bool link = m.LinkInkShown(L.Start, seen);
+            bool hiddenLink = hiddenPair.a != null && m.LinkInkShown(hiddenPair.a, hiddenPair.b);
+            yield return new ExitPlayMode();
+            Assert.IsTrue(start, "ruang awal bertepi gelap");
+            Assert.IsFalse(hid, "ruang tersembunyi tanpa tepi gelap");
+            Assert.IsFalse(boss, "segel redup tanpa tepi gelap");
+            Assert.IsTrue(link, "garis ke ruang terlihat bertepi gelap");
+            Assert.IsNotNull(hiddenPair.a, "layout punya garis ke ruang tersembunyi");
+            Assert.IsFalse(hiddenLink, "garis tersembunyi tanpa tepi gelap");
+        }
+
+        [UnityTest]
+        public IEnumerator FullMap_HasNoBackdrop()
+        {
+            yield return new EnterPlayMode();
+            HudView hud = null;
+            yield return Floor((fd, h) => hud = h);
+            hud.SetMapHeld(true);
+            yield return null;
+            bool fullHasImage = hud.FullMap.transform.parent.GetComponent<UnityEngine.UI.Image>() != null;
+            bool plate = false;
+            foreach (var img in hud.GetComponentsInChildren<UnityEngine.UI.Image>(true)) plate |= img.name == "MinimapPlate";
+            yield return new ExitPlayMode();
+            Assert.IsFalse(fullHasImage, "peta penuh tanpa penggelap layar");
+            Assert.IsFalse(plate, "minimap tanpa pelat");
+        }
+
         // ---------- Peta Lentera Task 5: peta penuh (spec 2026-12-08 §5.5) ----------
         [UnityTest]
         public IEnumerator FullMap_ShowsWhileHeld_GameKeepsRunning()
