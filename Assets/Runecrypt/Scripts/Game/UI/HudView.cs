@@ -325,10 +325,10 @@ namespace Runecrypt.Game
                 var state = minimap.StateOf(kv.Key);
                 var (cell, frame) = kv.Value;
                 cell.enabled = state != MapCellState.Hidden;
-                cell.color = state == MapCellState.Current ? Gold
-                    : state == MapCellState.Visited ? Purple
+                cell.color = minimap.IsCurrent(kv.Key) ? Gold
+                    : state >= MapCellState.Visited ? Purple
                     : new Color(Purple.r, Purple.g, Purple.b, 0.35f); // shortcut: "terlihat" = ungu samar, bukan garis putus-putus
-                bool special = minimap.ShowKind(kv.Key) && (kv.Key.Kind == RoomKind.Treasure || kv.Key.Kind == RoomKind.Boss);
+                bool special = state != MapCellState.Hidden && (kv.Key.Kind == RoomKind.Treasure || kv.Key.Kind == RoomKind.Boss);
                 frame.enabled = special;
                 frame.color = kv.Key.Kind == RoomKind.Boss ? Red : Gold;
             }
