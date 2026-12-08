@@ -58,7 +58,7 @@ User memilih pendekatan 1 (8 Des 2026).
 | Terlihat | bertetangga dengan ruang yang sudah dikunjungi | garis 1 px ungu terang `#8C7AC0` (5,4:1), tanpa isi |
 | Dikunjungi, belum bersih | sudah dimasuki tapi musuhnya belum habis | isi gelap `#1C1828`, bingkai bara `#E07A3A` |
 | Bersih | ruang musuh yang sudah dibersihkan; ruang awal dan ruang harta dianggap bersih begitu dikunjungi *(usulan Claude: keduanya tidak punya musuh dan sudah terang)* | isi amber `#B9874A`, bingkai amber terang `#F2C27A` (6,4:1) |
-| Saat ini | ruang tempat karakter berada | bingkai emas `#FFCC66` di luar warna statusnya |
+| Saat ini | ruang tempat karakter berada | bingkai emas `#FFCC66` *menggantikan* bingkai statusnya (isian tetap warna status) |
 
 **Sambungan pintu:** garis 2 px di antara dua ruang yang sama-sama tidak tersembunyi, kalau minimal satu sudah dikunjungi. Warnanya amber kalau kedua ruang bersih, ungu terang kalau tidak.
 
@@ -83,12 +83,14 @@ Ukuran 5x5 px acuan, dibuat di `make_hud.py`.
 
 ### 5.4 Minimap
 - Kanan atas, di atas **pelat gelap** `#0E0C16` dengan bingkai 1 px `#3A2F55`.
+  - **Diganti 9 Des 2026:** pelat dihapus. Peta tanpa latar, kotak berlubang dan bertepi gelap 1 px. Lihat `2026-12-09-peta-transparan-design.md`.
 - Kotak **12x7 px acuan**, jarak 3 px untuk garis sambungan. Peta 7x7 jadi sekitar 105 px acuan, sekitar 22% lebar layar *(usulan Claude, supaya titik pemain punya ruang untuk bergerak)*.
 - Selalu tampil. Disembunyikan selama peta penuh terbuka.
 
 ### 5.5 Peta penuh (keputusan user: game tetap berjalan)
 - Dibuka dengan **menahan** Tab (keyboard) atau View/Back (`<Gamepad>/select`). Lepas tombol untuk menutup. Satu action baru `Map` di `RunecryptControls` (Gameplay map).
 - **Tidak menjeda.** Musuh tetap bergerak, karakter tetap bisa digerakkan dan menyerang.
+- **Diganti 9 Des 2026:** latar 70% dan pelat dihapus. Peta penuh tidak menggelapkan layar, dan teks info diberi bayangan gelap. Lihat `2026-12-09-peta-transparan-design.md`.
 - Overlay di tengah layar: latar digelapkan 70%, pelat sendiri, kotak 24x15 px acuan dengan jarak 8 px, dan satu baris info "Ruang n/10 · lepas Tab untuk menutup" (teks tombol mengikuti perangkat terakhir yang dipakai).
 - *Usulan Claude:* titik pemain dan mata merah musuh di ruangan saat ini tetap terlihat di atas overlay, supaya bahaya tidak tertutup. Kalau terlalu rumit, cukup latar 70%. Detail ini diserahkan ke pembuat.
 - Tanpa legenda, karena warnanya mengikuti aturan cahaya di dunia.
