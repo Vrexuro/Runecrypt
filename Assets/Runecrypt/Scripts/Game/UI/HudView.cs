@@ -15,10 +15,9 @@ namespace Runecrypt.Game
         [SerializeField] float bannerSeconds = 1.5f, bannerFade = 0.5f;
 
         static readonly Color Gold = Hex("#FFCC66"), Purple = Hex("#544280"), Red = Hex("#E0474C"), Bone = Hex("#D9D1BD");
-        const int Cell = 10, CellH = 6, Gap = 1; // minimap tetap seukuran sebelum acuan HUD diperbesar
 
         Font font;
-        RectTransform root, hearts, mapRoot;
+        RectTransform root, hearts;
         Text roomLabel, banner, seed, itemBanner, plusOne, bossName;
         GameObject bossBar;
         Image bossFill;
@@ -27,7 +26,6 @@ namespace Runecrypt.Game
         readonly List<Image> heartImages = new List<Image>();
         readonly Image[] slotIcons = new Image[SkillLoadout.Slots], slotCooldown = new Image[SkillLoadout.Slots];
         readonly Text[] slotNames = new Text[SkillLoadout.Slots];
-        readonly Dictionary<FloorRoom, (Image cell, Image frame)> mapCells = new Dictionary<FloorRoom, (Image, Image)>();
 
         FloorDirector director;
         PlayerController player;
@@ -37,6 +35,7 @@ namespace Runecrypt.Game
         readonly List<GameObject> flying = new List<GameObject>();
 
         public static HudView Instance { get; private set; }
+        internal FloorMapView Minimap { get; private set; }
 
         public string BannerText => banner.text;
         public float BannerAlpha => bannerGroup.alpha;
@@ -84,7 +83,6 @@ namespace Runecrypt.Game
             seed = Label("Seed", root, new Vector2(1f, 0f), new Vector2(-4f, 3f), 6, TextAnchor.LowerRight);
             seed.color = Purple;
             for (int i = 0; i < SkillLoadout.Slots; i++) BuildSlot(i);
-            mapRoot = Rect("Minimap", root, new Vector2(1f, 1f), new Vector2(-4f, -4f), Vector2.zero);
             BuildBossBar();
         }
 
@@ -128,6 +126,8 @@ namespace Runecrypt.Game
 
         void OnMiniBossStarted(MiniBoss b)
         {
+            minimap.MarkMiniBoss(director.Current);
+            RefreshMap();
             boss = b;
             b.Defeated += _ => HideBoss();
             ShowBoss(b.Definition.displayName);
@@ -141,6 +141,7 @@ namespace Runecrypt.Game
             director.WaveStarted += ShowBanner;
             director.RoomEntered += OnRoomEntered;
             director.MiniBossStarted += OnMiniBossStarted;
+            director.RoomCleared += OnRoomCleared;
             minimap = new MinimapModel(director.Layout);
             BuildMinimap(director.Layout);
             if (director.Current != null) OnRoomEntered(director.Current);
@@ -153,6 +154,7 @@ namespace Runecrypt.Game
             director.WaveStarted -= ShowBanner;
             director.RoomEntered -= OnRoomEntered;
             director.MiniBossStarted -= OnMiniBossStarted;
+            director.RoomCleared -= OnRoomCleared;
         }
 
         void Update()
@@ -164,6 +166,8 @@ namespace Runecrypt.Game
             seed.text = Run.Seed.ToString();
             UpdateSlots();
             if (boss != null) SetBossRatio(boss.Enemy.HpRatio);
+            if (Minimap != null && player != null && director.CurrentInstance != null)
+                Minimap.SetPlayer(director.Current, player.transform.position, director.CurrentInstance.WorldRect);
         }
 
         void UpdateHearts()
@@ -304,35 +308,35 @@ namespace Runecrypt.Game
             if (rt != null) Destroy(rt.gameObject);
         }
 
+        // Peta Lentera (spec 2026-12-08 §5.4): minimap kanan atas di atas pelat gelap berbingkai.
         void BuildMinimap(FloorLayout layout)
         {
-            int size = 0;
-            foreach (var r in layout.Rooms) size = Mathf.Max(size, Mathf.Max(r.Cell.x, r.Cell.y) + 1);
-            foreach (var r in layout.Rooms)
-            {
-                var pos = new Vector2(-(size - r.Cell.x) * (Cell + Gap), -(size - 1 - r.Cell.y) * (CellH + Gap) - CellH);
-                var frame = Image("Frame", mapRoot, new Vector2(1f, 1f), pos - Vector2.one, new Vector2(Cell + 2, CellH + 2), pixel);
-                var cell = Image("Room", mapRoot, new Vector2(1f, 1f), pos, new Vector2(Cell, CellH), pixel);
-                mapCells[r] = (cell, frame);
-            }
+            var plate = Image("MinimapPlate", root, new Vector2(1f, 1f), new Vector2(-4f, -4f), Vector2.zero, pixel);
+            plate.color = Hex("#3A2F55");
+            var inner = Image("Inner", plate.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, pixel);
+            inner.color = Hex("#0E0C16");
+            Minimap = FloorMapView.Create(plate.rectTransform, "Minimap", layout, new Vector2Int(12, 7), 3, MapSprites(mapSealSmall));
+            Minimap.Rect.anchorMin = Minimap.Rect.anchorMax = Minimap.Rect.pivot = new Vector2(0.5f, 0.5f);
+            Minimap.Rect.anchoredPosition = Vector2.zero;
+            plate.rectTransform.sizeDelta = Minimap.Rect.sizeDelta + new Vector2(8f, 8f);
+            inner.rectTransform.sizeDelta = Minimap.Rect.sizeDelta + new Vector2(6f, 6f);
         }
+
+        MapSprites MapSprites(Sprite seal) => new MapSprites { pixel = pixel, chest = mapChest, skull = mapSkull, crown = mapCrown, seal = seal };
+
+        void RefreshMap() => Minimap?.Refresh(minimap, director.Progress.BossUnlocked);
 
         void OnRoomEntered(FloorRoom room)
         {
             if (minimap == null) return;
             minimap.Enter(room);
-            foreach (var kv in mapCells)
-            {
-                var state = minimap.StateOf(kv.Key);
-                var (cell, frame) = kv.Value;
-                cell.enabled = state != MapCellState.Hidden;
-                cell.color = minimap.IsCurrent(kv.Key) ? Gold
-                    : state >= MapCellState.Visited ? Purple
-                    : new Color(Purple.r, Purple.g, Purple.b, 0.35f); // shortcut: "terlihat" = ungu samar, bukan garis putus-putus
-                bool special = state != MapCellState.Hidden && (kv.Key.Kind == RoomKind.Treasure || kv.Key.Kind == RoomKind.Boss);
-                frame.enabled = special;
-                frame.color = kv.Key.Kind == RoomKind.Boss ? Red : Gold;
-            }
+            RefreshMap();
+        }
+
+        void OnRoomCleared(FloorRoom room)
+        {
+            minimap.MarkCleared(room);
+            RefreshMap();
         }
 
         // ---------- pembuat elemen UI ----------

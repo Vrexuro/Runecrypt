@@ -103,6 +103,96 @@ namespace Runecrypt.Tests
             Assert.IsTrue(shown);
             StringAssert.Contains("Ruang", room, "penghitung ruangan tetap tampil");
         }
+
+        // ---------- Peta Lentera Task 4: minimap (spec 2026-12-08 §5) ----------
+        static IEnumerator Floor(System.Action<FloorDirector, HudView> onReady)
+        {
+            var d = FloorDirectorPlayModeTests.Make();
+            var hud = new GameObject("Hud").AddComponent<HudView>();
+            yield return FloorDirectorPlayModeTests.Until(() => d.Current != null && !d.Transitioning);
+            yield return null;
+            onReady(d, hud);
+        }
+
+        static void AssertColor(string hex, Color actual, string msg)
+        {
+            ColorUtility.TryParseHtmlString(hex, out var c);
+            Assert.AreEqual(c.r, actual.r, 0.01f, msg); Assert.AreEqual(c.g, actual.g, 0.01f, msg); Assert.AreEqual(c.b, actual.b, 0.01f, msg);
+        }
+
+        [UnityTest]
+        public IEnumerator Minimap_StartRoomLitAndDotInside()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            var start = d.Layout.Start;
+            Color cell = hud.Minimap.CellColor(start), frame = hud.Minimap.FrameColor(start);
+            Vector2 dot = hud.Minimap.DotLocal;
+            yield return new ExitPlayMode();
+            AssertColor("#B9874A", cell, "ruang awal menyala");
+            AssertColor("#FFCC66", frame, "bingkai emas ruang saat ini");
+            Assert.That(dot.x, Is.InRange(1f, 9f)); Assert.That(dot.y, Is.InRange(1f, 4f));
+        }
+
+        [UnityTest]
+        public IEnumerator Minimap_DotFollowsPlayer()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            var rect = d.CurrentInstance.WorldRect;
+            var player = PlayerController.Instance.transform;
+            player.position = rect.min + new Vector2(0.5f, 0.5f);
+            yield return null; yield return null;
+            Vector2 low = hud.Minimap.DotLocal;
+            player.position = rect.max - new Vector2(0.5f, 0.5f);
+            yield return null; yield return null;
+            Vector2 high = hud.Minimap.DotLocal;
+            yield return new ExitPlayMode();
+            Assert.Greater(high.x, low.x, "titik bergeser ke kanan");
+            Assert.Greater(high.y, low.y, "titik bergeser ke atas");
+        }
+
+        [UnityTest]
+        public IEnumerator Minimap_RoomBecomesLitWhenCleared()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            var room = FloorDirectorPlayModeTests.FirstOf(d, RoomKind.Enemy);
+            d.EnterRoom(room, DoorSide.Up);
+            yield return FloorDirectorPlayModeTests.Until(() => d.Current == room && !d.Transitioning);
+            yield return null;
+            Color before = hud.Minimap.CellColor(room);
+            yield return FloorDirectorPlayModeTests.ClearCurrent(d);
+            yield return null;
+            Color after = hud.Minimap.CellColor(room);
+            yield return new ExitPlayMode();
+            AssertColor("#1C1828", before, "dikunjungi, belum bersih");
+            AssertColor("#B9874A", after, "bersih = amber");
+        }
+
+        [UnityTest]
+        public IEnumerator Minimap_BossSealDrawnFromStart()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            var icon = hud.Minimap.ShownIcon(d.Layout.Boss);
+            yield return new ExitPlayMode();
+            Assert.AreEqual(MapIcon.SealDim, icon);
+        }
+
+        [UnityTest]
+        public IEnumerator MiniBossRoom_ShowsCrownAfterFight()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return FightMiniBoss((fd, h) => { d = fd; hud = h; });
+            var icon = hud.Minimap.ShownIcon(d.Current);
+            yield return new ExitPlayMode();
+            Assert.AreEqual(MapIcon.MiniBoss, icon);
+        }
     }
 }
-
