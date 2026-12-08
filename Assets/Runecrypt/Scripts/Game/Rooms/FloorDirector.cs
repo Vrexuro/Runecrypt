@@ -86,6 +86,7 @@ namespace Runecrypt.Game
         public event Action<FloorRoom> RoomEntered;
         public event Action FloorCompleted;
         public event Action<MiniBoss> MiniBossStarted;
+        public event Action<FloorRoom> RoomCleared;    // ruangan saat ini baru saja bersih (Peta Lentera)
         public MiniBoss ActiveMiniBoss { get; private set; }
 
         internal void Configure(FloorSpec spec, RoomLayoutDefinition[] layouts, RoomPalette palette, List<Enemy> enemies,
@@ -370,7 +371,7 @@ namespace Runecrypt.Game
             ActiveMiniBoss = null;
             fallen.Add(boss.transform.position);
             fallen.AddRange(boss.ExtraEmbers);
-            RoomCleared();
+            ClearCurrentRoom();
         }
 
         void OnEnemyDied(Enemy e)
@@ -378,14 +379,15 @@ namespace Runecrypt.Game
             if (!spawned.Remove(e)) return;
             fallen.Add(e.transform.position);
             alive = Mathf.Max(0, alive - 1);
-            if (inCombat && schedule.RoomDone(alive, pending.Count)) RoomCleared();
+            if (inCombat && schedule.RoomDone(alive, pending.Count)) ClearCurrentRoom();
         }
 
-        void RoomCleared()
+        void ClearCurrentRoom()
         {
             inCombat = false;
             cleared.Add(Current);
             if (Current.Kind == RoomKind.Enemy) Progress.MarkCleared();
+            RoomCleared?.Invoke(Current); // setelah MarkCleared supaya BossUnlocked sudah benar
             if (Current.Kind == RoomKind.Enemy && illuminations.TryGetValue(Current, out var glow))
                 glow.Begin(fallen.ToArray(), depth == 1 && wallScript != null ? wallScript.Line(Progress.Cleared) : null);
             RefreshGates();

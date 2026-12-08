@@ -59,7 +59,7 @@ namespace Runecrypt.Tests
             d.Layout.Rooms.Where(r => r.Kind == kind).OrderBy(r => r.Distance).First();
 
         // Bunuh semua musuh gelombang sampai ruangan bersih.
-        static IEnumerator ClearCurrent(FloorDirector d)
+        internal static IEnumerator ClearCurrent(FloorDirector d)
         {
             int before = d.Progress.Cleared;
             float end = Time.realtimeSinceStartup + 15f;
@@ -69,6 +69,25 @@ namespace Runecrypt.Tests
                     e.TakeHit(new HitInfo(999f, Element.None, false, e.transform.position));
                 yield return null;
             }
+        }
+
+        // Peta Lentera Task 2: HUD perlu tahu kapan ruang bersih.
+        [UnityTest]
+        public IEnumerator RoomCleared_FiresOnceWithRoom()
+        {
+            yield return new EnterPlayMode();
+            var d = Make();
+            yield return null;
+            var fired = new List<FloorRoom>();
+            d.RoomCleared += r => fired.Add(r);
+            var room = FirstOf(d, RoomKind.Enemy);
+            yield return EnterAndClear(d, room);
+            yield return null;
+            var current = d.Current;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1, fired.Count, "dipanggil sekali");
+            Assert.AreSame(room, fired[0]);
+            Assert.AreSame(current, fired[0]);
         }
 
         [UnityTest]
@@ -262,7 +281,7 @@ namespace Runecrypt.Tests
             return d;
         }
 
-        static IEnumerator EnterAndClear(FloorDirector d, FloorRoom room)
+        internal static IEnumerator EnterAndClear(FloorDirector d, FloorRoom room)
         {
             d.EnterRoom(room, DoorSide.Up);
             yield return Until(() => d.Current == room && !d.Transitioning);
@@ -376,7 +395,7 @@ namespace Runecrypt.Tests
             yield return Until(() => d.Current == room && !d.Transitioning);
         }
 
-        static void Kill(Enemy e) => e.TakeHit(new HitInfo(999f, Element.None, false, e.transform.position));
+        internal static void Kill(Enemy e) => e.TakeHit(new HitInfo(999f, Element.None, false, e.transform.position));
 
         [UnityTest]
         public IEnumerator MiniBossSlot_SpawnsBoss_NoWaves()
