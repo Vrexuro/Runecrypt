@@ -101,7 +101,7 @@ Pertumbuhan ala Isaac di grid kecil dengan validasi dan percobaan ulang (laporan
 - **"Ruang n/10"** kecil di bawah hati, selalu tampil.
 - **Banner gelombang** "GELOMBANG 2 dari 3" di tengah atas ±1,5 dtk saat gelombang mulai, lalu memudar.
 - **Dua slot skill** kiri bawah: ikon skill, tombol Q/E, nama di bawah, bayangan gelap yang menyusut selama cooldown. Saat berdiri di atas pickup, petunjuk tukar tetap ada.
-- **Minimap** kanan atas: kotak per ruangan. Kuning = saat ini, ungu = sudah dikunjungi, garis putus-putus = ruangan bertetangga yang terlihat tapi belum dimasuki, bingkai emas = ruang harta, bingkai merah = ruang boss (setelah terlihat).
+- **Minimap** *(diganti oleh `2026-12-08-peta-lentera-design.md`)* kanan atas: kotak per ruangan. Kuning = saat ini, ungu = sudah dikunjungi, garis putus-putus = ruangan bertetangga yang terlihat tapi belum dimasuki, bingkai emas = ruang harta, bingkai merah = ruang boss (setelah terlihat).
 - Seed kecil di kanan bawah. FPS hanya di build debug.
 - Teks debug `OnGUI` di `ArenaDirector` dihapus atau dipindah ke mode debug.
 
@@ -119,7 +119,7 @@ Pertumbuhan ala Isaac di grid kecil dengan validasi dan percobaan ulang (laporan
 - **Peta arketipe:** pembangunan dimulai dengan 2–3 peta; kesepuluh peta ditulis dan dikoreksi user sebelum M4a dinyatakan selesai.
 - **Slot mini boss sebelum M4c:** budget gelombang ×1,5.
 - **Ruang harta:** kedua tumpuan tetap ada sampai salah satu diambil, walau pemain keluar-masuk.
-- **Minimap:** selalu tampil, tanpa tombol buka-tutup.
+- **Minimap:** selalu tampil, tanpa tombol buka-tutup. *(Diganti oleh `2026-12-08-peta-lentera-design.md`: minimap tetap selalu tampil, ditambah peta penuh selama Tab/View ditahan.)*
 
 ## 7. Diserahkan ke pembuat
 
