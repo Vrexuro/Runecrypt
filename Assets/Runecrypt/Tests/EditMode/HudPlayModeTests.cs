@@ -237,6 +237,26 @@ namespace Runecrypt.Tests
             Assert.IsFalse(hiddenLink, "garis tersembunyi tanpa tepi gelap");
         }
 
+        // Bug screenshot: border 9-slice sprite 16 PPU diskalakan canvas 100 PPU sehingga bingkai menutup seluruh kotak.
+        [UnityTest]
+        public IEnumerator Map_FrameBorderIsOnePixel()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null;
+            yield return Floor((fd, h) => d = fd);
+            var canvas = new GameObject("C", typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler)).GetComponent<RectTransform>();
+            var tex = new Texture2D(3, 3);
+            var frame = Sprite.Create(tex, new Rect(0, 0, 3, 3), Vector2.zero, 16f, 0, SpriteMeshType.FullRect, new Vector4(1, 1, 1, 1));
+            var view = FloorMapView.Create(canvas, "T", d.Layout, new Vector2Int(12, 7), 3, new MapSprites { frame = frame });
+            var ppuImg = view.transform.Find("Frame").GetComponent<UnityEngine.UI.Image>();
+            float ppu = ppuImg.pixelsPerUnit * ppuImg.pixelsPerUnitMultiplier; // yang dipakai saat menggambar
+            var inkPpuImg = view.transform.Find("Ink").GetComponent<UnityEngine.UI.Image>();
+            float inkPpu = inkPpuImg.pixelsPerUnit * inkPpuImg.pixelsPerUnitMultiplier; // yang dipakai saat menggambar
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1f, ppu, 1e-3f, "border bingkai 1 unit UI");
+            Assert.AreEqual(1f, inkPpu, 1e-3f, "border tepi gelap 1 unit UI");
+        }
+
         [UnityTest]
         public IEnumerator FullMap_HasNoBackdrop()
         {

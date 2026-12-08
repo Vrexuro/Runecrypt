@@ -156,7 +156,13 @@ namespace Runecrypt.Game
             return img;
         }
 
-        static Image Sliced(Image img) { img.type = Image.Type.Sliced; return img; }
+        // Border 9-slice 1 px sprite = 1 unit UI (tanpa ini sprite 16 PPU di canvas 100 PPU membuat border ±6 px).
+        static Image Sliced(Image img)
+        {
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 1f / img.pixelsPerUnit;
+            return img;
+        }
 
         static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.magenta;
     }
