@@ -146,7 +146,7 @@ namespace Runecrypt.EditorTools
             foreach (var (field, file) in new[] { ("heartFull", "hud_heart_full"), ("heartHalf", "hud_heart_half"),
                          ("heartEmpty", "hud_heart_empty"), ("slotFrame", "hud_slot_frame"), ("pixel", "hud_pixel"),
                          ("mapChest", "hud_map_chest"), ("mapSkull", "hud_map_skull"), ("mapCrown", "hud_map_crown"),
-                         ("mapSealSmall", "hud_map_seal_s"), ("mapSealLarge", "hud_map_seal_l") })
+                         ("mapSealSmall", "hud_map_seal_s"), ("mapSealLarge", "hud_map_seal_l"), ("mapFrame", "hud_map_frame") })
                 hso.FindProperty(field).objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Runecrypt/Art/UI/" + file + ".png");
             hso.ApplyModifiedPropertiesWithoutUndo();
 

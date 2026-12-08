@@ -120,6 +120,14 @@ def seal_frame(w, h):
     return img
 
 
+def map_frame():
+    """Bingkai 9-slice 3x3: tepi putih 1 px, tengah kosong (peta tanpa latar, spec 2026-12-09)."""
+    img = Image.new("RGBA", (3, 3), (255, 255, 255, 255))
+    img.putpixel((1, 1), (0, 0, 0, 0))
+    return img
+
+
+map_frame().save(OUT / "hud_map_frame.png")
 icon(CHEST, YELLOW).save(OUT / "hud_map_chest.png")
 icon(SKULL, "#FFFFFF").save(OUT / "hud_map_skull.png")
 icon(CROWN, "#D9D1BD").save(OUT / "hud_map_crown.png")
@@ -133,5 +141,5 @@ heart(False, False).save(OUT / "hud_heart_empty.png")
 frame().save(OUT / "hud_slot_frame.png")
 Image.new("RGBA", (4, 4), (255, 255, 255, 255)).save(OUT / "hud_pixel.png")
 assert all((OUT / f).exists() for f in ("hud_heart_full.png", "hud_slot_frame.png", "hud_pixel.png", "hud_map_chest.png",
-                                       "hud_map_skull.png", "hud_map_crown.png", "hud_map_seal_s.png", "hud_map_seal_l.png"))
+                                       "hud_map_skull.png", "hud_map_crown.png", "hud_map_seal_s.png", "hud_map_seal_l.png", "hud_map_frame.png"))
 print("HUD sprites ->", OUT)

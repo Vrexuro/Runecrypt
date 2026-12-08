@@ -22,6 +22,11 @@ namespace Runecrypt.EditorTools
             var settings = new TextureImporterSettings();
             ti.ReadTextureSettings(settings);
             settings.spriteMeshType = UnityEngine.SpriteMeshType.Tight;
+            if (assetPath.EndsWith("hud_map_frame.png")) // bingkai 9-slice peta (spec 2026-12-09); Sliced butuh FullRect
+            {
+                settings.spriteMeshType = UnityEngine.SpriteMeshType.FullRect;
+                settings.spriteBorder = new UnityEngine.Vector4(1f, 1f, 1f, 1f);
+            }
             ti.SetTextureSettings(settings);
         }
     }
