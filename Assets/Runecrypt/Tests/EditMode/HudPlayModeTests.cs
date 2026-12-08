@@ -257,6 +257,23 @@ namespace Runecrypt.Tests
             Assert.AreEqual(1f, inkPpu, 1e-3f, "border tepi gelap 1 unit UI");
         }
 
+        // Review: tepi gelap kotak (1 px di luar kotak) menimpa ujung garis; di minimap (jarak 3) garis tinggal 1 px.
+        [UnityTest]
+        public IEnumerator Map_LinksDrawnAboveRoomInk()
+        {
+            yield return new EnterPlayMode();
+            HudView hud = null;
+            yield return Floor((fd, h) => hud = h);
+            int lastInk = -1, firstLink = int.MaxValue;
+            foreach (Transform c in hud.Minimap.transform)
+            {
+                if (c.name == "Ink") lastInk = Mathf.Max(lastInk, c.GetSiblingIndex());
+                if (c.name == "Link") firstLink = Mathf.Min(firstLink, c.GetSiblingIndex());
+            }
+            yield return new ExitPlayMode();
+            Assert.Less(lastInk, firstLink, "semua garis di atas tepi gelap kotak");
+        }
+
         [UnityTest]
         public IEnumerator FullMap_HasNoBackdrop()
         {

@@ -65,6 +65,10 @@ namespace Runecrypt.Game
                 ink.color = Ink;
                 inks.Add(ink);
             }
+            // Tepi gelap kotak (1 px di luar kotak) di bawah garis, supaya tidak memotong ujung garis di minimap (jarak 3).
+            var roomInks = new Dictionary<FloorRoom, Image>();
+            foreach (var r in layout.Rooms)
+                roomInks[r] = Sliced(Img("Ink", Rect, Origin(r) - Vector2.one, cell + Vector2Int.one * 2, s.frame));
             for (int i = 0; i < segs.Count; i++)
                 links.Add((segs[i].a, segs[i].b, Img("Link", Rect, segs[i].pos, segs[i].size, s.pixel), inks[i]));
             foreach (var r in layout.Rooms)
@@ -72,7 +76,7 @@ namespace Runecrypt.Game
                 var p = Origin(r);
                 var c = new Cell
                 {
-                    ink = Sliced(Img("Ink", Rect, p - Vector2.one, cell + Vector2Int.one * 2, s.frame)),
+                    ink = roomInks[r],
                     fill = Img("Fill", Rect, p + Vector2.one, cell - Vector2Int.one * 2, s.pixel),
                     frame = Sliced(Img("Frame", Rect, p, cell, s.frame)),
                     seal = Img("Seal", Rect, p, cell, s.seal),
