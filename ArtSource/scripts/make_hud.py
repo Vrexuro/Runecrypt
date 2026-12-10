@@ -187,7 +187,6 @@ FLOURISH = ["..k.......k..",  # 13x5, 9-slice border kiri/kanan 5: wajik di kedu
             ".kgkkkkkkkgk.",
             "..k.......k.."]
 
-KEY_DIAMOND = ["....k....", "...kpk...", "..kpppk..", ".kpppppk.", "kpppppppk", ".kpppppk.", "..kpppk..", "...kpk...", "....k...."]
 
 
 def lantern_frame(flicker):
@@ -210,7 +209,6 @@ for i, flame in enumerate(CANDLE_FLAMES): grid(flame + CANDLE_BODY).save(OUT / f
 skull_pip(True).save(OUT / "hud_skull_pip_0.png")
 skull_pip(False).save(OUT / "hud_skull_pip_1.png")
 grid(FLOURISH).save(OUT / "hud_flourish.png")
-grid(KEY_DIAMOND).save(OUT / "hud_key_diamond.png")
 
 # M4b-1 (spec §5.7): bar XP sumbu 48x3. Kosong = sumbu gelap; menyala = bara, dipotong Image.fillAmount horizontal.
 grid(["k" * 48, "k" + "w" * 46 + "k", "k" * 48]).save(OUT / "hud_xp_wick_empty.png")

@@ -95,7 +95,7 @@ Semua muncul dengan fade 0,25 detik, tampil, lalu fade 0,35 detik. Hanya satu ya
 | `hud_candle` | 5x13 | lilin tulang; frame padam, nyala 1, nyala 2 |
 | `hud_skull_pip` | 7x7 | menyala dan redup, bertepi gelap |
 | `hud_flourish` | 9-slice 1 px | garis emas bertepi gelap, dengan wajik 5x5 di kedua ujung |
-| `hud_key_diamond` | 9x9 | dasar kunci Q/E |
+| ~~`hud_key_diamond`~~ | 9x9 | dasar kunci Q/E (dihapus 10 Des 2026 atas permintaan user: Q/E kini tanpa latar, sama dengan LT/LB) |
 
 Palet hanya dari GDD §7.1 dan Peta Lentera: tulang `#D9D1BD`/`#8F8678`, emas `#FFCC66`, amber `#F2C27A`/`#B9874A`, jingga `#FF8A3D`, merah `#E0474C`, ungu `#544280`/`#3A2F55`/`#8C7AC0`, tepi `#07060B`.
 

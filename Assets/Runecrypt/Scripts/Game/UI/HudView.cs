@@ -16,7 +16,7 @@ namespace Runecrypt.Game
         [SerializeField] Sprite heartFull, heartHalf, heartEmpty, slotFrame, pixel;
         [SerializeField] Sprite mapChest, mapSkull, mapCrown, mapSealSmall, mapSealLarge, mapFrame; // Peta Lentera
         [SerializeField] Sprite[] lantern, candle;                                                 // Relikui Makam (spec HUD Inggris §8)
-        [SerializeField] Sprite bracket, skullLit, skullDim, flourish, keyDiamond;
+        [SerializeField] Sprite bracket, skullLit, skullDim, flourish;
         [SerializeField] Sprite xpEmpty, xpLit;                // M4b-1: bar XP sumbu (spec M4b-1 §5.7)
         [SerializeField] FeedbackProfile upgradeDenied;         // bunyi "tidak bisa" popup upgrade
         [SerializeField] float bannerSeconds = 1.5f, bannerFade = 0.5f;
@@ -62,7 +62,6 @@ namespace Runecrypt.Game
         internal string LevelText => levelLabel.text;
         internal string SlotKeyText(int i) => slotKeys[i].text;
         readonly Text[] slotKeys = new Text[SkillLoadout.Slots];
-        readonly Image[] slotKeyBases = new Image[SkillLoadout.Slots];
         internal bool PointHintShown => pointHint.gameObject.activeSelf;
         internal string PointHintText => pointHint.text;
         internal int Sparks => sparks.Count;
@@ -311,7 +310,6 @@ namespace Runecrypt.Game
             bool pad = InteractionService.GamepadPrompts;
             slotKeys[0].text = pad ? "LT" : "Q";
             slotKeys[1].text = pad ? "LB" : "E";
-            foreach (var b in slotKeyBases) b.enabled = !pad; // berlian 9 px hanya muat satu huruf
             UpdateXp();
         }
 
@@ -388,7 +386,6 @@ namespace Runecrypt.Game
             cd.fillMethod = UnityEngine.UI.Image.FillMethod.Vertical;
             cd.fillOrigin = 1; // menyusut dari atas
             slotCooldown[i] = cd;
-            slotKeyBases[i] = Image("KeyBase" + i, bottomLeft, Vector2.zero, pos + new Vector2(-3f, 18f), new Vector2(9f, 9f), keyDiamond);
             var key = Label("Key" + i, bottomLeft, Vector2.zero, pos + new Vector2(-3f, 18f), PixelFonts.Lilin, TextAnchor.MiddleCenter);
             key.rectTransform.sizeDelta = new Vector2(9f, 9f);
             key.alignByGeometry = true;

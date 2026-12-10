@@ -16,14 +16,6 @@ namespace Runecrypt.EditorTools
         [MenuItem(Root + "Buka Popup Upgrade")]
         static void Open() => Object.FindFirstObjectByType<UpgradePanel>().TryOpen();
 
-        // Diagnosis colok/cabut: catat setiap perubahan perangkat (edit dan Play mode).
-        [InitializeOnLoadMethod]
-        static void HookDeviceChanges()
-        {
-            InputSystem.onDeviceChange += (d, c) =>
-                Debug.Log($"[Input] change={c} device={d.name} gamepads={Gamepad.all.Count} prompts={(InteractionService.GamepadPrompts ? "PAD" : "KB")} playing={Application.isPlaying}");
-        }
-
         // Diagnosis gamepad: layout apa yang dikenali Input System untuk perangkat yang tercolok.
         [MenuItem("Runecrypt/Debug/Input/Log Perangkat")]
         static void LogDevices()

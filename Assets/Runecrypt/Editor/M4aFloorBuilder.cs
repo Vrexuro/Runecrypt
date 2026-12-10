@@ -161,7 +161,7 @@ namespace Runecrypt.EditorTools
                          ("mapChest", "hud_map_chest"), ("mapSkull", "hud_map_skull"), ("mapCrown", "hud_map_crown"),
                          ("mapSealSmall", "hud_map_seal_s"), ("mapSealLarge", "hud_map_seal_l"), ("mapFrame", "hud_map_frame"),
                          ("bracket", "hud_bracket"), ("skullLit", "hud_skull_pip_0"), ("skullDim", "hud_skull_pip_1"),
-                         ("flourish", "hud_flourish"), ("keyDiamond", "hud_key_diamond"),
+                         ("flourish", "hud_flourish"),
                          ("xpEmpty", "hud_xp_wick_empty"), ("xpLit", "hud_xp_wick_lit") }) // M4b-1
                 hso.FindProperty(field).objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Runecrypt/Art/UI/" + file + ".png");
             // Relikui Makam (spec HUD Inggris §8): lentera 2 frame, lilin padam/nyala 1/nyala 2
