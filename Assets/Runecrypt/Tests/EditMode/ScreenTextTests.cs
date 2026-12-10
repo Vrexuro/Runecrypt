@@ -68,6 +68,15 @@ namespace Runecrypt.Tests
             Assert.IsEmpty(missing, string.Join(", ", missing));
         }
 
+        // Teks tetap popup upgrade (spec M4b-1 §5.8).
+        [Test]
+        public void UpgradePanelText_HasGlyphs()
+        {
+            Assert.AreEqual("", Missing(PixelFonts.Batu, new[] { "CHOOSE AN UPGRADE" }), "glyph Batu yang hilang");
+            Assert.AreEqual("", Missing(PixelFonts.Lilin, new[] { "FIRE", "LIGHT", "NOTHING LEFT TO LEARN", "[1-3] CHOOSE  [C] CLOSE",
+                "[A] CHOOSE  [B] CLOSE", "(+9)", "I II III", "LV MAX", "LEVEL UP", "[Y] +9" }), "glyph Lilin yang hilang");
+        }
+
         static string Missing(Font font, System.Collections.Generic.IEnumerable<string> texts) =>
             new string(texts.Where(t => !string.IsNullOrEmpty(t)).SelectMany(t => t).Distinct()
                 .Where(c => c != ' ' && c != '\n' && !font.HasCharacter(c)).ToArray());

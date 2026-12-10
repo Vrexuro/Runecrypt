@@ -213,6 +213,16 @@ namespace Runecrypt.Game
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Upgrade"",
+                    ""type"": ""Button"",
+                    ""id"": ""e10d9023-2d70-4b5d-b787-fb985ba43fef"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -534,6 +544,28 @@ namespace Runecrypt.Game
                     ""action"": ""Map"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""92e3c2a6-6b53-4f1a-8dce-b9b002776ff2"",
+                    ""path"": ""<Keyboard>/c"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""KeyboardMouse"",
+                    ""action"": ""Upgrade"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""e4a341d5-f617-405f-9fb9-867001af2ff0"",
+                    ""path"": ""<Gamepad>/buttonNorth"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Gamepad"",
+                    ""action"": ""Upgrade"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -582,6 +614,7 @@ namespace Runecrypt.Game
             m_Gameplay_Skill2 = m_Gameplay.FindAction("Skill2", throwIfNotFound: true);
             m_Gameplay_Interact = m_Gameplay.FindAction("Interact", throwIfNotFound: true);
             m_Gameplay_Map = m_Gameplay.FindAction("Map", throwIfNotFound: true);
+            m_Gameplay_Upgrade = m_Gameplay.FindAction("Upgrade", throwIfNotFound: true);
         }
 
         ~@RunecryptControls()
@@ -674,6 +707,7 @@ namespace Runecrypt.Game
         private readonly InputAction m_Gameplay_Skill2;
         private readonly InputAction m_Gameplay_Interact;
         private readonly InputAction m_Gameplay_Map;
+        private readonly InputAction m_Gameplay_Upgrade;
         /// <summary>
         /// Provides access to input actions defined in input action map "Gameplay".
         /// </summary>
@@ -733,6 +767,10 @@ namespace Runecrypt.Game
             /// Provides access to the underlying input action "Gameplay/Map".
             /// </summary>
             public InputAction @Map => m_Wrapper.m_Gameplay_Map;
+            /// <summary>
+            /// Provides access to the underlying input action "Gameplay/Upgrade".
+            /// </summary>
+            public InputAction @Upgrade => m_Wrapper.m_Gameplay_Upgrade;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -795,6 +833,9 @@ namespace Runecrypt.Game
                 @Map.started += instance.OnMap;
                 @Map.performed += instance.OnMap;
                 @Map.canceled += instance.OnMap;
+                @Upgrade.started += instance.OnUpgrade;
+                @Upgrade.performed += instance.OnUpgrade;
+                @Upgrade.canceled += instance.OnUpgrade;
             }
 
             /// <summary>
@@ -842,6 +883,9 @@ namespace Runecrypt.Game
                 @Map.started -= instance.OnMap;
                 @Map.performed -= instance.OnMap;
                 @Map.canceled -= instance.OnMap;
+                @Upgrade.started -= instance.OnUpgrade;
+                @Upgrade.performed -= instance.OnUpgrade;
+                @Upgrade.canceled -= instance.OnUpgrade;
             }
 
             /// <summary>
@@ -992,6 +1036,13 @@ namespace Runecrypt.Game
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnMap(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Upgrade" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnUpgrade(InputAction.CallbackContext context);
         }
     }
 }

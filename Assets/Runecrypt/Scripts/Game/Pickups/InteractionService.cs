@@ -69,7 +69,7 @@ namespace Runecrypt.Game
         internal void TryInteract()
         {
             var player = PlayerController.Instance;
-            if (Focused == null || player == null || player.Health.IsDead || !Focused.CanInteract) return;
+            if (Focused == null || player == null || player.Health.IsDead || !Focused.CanInteract || UpgradePanel.IsOpen) return;
             var target = Focused;
             Focused = null;
             target.Interact(player);
@@ -78,7 +78,7 @@ namespace Runecrypt.Game
         void Refocus()
         {
             var player = PlayerController.Instance;
-            if (player == null || player.Health.IsDead || !player.isActiveAndEnabled || SlotChooser.IsOpen) { Focused = null; return; }
+            if (player == null || player.Health.IsDead || !player.isActiveAndEnabled || SlotChooser.IsOpen || UpgradePanel.IsOpen) { Focused = null; return; }
             Vector2 p = player.transform.position;
             Interactable nearest = null;
             float best = EnterRadius;

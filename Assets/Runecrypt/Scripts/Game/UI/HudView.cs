@@ -55,6 +55,7 @@ namespace Runecrypt.Game
         public static HudView Instance { get; private set; }
         internal FloorMapView Minimap { get; private set; }
         internal FloorMapView FullMap { get; private set; }
+        internal UpgradePanel Upgrade { get; private set; }
         internal bool FullMapShown => fullMapRoot != null && fullMapRoot.activeSelf;
         // Pengganti tombol untuk test; tombol asli dibaca dari action Map setiap frame.
         internal void SetMapHeld(bool held) => mapHeldByTest = held;
@@ -223,6 +224,8 @@ namespace Runecrypt.Game
         {
             director = FindFirstObjectByType<FloorDirector>();
             player = PlayerController.Instance;
+            // M4b-1: popup upgrade dengan kanvas akar sendiri (urutan 19; anak kanvas HUD akan jadi sub-kanvas).
+            Upgrade = new GameObject("UpgradePanel").AddComponent<UpgradePanel>();
             if (director == null) return;
             director.WaveStarted += ShowBanner;
             director.RoomEntered += OnRoomEntered;
@@ -263,6 +266,7 @@ namespace Runecrypt.Game
             if (Minimap != null && player != null && director.CurrentInstance != null)
                 Minimap.SetPlayer(director.Current, player.transform.position, director.CurrentInstance.WorldRect);
             UpdateFullMap();
+            if (Upgrade != null) Upgrade.MapShown = FullMapShown;
         }
 
         void UpdateHearts()
