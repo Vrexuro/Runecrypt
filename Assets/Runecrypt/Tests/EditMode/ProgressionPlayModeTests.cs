@@ -114,6 +114,46 @@ namespace Runecrypt.Tests
             Assert.AreEqual(before * 1.1f, after, 1e-4f);
         }
 
+        static UpgradeDefinition Heal2()
+        {
+            var u = ScriptableObject.CreateInstance<UpgradeDefinition>();
+            u.displayName = "Living Flame"; u.heal = 2f; u.maxTier = 1;
+            return u;
+        }
+
+        [UnityTest]
+        public IEnumerator LivingFlame_HealsTwo()
+        {
+            yield return new EnterPlayMode();
+            var player = MakePlayer(new Vector2(-50f, 0f));
+            var up = Heal2();
+            player.SetUpgradePoolForTests(new List<UpgradeDefinition> { up });
+            player.Progress.AddXp(8);
+            player.Upgrades.Offer(new System.Random(1));
+            player.Health.TakeDamage(player.Health.Max - 2f);
+            bool took = player.TakeUpgrade(up);
+            float hp = player.Health.Current;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(took);
+            Assert.AreEqual(4f, hp, 1e-4f);
+        }
+
+        [UnityTest]
+        public IEnumerator LivingFlame_AtFullHpStaysAtMax()
+        {
+            yield return new EnterPlayMode();
+            var player = MakePlayer(new Vector2(-50f, 0f));
+            var up = Heal2();
+            player.SetUpgradePoolForTests(new List<UpgradeDefinition> { up });
+            player.Progress.AddXp(8);
+            player.Upgrades.Offer(new System.Random(1));
+            bool took = player.TakeUpgrade(up);
+            float hp = player.Health.Current, max = player.Health.Max;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(took);
+            Assert.AreEqual(max, hp, 1e-4f);
+        }
+
         [UnityTest]
         public IEnumerator TakeUpgrade_FailsWithoutPoint()
         {

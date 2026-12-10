@@ -14,6 +14,7 @@ namespace Runecrypt.Game
         // Setelah relic (Mahkota Asap: +50%), tanpa pemain pakai nilai definisi.
         internal float Radius { get; private set; }
         internal float Duration { get; private set; }
+        internal float Damage { get; private set; }
         int enemyMask;
 
         public void Init(ReactionDefinition d)
@@ -22,6 +23,7 @@ namespace Runecrypt.Game
             var stats = PlayerController.Instance != null ? PlayerController.Instance.Stats : null;
             Radius = stats != null ? stats.Get(Stat.SteamRadius, d.radius) : d.radius;
             Duration = stats != null ? stats.Get(Stat.SteamDuration, d.duration) : d.duration;
+            Damage = stats != null ? stats.Get(Stat.SteamDamage, d.damagePerTick) : d.damagePerTick;
             if (d.radius > 0f) transform.localScale *= Radius / d.radius; // visual awan ikut radius
             endTime = Time.time + Duration;
             nextTick = Time.time;
@@ -49,7 +51,7 @@ namespace Runecrypt.Game
             {
                 var enemy = hit.GetComponentInParent<Enemy>();
                 if (enemy == null) continue;
-                enemy.TakeHit(new HitInfo(def.damagePerTick, Element.None, false, pos));
+                enemy.TakeHit(new HitInfo(Damage, Element.None, false, pos));
                 enemy.Blind(now + def.blindDuration);
             }
         }

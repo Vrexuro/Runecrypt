@@ -14,13 +14,38 @@ namespace Runecrypt.Tests
             .Select(g => AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
 
         [Test]
-        public void UpgradePool_HasSixWithThreeTiers()
+        public void UpgradePool_HasTen()
         {
             var all = Upgrades();
-            Assert.AreEqual(6, all.Length);
-            Assert.IsTrue(all.All(u => u.maxTier == 3 && u.mods != null && u.mods.Length > 0));
-            Assert.AreEqual(3, all.Count(u => u.path == UpgradePath.Fire));
-            Assert.AreEqual(3, all.Count(u => u.path == UpgradePath.Light));
+            Assert.AreEqual(10, all.Length);
+            Assert.AreEqual(5, all.Count(u => u.path == UpgradePath.Fire));
+            Assert.AreEqual(5, all.Count(u => u.path == UpgradePath.Light));
+        }
+
+        // M4b-2a (spec §4).
+        [TestCase("ApiMembara", Stat.Damage, 0.10f, 3)]
+        [TestCase("UapMendidih", Stat.SteamDamage, 0.5f, 3)]
+        [TestCase("KilatMentari", Stat.LightBurstDamage, 0.5f, 3)]
+        [TestCase("LangkahRingan", Stat.MoveSpeed, 0.1f, 1)]
+        public void Upgrade_StatAndTiers(string file, Stat stat, float value, int tiers)
+        {
+            var u = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>("Assets/Runecrypt/Data/Upgrades/" + file + ".asset");
+            Assert.IsNotNull(u, file);
+            Assert.AreEqual(tiers, u.maxTier);
+            Assert.AreEqual(1, u.mods.Length);
+            Assert.AreEqual(stat, u.mods[0].stat);
+            Assert.AreEqual(StatOp.Percent, u.mods[0].op);
+            Assert.AreEqual(value, u.mods[0].value, 1e-5f);
+        }
+
+        [Test]
+        public void LivingFlame_HealsTwoOnce()
+        {
+            var u = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>("Assets/Runecrypt/Data/Upgrades/NyalaHidup.asset");
+            Assert.IsNotNull(u);
+            Assert.AreEqual(1, u.maxTier);
+            Assert.AreEqual(2f, u.heal, 1e-5f);
+            Assert.IsTrue(u.mods == null || u.mods.Length == 0);
         }
 
         [TestCase("TulangPenjaga", 1)]
@@ -42,7 +67,7 @@ namespace Runecrypt.Tests
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/Player.prefab");
             var pool = new SerializedObject(prefab.GetComponent<PlayerController>()).FindProperty("upgradePool");
-            Assert.AreEqual(6, pool.arraySize);
+            Assert.AreEqual(10, pool.arraySize);
             for (int i = 0; i < pool.arraySize; i++) Assert.IsNotNull(pool.GetArrayElementAtIndex(i).objectReferenceValue);
         }
     }

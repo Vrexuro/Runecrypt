@@ -123,5 +123,20 @@ namespace Runecrypt.Tests
             Assert.IsTrue(activeAt23, "terang +1 dtk");
             Assert.IsFalse(activeAt26);
         }
+
+        // M4b-2a: Kilat Mentari, damage Ledakan Cahaya +50%.
+        [UnityTest]
+        public IEnumerator SolarFlash_BurstDamagePlusHalf()
+        {
+            yield return new EnterPlayMode();
+            RoomFlashPlayModeTests.MakeFlash();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 30f));
+            player.Stats.Add(new[] { new StatMod { stat = Stat.LightBurstDamage, op = StatOp.Percent, value = 0.5f } });
+            var def = MakeDef();
+            var burst = Burst(def, new Vector2(X, 0f));
+            float damage = burst.Damage, expected = def.damagePerTick * 1.5f;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(expected, damage, 1e-4f);
+        }
     }
 }

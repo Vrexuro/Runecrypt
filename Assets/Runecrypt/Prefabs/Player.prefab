@@ -436,6 +436,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ea3ded139768b7043b895c31e802c1bf, type: 2}
   - {fileID: 11400000, guid: ee0c2fddd529cfe47baa796a67b5e8a2, type: 2}
   - {fileID: 11400000, guid: aa8ede726a64e8d4abde3e016d6b48a5, type: 2}
+  - {fileID: 11400000, guid: 2f57b9f6ef673b648baf9acd626baece, type: 2}
+  - {fileID: 11400000, guid: 95c4fe2df7b84834e983588c12ca909a, type: 2}
+  - {fileID: 11400000, guid: ef87c788620381144a3addef106a4d82, type: 2}
+  - {fileID: 11400000, guid: 01737eedba8f8704196ae99ce09a777d, type: 2}
   levelUpProfile: {fileID: 11400000, guid: 7e4edf874698c744d9d63661a36d546b, type: 2}
   upgradeProfile: {fileID: 11400000, guid: 94a28fb992019d64a99040c72f4472e4, type: 2}
 --- !u!1 &3943423309391836891

@@ -293,6 +293,20 @@ namespace Runecrypt.Tests
             Assert.AreEqual(4.5f, duration, 1e-3f);
         }
 
+        // M4b-2a: Uap Mendidih, damage Uap +50%.
+        [UnityTest]
+        public IEnumerator BoilingSteam_SteamDamagePlusHalf()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 0f));
+            player.Stats.Add(new[] { new StatMod { stat = Stat.SteamDamage, op = StatOp.Percent, value = 0.5f } });
+            var def = AssetDatabase.LoadAssetAtPath<ReactionDefinition>(Uap);
+            var cloud = ReactionSpawner.Spawn(def, new Vector2(X + 10f, 0f)).GetComponent<SteamCloud>();
+            float damage = cloud.Damage, expected = def.damagePerTick * 1.5f;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(expected, damage, 1e-4f);
+        }
+
         // ---------- Task 8: efek mati sekali putar ----------
         [UnityTest]
         public IEnumerator SpriteFlipbook_PlayOnce_DestroysAfterLastFrame()

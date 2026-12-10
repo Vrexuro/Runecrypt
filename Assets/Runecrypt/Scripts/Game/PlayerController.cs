@@ -104,6 +104,7 @@ namespace Runecrypt.Game
             Progress.SpendPoint();
             Stats.Add(u.mods);
             Recalculate();
+            ApplyHeal(u);
             FeedbackPlayer.Play(upgradeProfile, body.position);
             return true;
         }
@@ -127,8 +128,13 @@ namespace Runecrypt.Game
             relics.Add(r);
             Stats.Add(r.mods);
             Recalculate();
-            if (r.healFull) Health.Heal(Health.Max);
-            else if (r.heal > 0f) Health.Heal(r.heal);
+            ApplyHeal(r);
+        }
+
+        void ApplyHeal(ModifierDefinition m)
+        {
+            if (m.healFull) Health.Heal(Health.Max);
+            else if (m.heal > 0f) Health.Heal(m.heal);
         }
 
         void Recalculate()

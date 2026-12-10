@@ -15,12 +15,14 @@ namespace Runecrypt.Game
         // Setelah relic (Gema Guntur: +1 tile, +1 dtk), tanpa pemain pakai nilai definisi.
         internal float Radius { get; private set; }
         internal float FlashSeconds { get; private set; }
+        internal float Damage { get; private set; }
 
         public void Init(ReactionDefinition def)
         {
             var stats = PlayerController.Instance != null ? PlayerController.Instance.Stats : null;
             Radius = stats != null ? stats.Get(Stat.LightBurstRadius, def.radius) : def.radius;
             FlashSeconds = stats != null ? stats.Get(Stat.LightBurstDuration, def.roomFlashDuration) : def.roomFlashDuration;
+            Damage = stats != null ? stats.Get(Stat.LightBurstDamage, def.damagePerTick) : def.damagePerTick;
             if (def.radius > 0f) transform.localScale *= Radius / def.radius; // visual cincin ikut radius
             Vector2 pos = transform.position;
             // Kilat dulu: ledakan sendiri adalah sumber cahaya (GDD §5.5), jadi musuh yang kena sudah Tersingkap.
@@ -31,7 +33,7 @@ namespace Runecrypt.Game
             {
                 var enemy = c.GetComponentInParent<Enemy>();
                 if (enemy == null || !struck.Add(enemy)) continue;
-                enemy.TakeHit(new HitInfo(def.damagePerTick, Element.None, false, pos));
+                enemy.TakeHit(new HitInfo(Damage, Element.None, false, pos));
                 enemy.Stun(stunUntil);
             }
             FeedbackPlayer.Play(def.spawnProfile, pos);
