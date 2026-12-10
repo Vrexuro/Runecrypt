@@ -60,7 +60,7 @@ namespace Runecrypt.Tests
             yield return null;
             string after = boss.GetComponent<SpriteRenderer>().sprite.name;
             int adds = AliveOthers(boss.Enemy);
-            bool tulang = boss.Summoned.Count > 0 && boss.Summoned[0].Definition.displayName == "Tulang Penjaga";
+            bool tulang = boss.Summoned.Count > 0 && boss.Summoned[0].Definition.displayName == "Bone Sentry";
             yield return new ExitPlayMode();
             StringAssert.StartsWith("ossuarium_idle", before);
             StringAssert.StartsWith("ossuarium_cracked", after, "satu lapisan rontok");
@@ -157,7 +157,7 @@ namespace Runecrypt.Tests
             Assert.AreEqual(1f, enemy.Definition.contactDamage);
             var boss = go.GetComponent<MiniBoss>();
             CollectionAssert.AreEqual(new[] { 0.67f, 0.33f }, boss.Definition.phaseThresholds);
-            Assert.AreEqual("Ossuarium Hidup", boss.Definition.displayName);
+            Assert.AreEqual("Living Ossuary", boss.Definition.displayName);
             var charge = new SerializedObject(go.GetComponent<ChargeAttack>());
             Assert.AreEqual(0.8f, charge.FindProperty("telegraph").floatValue, 1e-4f);
             Assert.AreEqual(1.5f, charge.FindProperty("maxRoll").floatValue, 1e-4f);

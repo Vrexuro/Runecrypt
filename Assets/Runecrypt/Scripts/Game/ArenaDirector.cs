@@ -211,7 +211,7 @@ namespace Runecrypt.Game
             style.normal.textColor = Color.white;
             float hp = player != null ? player.Health.Current : 0f;
             float maxHp = player != null ? player.Health.Max : 6f;
-            GUI.Label(new Rect(16, 12, 1000, 30), $"HP {hp:0.#}/{maxHp:0.#}   Ruangan {schedule.Room} gelombang {schedule.WaveInRoom}   FPS {fps:0}   Seed {Run.Seed}", style);
+            GUI.Label(new Rect(16, 12, 1000, 30), $"HP {hp:0.#}/{maxHp:0.#}   Room {schedule.Room} wave {schedule.WaveInRoom}   FPS {fps:0}   Seed {Run.Seed}", style);
             // M3s: slot skill sementara berupa teks (HUD berikon di M5).
             if (player != null)
             {
@@ -220,7 +220,7 @@ namespace Runecrypt.Game
                 {
                     var s = player.Skills.Get(i);
                     float left = player.Skills.Remaining(i, Time.time);
-                    string state = s == null ? "kosong" : $"{s.displayName} ({(left > 0f ? left.ToString("0.0") + " dtk" : "siap")})";
+                    string state = s == null ? "empty" : $"{s.displayName} ({(left > 0f ? left.ToString("0.0") + "s" : "ready")})";
                     GUI.Label(new Rect(16, 68 + i * 28, 1000, 30), $"{keys[i]}: {state}", style);
                 }
             }
@@ -230,7 +230,7 @@ namespace Runecrypt.Game
             if (!playerDead) return;
             var big = new GUIStyle(style) { fontSize = 40, alignment = TextAnchor.MiddleCenter };
             big.normal.textColor = new Color(1f, 0.8f, 0.4f);
-            GUI.Label(new Rect(0, Screen.height / 2f - 40, Screen.width, 80), "Tumbang. Tekan R untuk ulang", big);
+            GUI.Label(new Rect(0, Screen.height / 2f - 40, Screen.width, 80), "FALLEN. PRESS R TO RETRY", big);
         }
     }
 }

@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a9189cc07e29d1478efd59abfbd30ca, type: 3}
   m_Name: NagaTimur
   m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.SkillDefinition
-  displayName: Naga Timur
-  description: 'Panggil naga api yang memburu musuh terang (atau terdekat) selama
-    3 dtk: 3 damage tiap gigitan.'
+  displayName: Eastern Dragon
+  description: 'Summon a fire dragon that hunts lit (or nearest) enemies for 3s:
+    3 damage per bite.'
   icon: {fileID: 21300000, guid: cde455dffc191954d931623b56acf77b, type: 3}
   rarity: 2
   cooldown: 10

@@ -451,7 +451,7 @@ namespace Runecrypt.Game
             if (!PlayerDead && !FloorDone) return;
             var big = new GUIStyle(GUI.skin.label) { fontSize = 40, alignment = TextAnchor.MiddleCenter };
             big.normal.textColor = new Color(1f, 0.8f, 0.4f);
-            string text = PlayerDead ? "Tumbang. Tekan R untuk ulang" : "Lantai selesai. Tekan R untuk run baru";
+            string text = PlayerDead ? "FALLEN. PRESS R TO RETRY" : "FLOOR CLEARED. PRESS R FOR A NEW RUN";
             GUI.Label(new Rect(0, Screen.height / 2f - 40, Screen.width, 80), text, big);
         }
     }

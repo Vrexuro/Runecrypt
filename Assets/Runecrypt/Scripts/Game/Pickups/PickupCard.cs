@@ -12,6 +12,7 @@ namespace Runecrypt.Game
             Bone = new Color32(0xD9, 0xD1, 0xBD, 255), Dim = new Color32(0x9A, 0x90, 0xA8, 255), Gold = new Color32(0xFF, 0xCC, 0x66, 255);
 
         const float Width = 124f, HeadHeight = 27f, PromptHeight = 16f;
+        internal const float BodyWidth = Width - 2f - 10f; // inset panel 1 px tiap sisi, baris -10
 
         Text title, kind, body, prompt;
 
@@ -46,7 +47,7 @@ namespace Runecrypt.Game
             // Tinggi kartu mengikuti jumlah baris efek, supaya "[F] Ambil" tidak tertimpa.
             ((RectTransform)transform).sizeDelta = new Vector2(Width, HeadHeight + Mathf.Ceil(body.preferredHeight) + PromptHeight + 4f);
             // shortcut: glyph gamepad ditulis "[X]" (tombol West ala Xbox); ganti sprite glyph bila booth memakai pad lain.
-            prompt.text = gamepad ? "[X] Ambil" : "[F] Ambil";
+            prompt.text = gamepad ? "[X] TAKE" : "[F] TAKE";
         }
 
         public void Hide()
@@ -80,7 +81,7 @@ namespace Runecrypt.Game
             holder.anchoredPosition = new Vector2(0f, fromBottom ? 3f + y : -y);
             holder.sizeDelta = new Vector2(-10f, size + 4f);
             var t = WorldCanvas.AddText(holder, "", size, color, TextAnchor.UpperLeft);
-            t.fontStyle = style;
+            // Lilin adalah font bitmap: fontStyle tidak berlaku dan memicu peringatan Unity.
             return t;
         }
     }

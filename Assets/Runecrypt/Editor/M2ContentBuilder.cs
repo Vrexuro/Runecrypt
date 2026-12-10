@@ -40,46 +40,50 @@ namespace Runecrypt.EditorTools
         // GDD §5.2 relic 1–12. Relic 13–15 butuh perilaku baru di luar stat, menyusul di M4.
         static List<RelicDefinition> BuildRelics() => new List<RelicDefinition>
         {
-            Relic("BaraKembar", "Bara Kembar", "Setiap tembakan mengeluarkan 2 bola api yang menyebar 10°.", false,
+            Relic("BaraKembar", "Twin Embers", "Each shot fires 2 fireballs spread 10 degrees apart.", false,
                 M(Stat.ProjectileCount, StatOp.Add, 1f)),
-            Relic("TaringObsidian", "Taring Obsidian", "Bola api menembus 1 musuh tambahan.", false,
+            Relic("TaringObsidian", "Obsidian Fang", "Fireballs pierce 1 extra enemy.", false,
                 M(Stat.Pierce, StatOp.Add, 1f)),
-            Relic("CerminRetak", "Cermin Retak", "Bola api memantul dari dinding 2 kali.", false,
+            Relic("CerminRetak", "Cracked Mirror", "Fireballs bounce off walls 2 times.", false,
                 M(Stat.Bounce, StatOp.Add, 2f)),
-            Relic("MataNgengat", "Mata Ngengat", "Bola api berbelok perlahan ke musuh terang terdekat.", false,
+            Relic("MataNgengat", "Moth Eye", "Fireballs slowly curve toward the nearest lit enemy.", false,
                 M(Stat.HomingTurn, StatOp.Add, 180f)),
-            Relic("SumbuPanjang", "Sumbu Panjang", "Jangkauan +30%, cahaya bola api lebih lebar.", false,
+            Relic("SumbuPanjang", "Long Wick", "Range +30%, fireballs cast a wider light.", false,
                 M(Stat.Range, StatOp.Percent, 0.3f), M(Stat.ProjectileLight, StatOp.Percent, 0.3f)),
-            Relic("LilinGanda", "Lilin Ganda", "Laju tembak +20%.", false,
+            Relic("LilinGanda", "Double Candle", "Fire rate +20%.", false,
                 M(Stat.FireRate, StatOp.Percent, 0.2f)),
-            Relic("AbuPekat", "Abu Pekat", "Durasi Terbakar +2 detik.", false,
+            Relic("AbuPekat", "Choking Ash", "Blaze lasts 2 seconds longer.", false,
                 M(Stat.BurnDuration, StatOp.Add, 2f)),
-            Relic("ArangBerat", "Arang Berat", "Bola api +40% lebih besar dan damage +20%, tapi 15% lebih lambat.", false,
+            Relic("ArangBerat", "Heavy Coal", "Fireballs 40% bigger and damage +20%, but 15% slower.", false,
                 M(Stat.ProjectileSize, StatOp.Percent, 0.4f), M(Stat.Damage, StatOp.Percent, 0.2f),
                 M(Stat.ProjectileSpeed, StatOp.Percent, -0.15f)),
-            Relic("LenteraTulang", "Lentera Tulang", "Radius cahaya pemain +25%.", false,
+            Relic("LenteraTulang", "Bone Lantern", "Your light radius +25%.", false,
                 M(Stat.LightRadius, StatOp.Percent, 0.25f)),
-            Relic("JantungTungku", "Jantung Tungku", "Max HP +2 (satu hati) dan pulih penuh.", true,
+            Relic("JantungTungku", "Furnace Heart", "Max HP +2 (one heart) and full heal.", true,
                 M(Stat.MaxHp, StatOp.Add, 2f)),
             // M3a: relic 11 (GDD §5.2).
-            Relic("MahkotaAsap", "Mahkota Asap", "Radius dan durasi Uap +50%.", false,
+            Relic("MahkotaAsap", "Smoke Crown", "Steam radius and duration +50%.", false,
                 M(Stat.SteamRadius, StatOp.Percent, 0.5f), M(Stat.SteamDuration, StatOp.Percent, 0.5f)),
             // M3b: relic 12 (GDD §5.2).
-            Relic("GemaGuntur", "Gema Guntur", "Ledakan Cahaya: radius +1 tile, terang +1 detik.", false,
+            Relic("GemaGuntur", "Thunder Echo", "Light Burst: radius +1 tile, lit 1 second longer.", false,
                 M(Stat.LightBurstRadius, StatOp.Add, 1f), M(Stat.LightBurstDuration, StatOp.Add, 1f)),
         };
 
         static StatMod M(Stat s, StatOp op, float v) => new StatMod { stat = s, op = op, value = v };
 
-        static RelicDefinition Relic(string file, string name, string desc, bool healFull, params StatMod[] mods) =>
-            M1ActorBuilder.LoadOrCreate<RelicDefinition>(RelicDir + file + ".asset", r =>
+        static RelicDefinition Relic(string file, string name, string desc, bool healFull, params StatMod[] mods)
+        {
+            var relic = M1ActorBuilder.LoadOrCreate<RelicDefinition>(RelicDir + file + ".asset", r =>
             {
-                r.displayName = name;
-                r.description = desc;
                 r.icon = Sprite("relic_orb");
                 r.mods = mods;
                 r.healFull = healFull;
             });
+            relic.displayName = name; // teks tampil selalu diperbarui pada aset lama
+            relic.description = desc;
+            EditorUtility.SetDirty(relic);
+            return relic;
+        }
 
         // Kobaran: cincin yang mengembang ke diameter 5 (radius 2,5) dan lampu yang menyala 0,5 detik.
         static BlazeRing BuildBlaze()

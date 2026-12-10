@@ -140,7 +140,7 @@ namespace Runecrypt.Tests
             string kind = summoned > 0 ? boss.Summoned[0].Definition.displayName : "";
             yield return new ExitPlayMode();
             Assert.AreEqual(2, summoned, "2 Pelita Sesat, sekali");
-            Assert.AreEqual("Pelita Sesat", kind);
+            Assert.AreEqual("Lost Lantern", kind);
         }
 
         [UnityTest]
@@ -175,7 +175,7 @@ namespace Runecrypt.Tests
             Assert.IsTrue(enemy.Definition.ignoresKnockback);
             var boss = go.GetComponent<MiniBoss>();
             CollectionAssert.AreEqual(new[] { 0.5f }, boss.Definition.phaseThresholds);
-            Assert.AreEqual("Pemungut Sumbu", boss.Definition.displayName);
+            Assert.AreEqual("Wick Gatherer", boss.Definition.displayName);
             var swing = new SerializedObject(go.GetComponent<ArcSwing>());
             Assert.AreEqual(0.6f, swing.FindProperty("telegraph").floatValue, 1e-4f);
             Assert.AreEqual(1.8f, swing.FindProperty("radius").floatValue, 1e-4f);

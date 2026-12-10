@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20a4b6a9cf05cf849b8fc772af972bfd, type: 3}
   m_Name: Uap
   m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.ReactionDefinition
-  displayName: Uap
+  displayName: Steam
   elementA: 1
   elementB: 2
   radius: 2.5

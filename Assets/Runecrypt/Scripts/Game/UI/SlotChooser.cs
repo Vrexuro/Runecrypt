@@ -18,7 +18,6 @@ namespace Runecrypt.Game
         internal static int ClosedFrame { get; private set; } = -1;
 
         RunecryptControls controls;
-        Font font;
         GameObject root;
         Text title, footer;
         readonly Text[] keys = new Text[SkillLoadout.Slots], names = new Text[SkillLoadout.Slots], notes = new Text[SkillLoadout.Slots];
@@ -125,25 +124,24 @@ namespace Runecrypt.Game
         void Refresh()
         {
             var s = pickup.Skill;
-            title.text = $"Pasang <color=#{ColorUtility.ToHtmlStringRGB(SkillPickup.RarityColor(s.rarity))}>{s.displayName}</color> di slot mana?";
+            title.text = $"Equip <color=#{ColorUtility.ToHtmlStringRGB(SkillPickup.RarityColor(s.rarity))}>{s.displayName}</color> in which slot?";
             bool pad = InteractionService.GamepadLast;
             for (int i = 0; i < SkillLoadout.Slots; i++)
             {
                 var cur = player.Skills.Get(i);
                 keys[i].text = pad ? (i == 0 ? "[LT]" : "[LB]") : (i == 0 ? "[Q]" : "[E]");
-                names[i].text = cur != null ? cur.displayName : "(kosong)";
+                names[i].text = cur != null ? cur.displayName : "(empty)";
                 names[i].color = cur != null ? Bone : Muted;
-                notes[i].text = cur != null ? "dijatuhkan ke lantai" : "";
+                notes[i].text = cur != null ? "dropped on the floor" : "";
                 icons[i].sprite = cur != null ? cur.icon : null;
                 icons[i].enabled = cur != null && cur.icon != null;
             }
-            footer.text = pad ? "[X] batal" : "[F] atau Esc: batal";
+            footer.text = pad ? "[X] cancel" : "[F] or Esc: cancel";
         }
 
         // ---------- tampilan ----------
         void Build()
         {
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var canvas = gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 20; // di atas HUD
@@ -188,8 +186,7 @@ namespace Runecrypt.Game
             rt.anchoredPosition = pos;
             rt.sizeDelta = new Vector2(220f, size + 4f);
             var t = rt.gameObject.AddComponent<Text>();
-            t.font = font;
-            t.fontSize = size;
+            PixelFonts.Use(t, PixelFonts.Lilin); // spec HUD Inggris §5: panel slot memakai Lilin
             t.color = color;
             t.alignment = align;
             t.supportRichText = true;

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6cf18ae8ee0c68c4fa1d0f6d7199ae94, type: 3}
   m_Name: Pemungut
   m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.EnemyDefinition
-  displayName: Pemungut Sumbu
+  displayName: Wick Gatherer
   maxHp: 144
   moveSpeed: 1
   contactDamage: 1

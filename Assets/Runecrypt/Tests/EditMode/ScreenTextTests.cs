@@ -1,0 +1,87 @@
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using Runecrypt.Core;
+using Runecrypt.Game;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Runecrypt.Tests
+{
+    // Semua teks layar berbahasa Inggris, kecuali tulisan dinding dan komik (spec HUD Inggris §9; rencana Task 5).
+    public class ScreenTextTests
+    {
+        static readonly string[] Indonesian = { "ruang", "gelombang", "ambil", "pasang", "kosong", "tumbang", "lantai", "tekan",
+            "lepas", "untuk", "menutup", "langka", "umum", "epik", "dtk", "ulang", "selesai", "baru", "dari" };
+
+        [Test]
+        public void NoIndonesianScreenStrings()
+        {
+            var bad = new System.Collections.Generic.List<string>();
+            var word = new Regex(@"\b(" + string.Join("|", Indonesian) + @")\b", RegexOptions.IgnoreCase);
+            foreach (var file in Directory.GetFiles(Path.Combine(Application.dataPath, "Runecrypt/Scripts/Game"), "*.cs", SearchOption.AllDirectories))
+                foreach (var (line, i) in File.ReadAllLines(file).Select((l, i) => (l, i)))
+                {
+                    string code = line.Trim();
+                    if (code.StartsWith("//") || code.StartsWith("[Tooltip") || code.StartsWith("[Header")) continue;
+                    int comment = code.IndexOf("//");
+                    if (comment >= 0) code = code.Substring(0, comment); // shortcut: "//" di dalam string ikut terpotong; belum ada kasusnya
+                    foreach (Match m in Regex.Matches(code, "\"([^\"\\\\]|\\\\.)*\""))
+                        if (word.IsMatch(m.Value)) bad.Add($"{Path.GetFileName(file)}:{i + 1} {m.Value}");
+                }
+            Assert.IsEmpty(bad, string.Join("\n", bad));
+        }
+
+        static string[] EnglishNames()
+        {
+            var names = new System.Collections.Generic.List<string>();
+            int col = -1;
+            foreach (var line in File.ReadAllLines(Path.Combine(Application.dataPath, "../reports/Daftar nama Inggris.md")))
+            {
+                if (!line.StartsWith("|")) { col = -1; continue; }
+                var cells = line.Split('|').Select(c => c.Trim()).ToArray();
+                int header = System.Array.IndexOf(cells, "Usulan Inggris");
+                if (header >= 0) { col = header; continue; }
+                if (col > 0 && col < cells.Length && !cells[col].StartsWith("---")) names.Add(cells[col]);
+            }
+            return names.ToArray();
+        }
+
+        static T[] All<T>() where T : Object =>
+            AssetDatabase.FindAssets("t:" + typeof(T).Name).Select(g => AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
+
+        [Test]
+        public void AllDataNamesEnglish()
+        {
+            var english = EnglishNames();
+            Assert.Greater(english.Length, 40, "tabel nama terbaca");
+            var shown = All<EnemyDefinition>().Select(d => d.displayName)
+                .Concat(All<ReactionDefinition>().Select(d => d.displayName))
+                .Concat(All<RelicDefinition>().Select(d => d.displayName))
+                .Concat(All<SkillDefinition>().Select(d => d.displayName))
+                .Concat(All<MiniBossDefinition>().Select(d => d.displayName))
+                .Concat(All<RoomLayoutDefinition>().Select(d => d.title));
+            var missing = shown.Where(n => !english.Contains(n)).Distinct().ToList();
+            Assert.IsEmpty(missing, string.Join(", ", missing));
+        }
+
+        [Test]
+        public void PickupCard_LongestDescriptionFitsThreeLines()
+        {
+            var go = new GameObject("t", typeof(RectTransform));
+            try
+            {
+                var t = go.AddComponent<Text>();
+                PixelFonts.Use(t, PixelFonts.Lilin);
+                t.horizontalOverflow = HorizontalWrapMode.Wrap;
+                t.rectTransform.sizeDelta = new Vector2(PickupCard.BodyWidth, 100f);
+                var tooLong = All<RelicDefinition>().Select(r => r.description).Concat(All<SkillDefinition>().Select(s => s.description))
+                    .Where(d => { t.text = d; return t.preferredHeight > 3 * 9 + 0.01f; }).ToList();
+                Assert.IsEmpty(tooLong, string.Join("\n", tooLong));
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+    }
+}

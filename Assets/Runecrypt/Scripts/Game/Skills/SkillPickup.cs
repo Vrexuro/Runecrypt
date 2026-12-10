@@ -50,7 +50,7 @@ namespace Runecrypt.Game
         {
             Title = skill != null ? skill.displayName : "",
             TitleColor = skill != null ? RarityColor(skill.rarity) : Color.white,
-            Kind = skill != null ? $"Skill · {RarityName(skill.rarity)} · cooldown {skill.cooldown:0.#} dtk" : "",
+            Kind = skill != null ? $"SKILL · {RarityName(skill.rarity)} · {skill.cooldown:0.#}s COOLDOWN" : "",
             Body = skill != null ? skill.description : "",
         };
 
@@ -72,7 +72,7 @@ namespace Runecrypt.Game
             _ => new Color32(0xD9, 0xD1, 0xBD, 255),
         };
 
-        static string RarityName(Rarity r) => r switch { Rarity.Rare => "Langka", Rarity.Epic => "Epik", _ => "Umum" };
+        static string RarityName(Rarity r) => r switch { Rarity.Rare => "Rare", Rarity.Epic => "Epic", _ => "Common" };
 
         void Refresh()
         {

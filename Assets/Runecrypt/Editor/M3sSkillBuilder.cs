@@ -37,15 +37,15 @@ namespace Runecrypt.EditorTools
             var arrow = BuildArrow();
             var skills = new List<SkillDefinition>
             {
-                Def("SabitBara", "Sabit Bara", "Tebasan setengah lingkaran: 7 damage dan menghancurkan serpih es.",
+                Def("SabitBara", "Ember Scythe", "Half-circle slash: 7 damage, shatters ice shards.",
                     Rarity.Common, 4f, "skill_scythe", BuildScythe(Sound(Feedback("ScytheCast", 0f, 0f), "sfx_scythe", "sfx_scythe_2", "sfx_scythe_3"))),
-                Def("BusurArang", "Busur Arang", "Tahan untuk mengisi, lepas untuk anak panah yang menembus semua musuh (4-12 damage).",
+                Def("BusurArang", "Cinder Bow", "Hold to charge, release an arrow that pierces all enemies (4-12 damage).",
                     Rarity.Rare, 5f, "skill_bow", BuildBow(arrow, shot)),
-                Def("BintangRuntuh", "Bintang Runtuh", "Tandai titik bidik; meteor jatuh 0,75 dtk kemudian: 14 damage dalam 2 tile, lalu Bara menerangi kawahnya.",
+                Def("BintangRuntuh", "Falling Star", "Mark a spot; a meteor lands 0.75s later: 14 damage in 2 tiles, embers light the crater.",
                     Rarity.Rare, 7f, "skill_star", BuildStar()),
-                Def("CakramBara", "Cakram Bara", "Lempar cakram api yang kembali ke tangan: 4 damage saat pergi dan 4 lagi saat kembali.",
+                Def("CakramBara", "Ember Disc", "Throw a burning disc that returns to your hand: 4 damage out, 4 back.",
                     Rarity.Common, 3f, "skill_disc", BuildDisc()),
-                Def("NagaTimur", "Naga Timur", "Panggil naga api yang memburu musuh terang (atau terdekat) selama 3 dtk: 3 damage tiap gigitan.",
+                Def("NagaTimur", "Eastern Dragon", "Summon a fire dragon that hunts lit (or nearest) enemies for 3s: 3 damage per bite.",
                     Rarity.Epic, 10f, "skill_dragon", BuildDragon()),
             };
             var a = new Assets { skills = skills, pickup = BuildPickup(Profile("EmberPickup")) };

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56392a345de959e4d8db6f285efed9b3, type: 3}
   m_Name: CerminRetak
   m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.RelicDefinition
-  displayName: Cermin Retak
-  description: Bola api memantul dari dinding 2 kali.
+  displayName: Cracked Mirror
+  description: Fireballs bounce off walls 2 times.
   icon: {fileID: 21300000, guid: f71c784fcd376db44aee4f0e01c9e6b9, type: 3}
   mods:
   - stat: 7

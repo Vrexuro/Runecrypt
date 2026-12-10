@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f7f5043f17fce824dba30ccb2603da08, type: 3}
   m_Name: Ossuarium
   m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.MiniBossDefinition
-  displayName: Ossuarium Hidup
+  displayName: Living Ossuary
   phaseThresholds:
   - 0.67
   - 0.33

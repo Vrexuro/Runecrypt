@@ -24,9 +24,9 @@ namespace Runecrypt.Tests
 
         static RelicPickup Relic(Vector2 pos)
         {
-            var r = InteractionPlayModeTests.Relic("Taring", pos);
+            var r = InteractionPlayModeTests.Relic("Obsidian Fang", pos);
             r.Relic.icon = Icon();
-            r.Relic.description = "Tembakan +20%";
+            r.Relic.description = "Fire rate +20%";
             return r;
         }
 
@@ -68,7 +68,7 @@ namespace Runecrypt.Tests
             var hud = Hud();
             var p = InteractionPlayModeTests.Player(new Vector2(X, 0f));
             var s = ScriptableObject.CreateInstance<SkillDefinition>();
-            s.displayName = "Cakram Bara";
+            s.displayName = "Ember Disc";
             s.icon = Icon();
             var go = new GameObject("SkillPickup");
             go.transform.position = new Vector2(X + 0.5f, 0f);
@@ -95,7 +95,7 @@ namespace Runecrypt.Tests
             yield return new ExitPlayMode();
             Assert.AreEqual(0f, stopped, "hit-stop 60 ms setelah memilih");
             Assert.AreEqual(1f, resumed, "waktu jalan lagi");
-            StringAssert.Contains("Cakram Bara", banner);
+            StringAssert.Contains("Ember Disc", banner);
             Assert.AreEqual(1f, bannerMid, 1e-3f, "banner tampil 1,2 dtk");
             Assert.AreEqual(0f, bannerEnd, 1e-3f, "banner hilang");
             Assert.AreEqual(1, flying, "ikon terbang ke slot");
@@ -117,8 +117,8 @@ namespace Runecrypt.Tests
             bool after = p.InPose;
             yield return new ExitPlayMode();
             Assert.IsTrue(posing, "pose mengangkat: input mati");
-            StringAssert.Contains("Taring", banner);
-            StringAssert.Contains("Tembakan +20%", banner, "banner relic memuat efek");
+            StringAssert.Contains("Obsidian Fang", banner);
+            StringAssert.Contains("Fire rate +20%", banner, "banner relic memuat efek");
             Assert.IsFalse(after, "input kembali setelah 0,7 dtk");
         }
 

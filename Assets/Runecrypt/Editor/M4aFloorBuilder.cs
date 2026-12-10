@@ -79,12 +79,24 @@ namespace Runecrypt.EditorTools
                 def.kind = RoomLayoutDefinition.KindFromName(name);
                 def.tier = name.StartsWith("sulit_") ? RoomTier.Hard : name.StartsWith("sedang_") ? RoomTier.Medium : RoomTier.Easy;
                 def.displayName = name.Substring(name.IndexOf('_') + 1).Replace('_', ' ');
+                def.title = RoomTitles.TryGetValue(name.Substring(name.IndexOf('_') + 1), out var t) ? t : def.displayName;
                 EditorUtility.SetDirty(def);
                 result.Add(def);
             }
             AssetDatabase.SaveAssets();
             return result.ToArray();
         }
+
+        // Nama tampil bahasa Inggris (reports/Daftar nama Inggris.md, disetujui user 10 Des 2026).
+        static readonly System.Collections.Generic.Dictionary<string, string> RoomTitles = new System.Collections.Generic.Dictionary<string, string>
+        {
+            ["awal"] = "The Threshold", ["harta"] = "Treasury", ["boss"] = "Sealed Sanctum",
+            ["galeri_nisan"] = "Gallery of Graves", ["galeri_petir"] = "Storm Gallery", ["kapel_empat_pilar"] = "Four-Pillar Chapel",
+            ["kolam_beku"] = "Frozen Pool", ["ladang_kristal"] = "Crystal Field", ["lingkar_tiang"] = "Pylon Ring",
+            ["makam_tengah"] = "Central Tomb", ["pelataran_anglo"] = "Brazier Court", ["pulau_terang"] = "Isle of Light",
+            ["ruang_terbelah"] = "Sundered Hall", ["salib_makam"] = "Cruciform Crypt", ["sarkofagus_terjaga"] = "Watched Sarcophagus",
+            ["sudut_runtuh"] = "Fallen Corner",
+        };
 
         [MenuItem("Runecrypt/M4a/Build Lantai")]
         public static void BuildScene()

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56392a345de959e4d8db6f285efed9b3, type: 3}
   m_Name: LenteraTulang
   m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.RelicDefinition
-  displayName: Lentera Tulang
-  description: Radius cahaya pemain +25%.
+  displayName: Bone Lantern
+  description: Your light radius +25%.
   icon: {fileID: 21300000, guid: f71c784fcd376db44aee4f0e01c9e6b9, type: 3}
   mods:
   - stat: 11

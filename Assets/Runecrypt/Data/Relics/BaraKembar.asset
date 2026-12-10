@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56392a345de959e4d8db6f285efed9b3, type: 3}
   m_Name: BaraKembar
   m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.RelicDefinition
-  displayName: Bara Kembar
-  description: "Setiap tembakan mengeluarkan 2 bola api yang menyebar 10\xB0."
+  displayName: Twin Embers
+  description: Each shot fires 2 fireballs spread 10 degrees apart.
   icon: {fileID: 21300000, guid: f71c784fcd376db44aee4f0e01c9e6b9, type: 3}
   mods:
   - stat: 5

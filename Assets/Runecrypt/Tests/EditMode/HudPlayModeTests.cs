@@ -383,10 +383,11 @@ namespace Runecrypt.Tests
             string start = hud.CenterText;
             yield return EnterFirstEnemy(d, hud);
             yield return FloorDirectorPlayModeTests.Until(() => hud.CenterText == "ROOM I", 2f);
-            string enemy = hud.CenterText;
+            string enemy = hud.CenterText, sub = hud.CenterSubtext;
             yield return new ExitPlayMode();
             Assert.AreEqual("THE THRESHOLD", start, "kartu ruang awal saat run dimulai");
             Assert.AreEqual("ROOM I", enemy);
+            StringAssert.StartsWith("TEST ", sub, "nama ruangan kapital di bawah judul");
         }
 
         [UnityTest]

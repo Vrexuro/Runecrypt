@@ -21,6 +21,7 @@ namespace Runecrypt.Tests
             d.kind = kind;
             d.tier = tier;
             d.displayName = file;
+            d.title = "Test " + file; // subjudul kartu ruangan (spec HUD Inggris §7.1)
             return d;
         }
 

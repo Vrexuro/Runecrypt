@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f7f5043f17fce824dba30ccb2603da08, type: 3}
   m_Name: Pemungut
   m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.MiniBossDefinition
-  displayName: Pemungut Sumbu
+  displayName: Wick Gatherer
   phaseThresholds:
   - 0.5
   phaseInvulnerable: 1

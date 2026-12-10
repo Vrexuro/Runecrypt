@@ -46,7 +46,7 @@ namespace Runecrypt.EditorTools
 
         static GameObject BuildOssuarium(Enemy tulang, HeartPickup heart)
         {
-            var def = EnemyDef("Ossuarium", "Ossuarium Hidup", 120f, 1.2f, tulang);
+            var def = EnemyDef("Ossuarium", "Living Ossuary", 120f, 1.2f, tulang);
             def.deathEffect = DeathFx("DeathOssuarium", "ossuarium_death_", 3, 8f);
             def.remains = BigRemains(tulang.Definition.remains, "OssuariumRemains", 2.2f);
             def.controlCooldown = ControlCooldown;
@@ -54,7 +54,7 @@ namespace Runecrypt.EditorTools
 
             var go = Body("Ossuarium", "ossuarium_idle_", 2, "ossuarium_eyes_", 1.1f);
             var enemy = AddEnemy(go, def, tulang);
-            var boss = AddMiniBoss(go, Data("Ossuarium", "Ossuarium Hidup", new[] { 0.67f, 0.33f }), heart);
+            var boss = AddMiniBoss(go, Data("Ossuarium", "Living Ossuary", new[] { 0.67f, 0.33f }), heart);
 
             // Lajur seruduk (addendum 3 Des 2026): isi merah-jingga yang merambat, tepi tipis terang, tanda benturan.
             var pixel = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Runecrypt/Art/UI/hud_pixel.png");
@@ -122,7 +122,7 @@ namespace Runecrypt.EditorTools
 
         static GameObject BuildPemungut(Enemy jubah, Enemy pelita, HeartPickup heart)
         {
-            var def = EnemyDef("Pemungut", "Pemungut Sumbu", 144f, 1f, jubah);
+            var def = EnemyDef("Pemungut", "Wick Gatherer", 144f, 1f, jubah);
             def.deathEffect = DeathFx("DeathPemungut", "pemungut_death_", 3, 8f);
             def.remains = null; // jubah jatuh lemas: efek mati saja, tanpa sisa tulang
             def.controlCooldown = ControlCooldown;
@@ -130,7 +130,7 @@ namespace Runecrypt.EditorTools
 
             var go = Body("Pemungut", "pemungut_idle_", 2, "pemungut_eyes_", 0.8f, eyesFrames: 1);
             AddEnemy(go, def, jubah);
-            AddMiniBoss(go, Data("Pemungut", "Pemungut Sumbu", new[] { 0.5f }), heart);
+            AddMiniBoss(go, Data("Pemungut", "Wick Gatherer", new[] { 0.5f }), heart);
 
             var flame = FreeFlame();
             var glass = Profile("LanternBreak", 0.04f, 0.5f, "sfx_glass_break", 0.15f);

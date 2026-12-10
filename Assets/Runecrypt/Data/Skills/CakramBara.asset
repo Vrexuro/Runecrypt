@@ -12,9 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a9189cc07e29d1478efd59abfbd30ca, type: 3}
   m_Name: CakramBara
   m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.SkillDefinition
-  displayName: Cakram Bara
-  description: 'Lempar cakram api yang kembali ke tangan: 4 damage saat pergi dan
-    4 lagi saat kembali.'
+  displayName: Ember Disc
+  description: 'Throw a burning disc that returns to your hand: 4 damage out, 4 back.'
   icon: {fileID: 21300000, guid: e009ee3cf4ed1cb439f40a1be3889f07, type: 3}
   rarity: 0
   cooldown: 3

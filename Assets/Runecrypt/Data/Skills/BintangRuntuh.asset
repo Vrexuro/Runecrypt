@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a9189cc07e29d1478efd59abfbd30ca, type: 3}
   m_Name: BintangRuntuh
   m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.SkillDefinition
-  displayName: Bintang Runtuh
-  description: 'Tandai titik bidik; meteor jatuh 0,75 dtk kemudian: 14 damage dalam
-    2 tile, lalu Bara menerangi kawahnya.'
+  displayName: Falling Star
+  description: 'Mark a spot; a meteor lands 0.75s later: 14 damage in 2 tiles, embers
+    light the crater.'
   icon: {fileID: 21300000, guid: 065671192af31064281d1ae3fc62ba27, type: 3}
   rarity: 1
   cooldown: 7

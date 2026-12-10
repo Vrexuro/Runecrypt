@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a9189cc07e29d1478efd59abfbd30ca, type: 3}
   m_Name: SabitBara
   m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.SkillDefinition
-  displayName: Sabit Bara
-  description: 'Tebasan setengah lingkaran: 7 damage dan menghancurkan serpih es.'
+  displayName: Ember Scythe
+  description: 'Half-circle slash: 7 damage, shatters ice shards.'
   icon: {fileID: 21300000, guid: 485551666201bf648973bdbacdfa0e57, type: 3}
   rarity: 0
   cooldown: 4

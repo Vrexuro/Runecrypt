@@ -12,9 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a9189cc07e29d1478efd59abfbd30ca, type: 3}
   m_Name: BusurArang
   m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.SkillDefinition
-  displayName: Busur Arang
-  description: Tahan untuk mengisi, lepas untuk anak panah yang menembus semua musuh
-    (4-12 damage).
+  displayName: Cinder Bow
+  description: Hold to charge, release an arrow that pierces all enemies (4-12 damage).
   icon: {fileID: 21300000, guid: 26b74324817d98146820e3e3fc0cd4c7, type: 3}
   rarity: 1
   cooldown: 5

@@ -29,14 +29,14 @@ namespace Runecrypt.EditorTools
             // Angka keputusan Claude, disetel saat playtest (rencana M3a Task 3 dan 4). Diset ulang setiap build
             // karena LoadOrCreate hanya mengisi nilai saat aset pertama kali dibuat.
             var pelitaDef = M1ActorBuilder.LoadOrCreate<EnemyDefinition>(DataDir + "PelitaSesat.asset", _ => { });
-            pelitaDef.displayName = "Pelita Sesat";
+            pelitaDef.displayName = "Lost Lantern";
             pelitaDef.maxHp = 6f; pelitaDef.moveSpeed = 2.4f; pelitaDef.contactDamage = 1f; pelitaDef.contactInterval = 0.8f;
             pelitaDef.element = Element.None; pelitaDef.cost = 1;
             pelitaDef.deathEffect = deathPelita;
             Common(pelitaDef, juice);
 
             var monkDef = M1ActorBuilder.LoadOrCreate<EnemyDefinition>(DataDir + "BiarawanBeku.asset", _ => { });
-            monkDef.displayName = "Biarawan Beku";
+            monkDef.displayName = "Frostbound Monk";
             monkDef.maxHp = 10f; monkDef.moveSpeed = 1.6f; monkDef.contactDamage = 1f; monkDef.contactInterval = 1f;
             monkDef.element = Element.Ice; monkDef.cost = 2; monkDef.chargeCooldown = 4f;
             monkDef.dropOnDeath = puddle;

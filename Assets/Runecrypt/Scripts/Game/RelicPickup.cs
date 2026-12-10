@@ -23,7 +23,7 @@ namespace Runecrypt.Game
         {
             Title = relic != null ? relic.displayName : "",
             TitleColor = Gold,
-            Kind = "Relic",
+            Kind = "RELIC",
             Body = relic != null ? relic.description : "",
         };
 

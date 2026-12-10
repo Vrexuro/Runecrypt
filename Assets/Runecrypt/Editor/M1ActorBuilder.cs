@@ -35,9 +35,10 @@ namespace Runecrypt.EditorTools
             var rules = LoadOrCreate<LightRules>(DataDir + "LightRules.asset", _ => { });
             var tulang = LoadOrCreate<EnemyDefinition>(DataDir + "Enemies/TulangPenjaga.asset", d =>
             {
-                d.displayName = "Tulang Penjaga";
+                d.displayName = "Bone Sentry";
                 d.maxHp = 12f; d.moveSpeed = 2f; d.contactDamage = 1f; d.contactInterval = 1f; d.element = Element.None;
             });
+            tulang.displayName = "Bone Sentry"; // nama tampil ikut diperbarui pada aset lama
             tulang.cost = 1; // M3a: biaya dalam budget gelombang
 
             // M1.5: profil umpan balik dan prefab efek lebih dulu, karena prefab aktor menunjuknya.
@@ -61,10 +62,11 @@ namespace Runecrypt.EditorTools
             var steam = BuildSteamPrefab();
             var uap = LoadOrCreate<ReactionDefinition>(DataDir + "Reactions/Uap.asset", d =>
             {
-                d.displayName = "Uap";
+                d.displayName = "Steam";
                 d.elementA = Element.Fire; d.elementB = Element.Ice;
                 d.radius = 2.5f; d.duration = 3f; d.damagePerTick = 2f; d.tickInterval = 0.5f; d.blindDuration = 0.6f;
             });
+            uap.displayName = "Steam";
             uap.effectPrefab = steam;
             uap.spawnProfile = juice.steam;
             EditorUtility.SetDirty(uap);

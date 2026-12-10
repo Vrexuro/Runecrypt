@@ -23,7 +23,7 @@ namespace Runecrypt.Tests
         {
             var relic = AssetDatabase.LoadAssetAtPath<RelicDefinition>(Relics + "GemaGuntur.asset");
             Assert.IsNotNull(relic, "relic 12 dibangun builder");
-            Assert.AreEqual("Gema Guntur", relic.displayName);
+            Assert.AreEqual("Thunder Echo", relic.displayName);
             var stats = new PlayerStats();
             stats.Add(relic.mods);
             Assert.AreEqual(4f, stats.Get(Stat.LightBurstRadius, 3f), 1e-4f, "radius Ledakan Cahaya +1 tile");
@@ -144,8 +144,8 @@ namespace Runecrypt.Tests
             var prefabs = so.FindProperty("enemyPrefabs");
             var names = Enumerable.Range(0, prefabs.arraySize)
                 .Select(i => ((Enemy)prefabs.GetArrayElementAtIndex(i).objectReferenceValue).Definition.displayName).ToList();
-            CollectionAssert.Contains(names, "Jubah Guntur");
-            CollectionAssert.DoesNotContain(names, "Mimik", "Mimik hanya dari peti");
+            CollectionAssert.Contains(names, "Thunder Shroud");
+            CollectionAssert.DoesNotContain(names, "Mimic", "Mimik hanya dari peti");
             var pool = so.FindProperty("relicPool");
             var relics = Enumerable.Range(0, pool.arraySize).Select(i => pool.GetArrayElementAtIndex(i).objectReferenceValue.name).ToList();
             CollectionAssert.Contains(relics, "GemaGuntur");

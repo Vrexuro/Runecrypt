@@ -28,7 +28,7 @@ namespace Runecrypt.EditorTools
 
             // Angka GDD §6.1; sisanya keputusan Claude, disetel saat playtest. Diset ulang setiap build.
             var jubahDef = M1ActorBuilder.LoadOrCreate<EnemyDefinition>(DataDir + "Enemies/JubahGuntur.asset", _ => { });
-            jubahDef.displayName = "Jubah Guntur";
+            jubahDef.displayName = "Thunder Shroud";
             jubahDef.maxHp = 16f; jubahDef.moveSpeed = 1.5f; jubahDef.contactDamage = 1f; jubahDef.contactInterval = 1f;
             jubahDef.element = Element.Lightning; jubahDef.cost = 2; jubahDef.chargeCooldown = 4f;
             jubahDef.dropOnDeath = null;
@@ -36,7 +36,7 @@ namespace Runecrypt.EditorTools
             Common(jubahDef, juice, null);
 
             var mimicDef = M1ActorBuilder.LoadOrCreate<EnemyDefinition>(DataDir + "Enemies/Mimik.asset", _ => { });
-            mimicDef.displayName = "Mimik";
+            mimicDef.displayName = "Mimic";
             mimicDef.maxHp = 36f; mimicDef.moveSpeed = 1f; mimicDef.contactDamage = 1f; mimicDef.contactInterval = 0.8f;
             mimicDef.element = Element.None; mimicDef.cost = 3; // tidak masuk gelombang; biaya hanya untuk kelengkapan data
             mimicDef.dropOnDeath = BuildChestReward(m2);
@@ -85,7 +85,7 @@ namespace Runecrypt.EditorTools
             var prefab = Save(go, "LightBurst");
 
             var def = M1ActorBuilder.LoadOrCreate<ReactionDefinition>(DataDir + "Reactions/LedakanCahaya.asset", _ => { });
-            def.displayName = "Ledakan Cahaya";
+            def.displayName = "Light Burst";
             def.elementA = Element.Fire; def.elementB = Element.Lightning;
             def.radius = 3f; def.damagePerTick = 10f; def.stunDuration = 0.5f; def.roomFlashDuration = 1.5f;
             def.duration = 0f; def.tickInterval = 0f; def.blindDuration = 0f;

@@ -35,7 +35,6 @@ namespace Runecrypt.Game
     public static class WorldCanvas
     {
         public const float UnitsPerPixel = 1f / 32f; // 32 satuan canvas = 1 tile
-        static Font font;
 
         public static RectTransform Create(string name, Transform parent, Vector2 pos, Vector2 size)
         {
@@ -54,15 +53,13 @@ namespace Runecrypt.Game
 
         public static Text AddText(Transform parent, string message, int size, Color color, TextAnchor align)
         {
-            if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var rt = new GameObject("Text", typeof(RectTransform)).GetComponent<RectTransform>();
             rt.SetParent(parent, false);
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
             rt.offsetMin = rt.offsetMax = Vector2.zero;
             var t = rt.gameObject.AddComponent<Text>();
-            t.font = font;
-            t.fontSize = size;
+            PixelFonts.Use(t, PixelFonts.Lilin); // teks dunia: Lilin 1x, 1 unit canvas = 1 px sprite (spec HUD Inggris §11.2)
             t.color = color;
             t.alignment = align;
             t.text = message;
