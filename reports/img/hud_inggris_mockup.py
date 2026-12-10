@@ -24,6 +24,25 @@ SMALL = {  # "Lilin" 3x5, huruf kapital + angka
  "9":"####.####..###.","/":"..#..#.#.#..#..","-":"......###......"," ":"...............","·":".......#.......",
  ".":".............#.","'":".#..#..........",
 }
+
+LOW = {  # Lilin huruf kecil: x-height 4, ascender 1, ekor 2
+ "a":["...",".##","#.#","#.#",".##","...","..."],"b":["#..","##.","#.#","#.#","##.","...","..."],
+ "c":["...",".##","#..","#..",".##","...","..."],"d":["..#",".##","#.#","#.#",".##","...","..."],
+ "e":["...",".#.","###","#..",".##","...","..."],"f":[".##","#..","##.","#..","#..","...","..."],
+ "g":["...",".##","#.#","#.#",".##","..#","##."],"h":["#..","##.","#.#","#.#","#.#","...","..."],
+ "i":["#",".","#","#","#",".","."],"j":[".#","..",".#",".#",".#",".#","#."],
+ "k":["#..","#.#","##.","##.","#.#","...","..."],"l":["#","#","#","#","#",".","."],
+ "m":[".....","####.","#.#.#","#.#.#","#.#.#",".....","....."],"n":["...","##.","#.#","#.#","#.#","...","..."],
+ "o":["...",".#.","#.#","#.#",".#.","...","..."],"p":["...","##.","#.#","#.#","##.","#..","#.."],
+ "q":["...",".##","#.#","#.#",".##","..#","..#"],"r":["...","#.#","##.","#..","#..","...","..."],
+ "s":["...",".##","#..","..#","##.","...","..."],"t":[".#.","###",".#.",".#.",".##","...","..."],
+ "u":["...","#.#","#.#","#.#",".##","...","..."],"v":["...","#.#","#.#","#.#",".#.","...","..."],
+ "w":[".....","#...#","#.#.#","#.#.#",".#.#.",".....","....."],"x":["...","#.#",".#.",".#.","#.#","...","..."],
+ "y":["...","#.#","#.#","#.#",".##","..#","##."],"z":["...","###","..#","#..","###","...","..."],
+ ",":[".",".",".",".","#","#","."],":":[".","#",".",".","#",".","."],"[":["##","#.","#.","#.","##","..",".."],
+ "]":["##",".#",".#",".#","##","..",".."],
+}
+
 BIG = {  # "Batu" 5x7, untuk judul
  "A":[".###.","#...#","#...#","#####","#...#","#...#","#...#"],"C":[".###.","#...#","#....","#....","#....","#...#",".###."],
  "D":["####.","#...#","#...#","#...#","#...#","#...#","####."],"E":["#####","#....","#....","####.","#....","#....","#####"],
@@ -35,11 +54,21 @@ BIG = {  # "Batu" 5x7, untuk judul
  " ":["...","...","...","...","...","...","..."],
 }
 
+BIG.update({
+ "B":["####.","#...#","#...#","####.","#...#","#...#","####."],"F":["#####","#....","#....","####.","#....","#....","#...."],
+ "G":[".###.","#...#","#....","#.###","#...#","#...#",".###."],"J":["..###","...#.","...#.","...#.","...#.","#..#.",".##.."],
+ "K":["#...#","#..#.","#.#..","##...","#.#..","#..#.","#...#"],"N":["#...#","##..#","#.#.#","#..##","#...#","#...#","#...#"],
+ "P":["####.","#...#","#...#","####.","#....","#....","#...."],"Q":[".###.","#...#","#...#","#...#","#.#.#","#..#.",".##.#"],
+ "U":["#...#","#...#","#...#","#...#","#...#","#...#",".###."],"X":["#...#","#...#",".#.#.","..#..",".#.#.","#...#","#...#"],
+ "Y":["#...#","#...#",".#.#.","..#..","..#..","..#..","..#.."],"Z":["#####","....#","...#.","..#..",".#...","#....","#####"],
+})
+
 assert all(len(v) == 15 for v in SMALL.values() if isinstance(v, str)), [k for k, v in SMALL.items() if isinstance(v, str) and len(v) != 15]
 assert all(len(r) == len(v[0]) for v in BIG.values() for r in v)
 
 def glyph_rows(ch, big):
     if big: return BIG[ch]
+    if ch in LOW: return LOW[ch]
     s = SMALL[ch]
     return s if isinstance(s, list) else [s[i*3:i*3+3] for i in range(5)]  # M dan W lebar 5
 
@@ -53,7 +82,7 @@ def draw_text(img, x, y, s, big=False, scale=1, top=BONE, bottom=None, ink=INK, 
     for c in s:
         rows = glyph_rows(c, big)
         for r, row in enumerate(rows):
-            col = top if r < (len(rows) + 1) // 2 else bottom
+            col = top if r < (4 if big else 3) else bottom
             for k, v in enumerate(row):
                 if v == "#":
                     for dy in range(scale):
@@ -225,7 +254,83 @@ def zoom_strip():
     for side in (-1, 1): candle(im, 120 + side*30 - 1, 49)
     return im
 
+# ---------- contoh akhir B (10 Des 2026) ----------
+LANTERN = [  # 12x16; b tulang, d tulang gelap, g kaca gelap, o jingga, y kuning
+ "....dddd....","....d..d....","..bbbbbbbb..",".dddddddddd.",".b.gggggg.b.",".b.gg.ogg.b.",".b.g.oyog.b.",
+ ".b.goyyog.b.",".b.goyyyo.b.",".b.gooyoo.b.",".b.ggoogg.b.",".b.gggggg.b.",".dddddddddd.","..bbbbbbbb..","...dddddd...","............"]
+def sprite(img, x, y, rows, pal):
+    px = img.load(); pts = [(x+k, y+r, pal[v]) for r, row in enumerate(rows) for k, v in enumerate(row) if v in pal]
+    own = {(a, b) for a, b, _ in pts}
+    for a, b, _ in pts:
+        for dx, dy in ((1,0),(-1,0),(0,1),(0,-1)):
+            if (a+dx, b+dy) not in own: px[a+dx, b+dy] = INK
+    for a, b, c in pts: px[a, b] = c
+
+def lantern2(img, x, y):
+    sprite(img, x, y, LANTERN, {"b": BONE, "d": BONE_D, "g": hx("#2A1A12"), "o": ORANGE, "y": GOLD})
+
+def top_left(img, x0=0):
+    lantern2(img, 4, 3); hearts(img, 20, 3)
+    xp_wick(img, 21, 22, 48, 0.62); draw_text(img, 72, 21, "LV 2", top=AMBER, bottom=GOLD_D)
+    relic_row(img, 21, 31)
+
+def hud_b(im, faded=False):
+    if faded:
+        layer = Image.new("RGBA", im.size, (0, 0, 0, 0)); top_left(layer)
+        a = layer.split()[3].point(lambda v: int(v * 0.4)); layer.putalpha(a); im.alpha_composite(layer)
+    else: top_left(im)
+    bracket(im, 427, 3, 50, 35); minimap(im, 432, 7)
+    t = "ROOM 3/10"; draw_text(im, 452 - text_w(t)//2, 41, t)
+    slot(im, 12, 228, "skill_disc_0.png", "Q", "EMBER DISC"); slot(im, 72, 228, "skill_bow_0.png", "E", "CINDER BOW", 0.5)
+    draw_text(im, 476 - text_w("3MWW-Q7MF"), 262, "3MWW-Q7MF", top=DIM, ink=None)
+
+def room_card(im, cx, y):
+    t = "ROOM III"; w = text_w(t, True, 2)
+    draw_text(im, cx - w//2, y, t, big=True, scale=2, top=AMBER, bottom=GOLD_D)
+    flourish(im, cx, y + 20, w//2 + 2); candle(im, cx - w//2 - 30, y + 2); candle(im, cx + w//2 + 27, y + 2)
+    s_ = "GALLERY OF GRAVES"; draw_text(im, cx - text_w(s_)//2, y + 26, s_, top=BONE, bottom=BONE_D)
+
+def wave_banner(im, cx, y):
+    t = "WAVE II"; w = text_w(t, True, 2)
+    draw_text(im, cx - w//2, y, t, big=True, scale=2, top=GOLD, bottom=GOLD_D)
+    for i in range(3): skull(im, cx - 14 + i*10, y + 20, i < 2)
+
+def cleared(im, cx, y):
+    t = "CLEARED"; draw_text(im, cx - text_w(t, True)//2, y, t, big=True, top=AMBER, bottom=GOLD_D)
+    for side in (-1, 1): candle(im, cx + side*30 - 1, y - 1)
+
+def item_card(im, x, y):
+    w, h = 104, 44
+    rect(im, x-1, y-1, w+2, h+2, INK); rect(im, x, y, w, h, hx("#0E0C16", 235)); rect(im, x, y, w, 1, ORANGE)
+    draw_text(im, x+5, y+5, "EMBER DISC", big=True, top=AMBER, bottom=GOLD_D)
+    draw_text(im, x+5, y+15, "SKILL", top=SEEN)
+    draw_text(im, x+5, y+23, "throw a burning disc that", top=BONE, bottom=BONE_D)
+    draw_text(im, x+5, y+31, "returns to your hand", top=BONE, bottom=BONE_D)
+    draw_text(im, x+w-5-text_w("[F] TAKE"), y+h-7, "[F] TAKE", top=GOLD)
+
+def wall_writing(im, cx, y):
+    for i, line in enumerate(("Muridku, kalau kau membaca ini,", "baramu masih hidup.")):
+        draw_text(im, cx - text_w(line)//2, y + i*9, line, top=hx("#FFE296"), bottom=AMBER)
+
+def final_sheet():
+    a = base("hud_bersih_musuh.png"); hud_b(a); room_card(a, 240, 36)
+    b = base("hud_bersih_terang.png")
+    pl = b.crop((228, 186, 252, 214)); b.alpha_composite(pl, (26, 2))   # pemain berjalan ke bawah HUD kiri atas
+    hud_b(b, faded=True); wave_banner(b, 240, 36)
+    z = Image.new("RGBA", (320, 112), hx("#141018"))
+    room_card(z, 80, 6); wave_banner(z, 80, 52); cleared(z, 80, 92)
+    item_card(z, 196, 6); wall_writing(z, 248, 72)
+    draw_text(z, 248 - text_w("TULISAN DINDING:")//2, 60, "TULISAN DINDING:", top=DIM, ink=None)
+    panels = [labelled(a, "Masuk ruangan baru: kartu ROOM III + nama ruangan, lilin menyala (ruang gelap, musuh bermata merah)"),
+              labelled(b, "Gelombang dimulai di ruang terang; HUD kiri atas memudar 40% karena pemain di belakangnya"),
+              labelled(z, "Zoom 3x: kartu ruangan, WAVE II, CLEARED, kartu item (huruf kecil Lilin), tulisan dinding", 3)]
+    W = max(p.width for p in panels); H = sum(p.height for p in panels) + 8*len(panels)
+    sheet = Image.new("RGB", (W, H), (12, 10, 16)); yy = 0
+    for p in panels: sheet.paste(p, (0, yy)); yy += p.height + 8
+    out = OUT.with_name("hud-relikui-makam.png"); sheet.save(out); print("->", out, sheet.size)
+
 if __name__ == "__main__":
+    final_sheet()
     panels = [labelled(panel_a(), "A. Rapi: tata letak lama, hanya font piksel dan tepi gelap"),
               labelled(panel_b(True), "B. Relikui Makam (rekomendasi): kartu masuk ruangan, lentera, sumbu XP, relic, sudut tulang"),
               labelled(panel_b(False), "B. Relikui Makam: banner gelombang di ruangan terang, tengkorak penanda"),
