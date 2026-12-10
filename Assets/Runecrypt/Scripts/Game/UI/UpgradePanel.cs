@@ -20,7 +20,12 @@ namespace Runecrypt.Game
         const float CardW = 86f, CardH = 58f, CardGap = 90f; // panel 278 px: tidak menimpa slot skill kiri bawah
 
         public static bool IsOpen { get; private set; }
-        internal static int ClosedFrame { get; private set; } = -1;
+        internal static int ClosedFrame { get; set; } = -1;
+        static UpgradePanel owner;
+
+        // Domain reload dimatikan (Enter Play Mode Options): statis tidak terbawa ke Play berikutnya.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { IsOpen = false; ClosedFrame = -1; owner = null; }
 
         public FeedbackProfile DeniedProfile { get; set; } // diisi HudView dari aset build
         public bool MapShown { get; set; }
@@ -51,7 +56,7 @@ namespace Runecrypt.Game
         void OnDestroy()
         {
             controls.Dispose();
-            if (root != null && root.activeSelf) IsOpen = false;
+            if (owner == this) IsOpen = false; // anak (root) bisa hancur lebih dulu saat scene ditutup
         }
 
         bool Blocked(PlayerController p) => p == null || p.Health.IsDead || GamePause.IsPaused || MapShown;
@@ -62,6 +67,7 @@ namespace Runecrypt.Game
             if (IsOpen || Blocked(p) || p.Progress.Points <= 0) return false;
             p.CancelHeldSkills();
             IsOpen = true;
+            owner = this;
             openedFrame = Time.frameCount;
             Highlight = 0;
             Refresh();
@@ -73,6 +79,7 @@ namespace Runecrypt.Game
         {
             if (!IsOpen) return;
             IsOpen = false;
+            owner = null;
             ClosedFrame = Time.frameCount;
             root.SetActive(false);
         }

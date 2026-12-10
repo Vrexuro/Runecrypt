@@ -191,7 +191,8 @@ namespace Runecrypt.Game
             // menembak: Fire tetap terkunci sampai tombolnya dilepas setelah popup tertutup.
             if (UpgradePanel.IsOpen || Time.frameCount == UpgradePanel.ClosedFrame) fireLock = true;
             else if (!g.Fire.IsPressed()) fireLock = false;
-            if (UpgradePanel.IsOpen) return;
+            // Frame penutupan juga diblokir: A yang memilih kartu terakhir tidak ikut Dash.
+            if (UpgradePanel.IsOpen || Time.frameCount == UpgradePanel.ClosedFrame) return;
 
             // WasPressedThisFrame: klik singkat yang turun-naik di antara dua frame tetap menembak.
             bool wantFire = !fireLock && (aimResult.AutoFire || g.Fire.IsPressed() || g.Fire.WasPressedThisFrame());

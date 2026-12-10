@@ -167,6 +167,52 @@ namespace Runecrypt.Tests
             Assert.Greater(afterRepress, 0, "klik baru setelah dilepas menembak lagi");
         }
 
+        // Review akhir, temuan 1: A (gamepad) memilih kartu terakhir sekaligus Dash di frame yang sama.
+        [UnityTest]
+        public IEnumerator ClosingFrame_DoesNotDash()
+        {
+            yield return new EnterPlayMode();
+            var pad = InputSystem.AddDevice<Gamepad>();
+            float speed;
+            try
+            {
+                var player = MakePlayer();
+                MakePanel();
+                for (int i = 0; i < 3; i++) yield return null;
+                // Popup baru tertutup di frame berikutnya; A ditekan di frame itu juga.
+                UpgradePanel.ClosedFrame = Time.frameCount + 1;
+                InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.South));
+                yield return null;
+                yield return new WaitForFixedUpdate();
+                speed = player.GetComponent<Rigidbody2D>().linearVelocity.magnitude;
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(pad);
+            }
+            yield return new ExitPlayMode();
+            Assert.Less(speed, 0.1f, "tombol yang menutup popup tidak ikut memicu dash");
+        }
+
+        // Review akhir, temuan 2: IsOpen statis tertinggal true bila anak panel hancur lebih dulu saat scene ditutup.
+        [UnityTest]
+        public IEnumerator DestroyedPanel_ClearsIsOpen()
+        {
+            yield return new EnterPlayMode();
+            var player = MakePlayer();
+            var panel = MakePanel();
+            yield return null;
+            player.Progress.AddXp(8);
+            panel.TryOpen();
+            bool opened = UpgradePanel.IsOpen;
+            Object.DestroyImmediate(panel.transform.GetChild(0).gameObject);
+            Object.DestroyImmediate(panel.gameObject);
+            bool after = UpgradePanel.IsOpen;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(opened);
+            Assert.IsFalse(after, "panel yang hancur tidak boleh mengunci input pemain");
+        }
+
         [UnityTest]
         public IEnumerator Movement_ContinuesWhileOpen()
         {
