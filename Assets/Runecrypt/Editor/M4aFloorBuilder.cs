@@ -161,10 +161,12 @@ namespace Runecrypt.EditorTools
                          ("mapChest", "hud_map_chest"), ("mapSkull", "hud_map_skull"), ("mapCrown", "hud_map_crown"),
                          ("mapSealSmall", "hud_map_seal_s"), ("mapSealLarge", "hud_map_seal_l"), ("mapFrame", "hud_map_frame"),
                          ("bracket", "hud_bracket"), ("skullLit", "hud_skull_pip_0"), ("skullDim", "hud_skull_pip_1"),
-                         ("flourish", "hud_flourish"), ("keyDiamond", "hud_key_diamond") })
+                         ("flourish", "hud_flourish"), ("keyDiamond", "hud_key_diamond"),
+                         ("xpEmpty", "hud_xp_wick_empty"), ("xpLit", "hud_xp_wick_lit") }) // M4b-1
                 hso.FindProperty(field).objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Runecrypt/Art/UI/" + file + ".png");
             // Relikui Makam (spec HUD Inggris §8): lentera 2 frame, lilin padam/nyala 1/nyala 2
             SetRefs(hso, "lantern", new[] { "hud_lantern_fire_0", "hud_lantern_fire_1" }.Select(f => (Object)AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Runecrypt/Art/UI/" + f + ".png")).ToArray());
+            hso.FindProperty("upgradeDenied").objectReferenceValue = M25CryptBuilder.TakeProfile("UpgradeDenied", 0f, 0.5f, "sfx_upgrade_denied");
             SetRefs(hso, "candle", new[] { "hud_candle_0", "hud_candle_1", "hud_candle_2" }.Select(f => (Object)AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Runecrypt/Art/UI/" + f + ".png")).ToArray());
             hso.ApplyModifiedPropertiesWithoutUndo();
 

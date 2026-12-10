@@ -211,3 +211,7 @@ skull_pip(True).save(OUT / "hud_skull_pip_0.png")
 skull_pip(False).save(OUT / "hud_skull_pip_1.png")
 grid(FLOURISH).save(OUT / "hud_flourish.png")
 grid(KEY_DIAMOND).save(OUT / "hud_key_diamond.png")
+
+# M4b-1 (spec §5.7): bar XP sumbu 48x3. Kosong = sumbu gelap; menyala = bara, dipotong Image.fillAmount horizontal.
+grid(["k" * 48, "k" + "w" * 46 + "k", "k" * 48]).save(OUT / "hud_xp_wick_empty.png")
+grid(["k" + "og" * 23 + "k", "k" + "yo" * 23 + "k", "k" * 48]).save(OUT / "hud_xp_wick_lit.png")

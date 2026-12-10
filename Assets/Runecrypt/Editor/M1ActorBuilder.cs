@@ -193,6 +193,8 @@ namespace Runecrypt.EditorTools
             Set(pc, "lightSource", light.GetComponent<LightSourceBehaviour>());
             Set(pc, "blazePrefab", m2.blaze);
             SetList(pc, "upgradePool", M4bProgressBuilder.BuildUpgrades()); // M4b-1
+            Set(pc, "levelUpProfile", M25CryptBuilder.TakeProfile("LevelUp", 0f, 0.9f, "sfx_level_up"));
+            Set(pc, "upgradeProfile", M25CryptBuilder.TakeProfile("UpgradeTaken", 0f, 0.8f, "sfx_upgrade_take"));
             return SavePrefab(go, "Player");
         }
 

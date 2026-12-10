@@ -17,6 +17,8 @@ namespace Runecrypt.Game
         [SerializeField] Sprite mapChest, mapSkull, mapCrown, mapSealSmall, mapSealLarge, mapFrame; // Peta Lentera
         [SerializeField] Sprite[] lantern, candle;                                                 // Relikui Makam (spec HUD Inggris §8)
         [SerializeField] Sprite bracket, skullLit, skullDim, flourish, keyDiamond;
+        [SerializeField] Sprite xpEmpty, xpLit;                // M4b-1: bar XP sumbu (spec M4b-1 §5.7)
+        [SerializeField] FeedbackProfile upgradeDenied;         // bunyi "tidak bisa" popup upgrade
         [SerializeField] float bannerSeconds = 1.5f, bannerFade = 0.5f;
 
         static readonly Color Gold = Hex("#FFCC66"), Red = Hex("#E0474C"), Bone = Hex("#D9D1BD"),
@@ -56,6 +58,19 @@ namespace Runecrypt.Game
         internal FloorMapView Minimap { get; private set; }
         internal FloorMapView FullMap { get; private set; }
         internal UpgradePanel Upgrade { get; private set; }
+        internal float XpFill => xpFill.fillAmount;
+        internal string LevelText => levelLabel.text;
+        internal bool PointHintShown => pointHint.gameObject.activeSelf;
+        internal string PointHintText => pointHint.text;
+        internal int Sparks => sparks.Count;
+        internal bool XpInGroup(string name) => xpBack.transform.IsChildOf(Group(name));
+
+        Image xpBack, xpFill;
+        Text levelLabel, pointHint;
+        int shownLevel = 1;
+        float xpFlashUntil;
+        const float SparkSeconds = 0.4f;
+        readonly List<(RectTransform rt, Vector2 from, float born)> sparks = new List<(RectTransform, Vector2, float)>();
         internal bool FullMapShown => fullMapRoot != null && fullMapRoot.activeSelf;
         // Pengganti tombol untuk test; tombol asli dibaca dari action Map setiap frame.
         internal void SetMapHeld(bool held) => mapHeldByTest = held;
@@ -114,6 +129,19 @@ namespace Runecrypt.Game
             plusOne.color = Hex("#FFE296");
             plusGroup = plusOne.gameObject.AddComponent<CanvasGroup>();
             plusGroup.alpha = 0f;
+
+            // M4b-1 (spec §5.7): bar XP sumbu 48x3 di bawah hati, label LV, dan petunjuk poin.
+            xpBack = Image("XpWick", topLeft, new Vector2(0f, 1f), new Vector2(20f, -21f), new Vector2(48f, 3f), xpEmpty);
+            xpFill = Image("XpLit", xpBack.transform, new Vector2(0f, 1f), Vector2.zero, new Vector2(48f, 3f), xpLit);
+            xpFill.type = UnityEngine.UI.Image.Type.Filled;
+            xpFill.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
+            xpFill.fillOrigin = 0;
+            xpFill.fillAmount = 0f;
+            levelLabel = Label("Level", topLeft, new Vector2(0f, 1f), new Vector2(71f, -18f), PixelFonts.Lilin, TextAnchor.UpperLeft);
+            levelLabel.color = Bone;
+            pointHint = Label("Points", topLeft, new Vector2(0f, 1f), new Vector2(102f, -18f), PixelFonts.Lilin, TextAnchor.UpperLeft);
+            pointHint.color = Gold;
+            pointHint.gameObject.SetActive(false);
 
             // kanan atas: minimap (dibangun di Start) + "ROOM n/10" rata tengah di bawahnya
             topRight = FadeGroup("TopRight", new Vector2(1f, 1f));
@@ -226,6 +254,7 @@ namespace Runecrypt.Game
             player = PlayerController.Instance;
             // M4b-1: popup upgrade dengan kanvas akar sendiri (urutan 19; anak kanvas HUD akan jadi sub-kanvas).
             Upgrade = new GameObject("UpgradePanel").AddComponent<UpgradePanel>();
+            Upgrade.DeniedProfile = upgradeDenied;
             if (director == null) return;
             director.WaveStarted += ShowBanner;
             director.RoomEntered += OnRoomEntered;
@@ -237,8 +266,17 @@ namespace Runecrypt.Game
             if (director.Current != null) OnRoomEntered(director.Current);
         }
 
-        void OnEnable() => controls.Enable();
-        void OnDisable() => controls.Disable();
+        void OnEnable()
+        {
+            controls.Enable();
+            Enemy.AnyDied += OnEnemyDied;
+        }
+
+        void OnDisable()
+        {
+            controls.Disable();
+            Enemy.AnyDied -= OnEnemyDied;
+        }
 
         void OnDestroy()
         {
@@ -267,6 +305,50 @@ namespace Runecrypt.Game
                 Minimap.SetPlayer(director.Current, player.transform.position, director.CurrentInstance.WorldRect);
             UpdateFullMap();
             if (Upgrade != null) Upgrade.MapShown = FullMapShown;
+            UpdateXp();
+        }
+
+        // M4b-1: bar, label, petunjuk berkedip, kilatan saat naik level, percikan bara (spec §5.1, §5.7, §5.9).
+        void UpdateXp()
+        {
+            float now = Time.unscaledTime;
+            for (int i = sparks.Count - 1; i >= 0; i--)
+            {
+                var (rt, from, born) = sparks[i];
+                float k = (now - born) / SparkSeconds;
+                if (k >= 1f) { Destroy(rt.gameObject); sparks.RemoveAt(i); continue; }
+                rt.anchoredPosition = Vector2.Lerp(from, SparkTarget(), k * k);
+            }
+            if (player == null) return;
+            var prog = player.Progress;
+            if (prog.Level > shownLevel) xpFlashUntil = now + 0.2f;
+            shownLevel = prog.Level;
+            xpFill.fillAmount = prog.Fill;
+            xpBack.color = now < xpFlashUntil ? Gold : Color.white;
+            levelLabel.text = prog.IsMax ? "LV MAX" : "LV " + prog.Level;
+            bool hint = prog.Points > 0;
+            if (pointHint.gameObject.activeSelf != hint) pointHint.gameObject.SetActive(hint);
+            if (!hint) return;
+            pointHint.text = (InteractionService.GamepadLast ? "[Y] +" : "[C] +") + prog.Points;
+            var c = pointHint.color;
+            c.a = 0.75f + 0.25f * Mathf.Cos(2f * Mathf.PI * now); // berkedip pelan ±1 Hz
+            pointHint.color = c;
+        }
+
+        Vector2 SparkTarget() => (Vector2)root.InverseTransformPoint(levelLabel.rectTransform.position);
+
+        // Percikan kosmetik: XP sudah masuk saat musuh mati (PlayerController), ini hanya menunjukkannya.
+        void OnEnemyDied(Enemy e)
+        {
+            if (e == null || e.Collapsed || e.Definition == null || e.Definition.xp <= 0) return;
+            Vector2 from = SparkTarget();
+            var cam = Camera.main;
+            if (cam != null && RectTransformUtility.ScreenPointToLocalPointInRectangle(root, cam.WorldToScreenPoint(e.transform.position), null, out var local))
+                from = local;
+            var spark = Image("XpSpark", root, new Vector2(0.5f, 0.5f), from, new Vector2(2f, 2f), pixel);
+            spark.color = Gold;
+            spark.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            sparks.Add((spark.rectTransform, from, Time.unscaledTime));
         }
 
         void UpdateHearts()

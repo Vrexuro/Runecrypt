@@ -468,6 +468,83 @@ namespace Runecrypt.Tests
             Assert.AreEqual(1f, back, 0.01f, "pemain pergi: HUD kembali");
         }
 
+        // ---------- M4b-1 Task 5: bar XP, label LV, petunjuk poin, percikan ----------
+        [UnityTest]
+        public IEnumerator XpBar_FillFollowsProgress()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            PlayerController.Instance.Progress.AddXp(4);
+            yield return null;
+            float fill = hud.XpFill;
+            string label = hud.LevelText;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0.5f, fill, 1e-3f, "4 dari 8 XP");
+            Assert.AreEqual("LV 1", label);
+        }
+
+        [UnityTest]
+        public IEnumerator LevelLabel_ShowsMax()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            PlayerController.Instance.Progress.AddXp(1000);
+            yield return null;
+            string label = hud.LevelText;
+            float fill = hud.XpFill;
+            yield return new ExitPlayMode();
+            Assert.AreEqual("LV MAX", label);
+            Assert.AreEqual(1f, fill, 1e-3f);
+        }
+
+        [UnityTest]
+        public IEnumerator PointHint_OnlyWithPoints()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            bool before = hud.PointHintShown;
+            PlayerController.Instance.Progress.AddXp(19);
+            yield return null;
+            bool after = hud.PointHintShown;
+            string text = hud.PointHintText;
+            yield return new ExitPlayMode();
+            Assert.IsFalse(before, "tanpa poin tidak ada petunjuk");
+            Assert.IsTrue(after);
+            Assert.AreEqual("[C] +2", text);
+        }
+
+        [UnityTest]
+        public IEnumerator KillSpawnsSparkThatExpires()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            var p = (Vector2)PlayerController.Instance.transform.position;
+            var e = ProgressionPlayModeTests.MakeEnemy(p + new Vector2(3f, 0f), ProgressionPlayModeTests.Def(5f, 1));
+            e.TakeHit(new HitInfo(999f, Element.Fire, false, p));
+            yield return null;
+            int during = hud.Sparks;
+            yield return Wait(0.6f);
+            int after = hud.Sparks;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1, during, "satu percikan per musuh ber-XP");
+            Assert.AreEqual(0, after, "percikan hilang setelah 0,4 dtk");
+        }
+
+        [UnityTest]
+        public IEnumerator XpUi_FadesWithTopLeft()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            bool inTopLeft = hud.XpInGroup("TopLeft");
+            yield return new ExitPlayMode();
+            Assert.IsTrue(inTopLeft, "bar XP ikut HudFade pojok kiri atas");
+        }
+
         [UnityTest]
         public IEnumerator RoomLabel_CenteredUnderMinimap()
         {

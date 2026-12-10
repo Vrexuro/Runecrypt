@@ -13,7 +13,7 @@ INK, TOP, BOTTOM = (7, 6, 11, 255), (255, 255, 255, 255), (191, 191, 191, 255)
 # Lilin kapital 3x5 (string 15 karakter = 5 baris x 3) atau daftar baris (lebar lain).
 CAPS = {
  "A":".#." "#.#" "###" "#.#" "#.#","B":"##.#.###.#.###.","C":".###..#..#...##","D":"##.#.##.##.###.","E":"####..##.#..###",
- "F":"####..##.#..#..","G":".###..#.##.#.##","H":"#.##.####.##.##","I":"###.#..#..#.###","J":"..#..#..##.#.#.",
+ "F":"####..##.#..#..","G":".###..#.##.#.##","H":"#.##.#####.##.#","I":"###.#..#..#.###","J":"..#..#..##.#.#.",
  "K":"#.##.###.#.##.#","L":"#..#..#..#..###","M":["#...#","##.##","#.#.#","#...#","#...#"],"N":"##.#.##.##.##.#",
  "O":".#.#.##.##.#.#.","P":"##.#.###.#..#..","Q":".#.#.##.###..##","R":"##.#.###.#.##.#","S":".###...#...###.",
  "T":"###.#..#..#..#.","U":"#.##.##.##.####","V":"#.##.##.##.#.#.","W":["#...#","#...#","#.#.#","##.##","#...#"],
@@ -71,6 +71,9 @@ def rows_of(v, height):
     return rows + ["." * len(rows[0])] * (height - len(rows))
 
 assert all(len(v) == 15 for v in CAPS.values() if isinstance(v, str))
+# Huruf simetris harus simetris cermin: menangkap string 3x5 yang bergeser (bug "H" terbaca "4", M4b-1).
+_asym = [c for c in "AHIMOTUVWXY0" if any(r != r[::-1] for r in rows_of(CAPS[c], 5))]
+assert not _asym, f"glyph tidak simetris: {_asym}"
 
 def lilin():
     g = {c: rows_of(v, 7) for c, v in CAPS.items()}

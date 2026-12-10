@@ -54,6 +54,7 @@ namespace Runecrypt.Game
         public UpgradeDeck Upgrades { get; private set; }
         public event Action<int> LeveledUp; // argumen: level baru
         [SerializeField] List<UpgradeDefinition> upgradePool = new List<UpgradeDefinition>();
+        [SerializeField] FeedbackProfile levelUpProfile, upgradeProfile; // spec M4b-1 §5.9
         internal float BlazeCooldownSeconds => blaze.Seconds;
         bool fireLock;
 
@@ -103,6 +104,7 @@ namespace Runecrypt.Game
             Progress.SpendPoint();
             Stats.Add(u.mods);
             Recalculate();
+            FeedbackPlayer.Play(upgradeProfile, body.position);
             return true;
         }
 
@@ -111,7 +113,11 @@ namespace Runecrypt.Game
             if (e == null || e.Collapsed || Health.IsDead || e.Definition == null) return;
             int before = Progress.Level;
             int gained = Progress.AddXp(e.Definition.xp);
+            if (gained == 0) return;
             for (int i = 1; i <= gained; i++) LeveledUp?.Invoke(before + i);
+            // Tanpa jeda dan tanpa popup otomatis: kilatan di HUD, teks, dan lonceng (spec §5.9).
+            FloatingLabel.Show("LEVEL UP", body.position + Vector2.up, new Color32(0xFF, 0xCC, 0x66, 255));
+            FeedbackPlayer.Play(levelUpProfile, body.position);
         }
 
         // Relic bertumpuk lewat stat (GDD §5.2). Kode pemain tidak berubah untuk relic baru.

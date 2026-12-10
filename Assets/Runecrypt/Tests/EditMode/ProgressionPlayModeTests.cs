@@ -12,14 +12,14 @@ namespace Runecrypt.Tests
     // XP dari musuh dan upgrade ke stat pemain (spec M4b-1 §5.1, §5.4, §7; rencana Task 2).
     public class ProgressionPlayModeTests
     {
-        static EnemyDefinition Def(float hp, int xp)
+        internal static EnemyDefinition Def(float hp, int xp)
         {
             var d = ScriptableObject.CreateInstance<EnemyDefinition>();
             d.maxHp = hp; d.moveSpeed = 0f; d.xp = xp;
             return d;
         }
 
-        static Enemy MakeEnemy(Vector2 pos, EnemyDefinition def)
+        internal static Enemy MakeEnemy(Vector2 pos, EnemyDefinition def)
         {
             var go = new GameObject("TestEnemy");
             go.SetActive(false);

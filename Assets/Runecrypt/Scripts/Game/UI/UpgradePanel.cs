@@ -10,19 +10,19 @@ namespace Runecrypt.Game
     // Dunia TIDAK berhenti: pemain tetap bergerak, serangan dimatikan PlayerController selama IsOpen.
     public class UpgradePanel : MonoBehaviour
     {
-        static readonly Color Dim = new Color(0f, 0f, 0f, 0.25f), PanelColor = new Color32(0x1A, 0x14, 0x20, 240),
+        static readonly Color Dim = new Color(0f, 0f, 0f, 0.25f), PanelColor = new Color32(0x1A, 0x14, 0x20, 255),
             Edge = new Color32(0xFF, 0x8A, 0x3D, 255), CardColor = new Color32(0x2A, 0x22, 0x33, 255),
             Bone = new Color32(0xD9, 0xD1, 0xBD, 255), Muted = new Color32(0x9A, 0x90, 0xA8, 255),
             Gold = new Color32(0xFF, 0xCC, 0x66, 255), FireColor = new Color32(0xFF, 0x8A, 0x3D, 255),
             LightColor = new Color32(0xFF, 0xE9, 0xA8, 255), PipOff = new Color32(0x4A, 0x40, 0x55, 255);
 
         const int Cards = UpgradeDeck.OfferSize;
-        const float CardW = 92f, CardH = 58f, CardGap = 98f;
+        const float CardW = 86f, CardH = 58f, CardGap = 90f; // panel 278 px: tidak menimpa slot skill kiri bawah
 
         public static bool IsOpen { get; private set; }
         internal static int ClosedFrame { get; private set; } = -1;
 
-        [SerializeField] FeedbackProfile deniedProfile;
+        public FeedbackProfile DeniedProfile { get; set; } // diisi HudView dari aset build
         public bool MapShown { get; set; }
         public IReadOnlyList<UpgradeDefinition> Shown => shown;
         public int Highlight { get; private set; }
@@ -93,7 +93,7 @@ namespace Runecrypt.Game
         {
             if (IsOpen) { Close(); return; }
             var p = Player;
-            if (!TryOpen() && p != null && !Blocked(p)) FeedbackPlayer.Play(deniedProfile, p.transform.position);
+            if (!TryOpen() && p != null && !Blocked(p)) FeedbackPlayer.Play(DeniedProfile, p.transform.position);
         }
 
         void Update()
@@ -184,12 +184,12 @@ namespace Runecrypt.Game
 
             root = Box("Dim", transform, Vector2.zero, Vector2.zero, Dim, stretch: true).gameObject;
             // Tengah bawah, supaya area tengah tempat pemain biasanya berada tetap terlihat (spec §5.8).
-            var edge = Box("Edge", root.transform, Vector2.zero, new Vector2(302f, 98f), Edge);
+            var edge = Box("Edge", root.transform, Vector2.zero, new Vector2(280f, 98f), Edge);
             edge.anchorMin = edge.anchorMax = new Vector2(0.5f, 0f);
             edge.anchoredPosition = new Vector2(0f, 57f);
-            var panel = Box("Panel", edge, Vector2.zero, new Vector2(300f, 96f), PanelColor);
+            var panel = Box("Panel", edge, Vector2.zero, new Vector2(278f, 96f), PanelColor);
             title = Label(panel, new Vector2(0f, 38f), new Vector2(290f, 12f), PixelFonts.Batu, Bone, TextAnchor.MiddleCenter);
-            extra = Label(panel, new Vector2(118f, 38f), new Vector2(40f, 12f), PixelFonts.Lilin, Gold, TextAnchor.MiddleLeft);
+            extra = Label(panel, new Vector2(104f, 38f), new Vector2(40f, 12f), PixelFonts.Lilin, Gold, TextAnchor.MiddleLeft);
             for (int i = 0; i < Cards; i++)
             {
                 var frame = Box("Card" + i, panel, new Vector2((i - 1) * CardGap, -2f), new Vector2(CardW + 2f, CardH + 2f), Muted);
