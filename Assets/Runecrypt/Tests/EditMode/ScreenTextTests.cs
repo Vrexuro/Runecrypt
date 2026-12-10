@@ -67,6 +67,25 @@ namespace Runecrypt.Tests
             Assert.IsEmpty(missing, string.Join(", ", missing));
         }
 
+        static string Missing(Font font, System.Collections.Generic.IEnumerable<string> texts) =>
+            new string(texts.Where(t => !string.IsNullOrEmpty(t)).SelectMany(t => t).Distinct()
+                .Where(c => c != ' ' && c != '\n' && !font.HasCharacter(c)).ToArray());
+
+        // Konten adalah data: karakter tanpa glyph hilang diam-diam dari layar (review akhir, Important #1).
+        [Test]
+        public void FontsCoverEveryShownCharacter()
+        {
+            var lilin = All<RelicDefinition>().SelectMany(r => new[] { r.displayName, r.description })
+                .Concat(All<SkillDefinition>().SelectMany(s => new[] { s.displayName, s.description }))
+                .Concat(All<EnemyDefinition>().Select(d => d.displayName))
+                .Concat(All<MiniBossDefinition>().Select(d => d.displayName));
+            var batu = All<RelicDefinition>().Select(r => r.displayName).Concat(All<SkillDefinition>().Select(s => s.displayName))
+                .Concat(All<MiniBossDefinition>().Select(d => d.displayName)).Concat(All<RoomLayoutDefinition>().Select(d => d.title))
+                .Where(t => t != null).Select(t => t.ToUpperInvariant());
+            Assert.AreEqual("", Missing(PixelFonts.Lilin, lilin), "glyph Lilin yang hilang");
+            Assert.AreEqual("", Missing(PixelFonts.Batu, batu), "glyph Batu yang hilang");
+        }
+
         [Test]
         public void PickupCard_LongestDescriptionFitsThreeLines()
         {

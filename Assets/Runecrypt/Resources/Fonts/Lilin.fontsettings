@@ -371,10 +371,26 @@ Font:
     advance: 2
     flipped: 0
   - serializedVersion: 2
-    index: 63
+    index: 59
     uv:
       serializedVersion: 2
       x: 0.375
+      y: 0.6181818
+      width: 0.0234375
+      height: 0.18181819
+    vert:
+      serializedVersion: 2
+      x: -1
+      y: 6
+      width: 3
+      height: -10
+    advance: 2
+    flipped: 0
+  - serializedVersion: 2
+    index: 63
+    uv:
+      serializedVersion: 2
+      x: 0.4375
       y: 0.6181818
       width: 0.0390625
       height: 0.18181819
@@ -390,7 +406,7 @@ Font:
     index: 65
     uv:
       serializedVersion: 2
-      x: 0.4375
+      x: 0.5
       y: 0.6181818
       width: 0.0390625
       height: 0.18181819
@@ -406,7 +422,7 @@ Font:
     index: 66
     uv:
       serializedVersion: 2
-      x: 0.5
+      x: 0.5625
       y: 0.6181818
       width: 0.0390625
       height: 0.18181819
@@ -422,7 +438,7 @@ Font:
     index: 67
     uv:
       serializedVersion: 2
-      x: 0.5625
+      x: 0.625
       y: 0.6181818
       width: 0.0390625
       height: 0.18181819
@@ -438,7 +454,7 @@ Font:
     index: 68
     uv:
       serializedVersion: 2
-      x: 0.625
+      x: 0.6875
       y: 0.6181818
       width: 0.0390625
       height: 0.18181819
@@ -454,7 +470,7 @@ Font:
     index: 69
     uv:
       serializedVersion: 2
-      x: 0.6875
+      x: 0.75
       y: 0.6181818
       width: 0.0390625
       height: 0.18181819
@@ -470,7 +486,7 @@ Font:
     index: 70
     uv:
       serializedVersion: 2
-      x: 0.75
+      x: 0.8125
       y: 0.6181818
       width: 0.0390625
       height: 0.18181819
@@ -486,7 +502,7 @@ Font:
     index: 71
     uv:
       serializedVersion: 2
-      x: 0.8125
+      x: 0.875
       y: 0.6181818
       width: 0.0390625
       height: 0.18181819
@@ -502,7 +518,7 @@ Font:
     index: 72
     uv:
       serializedVersion: 2
-      x: 0.875
+      x: 0.9375
       y: 0.6181818
       width: 0.0390625
       height: 0.18181819
@@ -518,10 +534,10 @@ Font:
     index: 73
     uv:
       serializedVersion: 2
-      x: 0.9375
-      y: 0.6181818
+      x: 0
+      y: 0.4181818
       width: 0.0390625
-      height: 0.18181819
+      height: 0.18181822
     vert:
       serializedVersion: 2
       x: -1
@@ -534,7 +550,7 @@ Font:
     index: 74
     uv:
       serializedVersion: 2
-      x: 0
+      x: 0.0625
       y: 0.4181818
       width: 0.0390625
       height: 0.18181822
@@ -550,7 +566,7 @@ Font:
     index: 75
     uv:
       serializedVersion: 2
-      x: 0.0625
+      x: 0.125
       y: 0.4181818
       width: 0.0390625
       height: 0.18181822
@@ -566,7 +582,7 @@ Font:
     index: 76
     uv:
       serializedVersion: 2
-      x: 0.125
+      x: 0.1875
       y: 0.4181818
       width: 0.0390625
       height: 0.18181822
@@ -582,7 +598,7 @@ Font:
     index: 77
     uv:
       serializedVersion: 2
-      x: 0.1875
+      x: 0.25
       y: 0.4181818
       width: 0.0546875
       height: 0.18181822
@@ -598,7 +614,7 @@ Font:
     index: 78
     uv:
       serializedVersion: 2
-      x: 0.25
+      x: 0.3125
       y: 0.4181818
       width: 0.0390625
       height: 0.18181822
@@ -614,7 +630,7 @@ Font:
     index: 79
     uv:
       serializedVersion: 2
-      x: 0.3125
+      x: 0.375
       y: 0.4181818
       width: 0.0390625
       height: 0.18181822
@@ -630,7 +646,7 @@ Font:
     index: 80
     uv:
       serializedVersion: 2
-      x: 0.375
+      x: 0.4375
       y: 0.4181818
       width: 0.0390625
       height: 0.18181822
@@ -646,7 +662,7 @@ Font:
     index: 81
     uv:
       serializedVersion: 2
-      x: 0.4375
+      x: 0.5
       y: 0.4181818
       width: 0.0390625
       height: 0.18181822
@@ -662,7 +678,7 @@ Font:
     index: 82
     uv:
       serializedVersion: 2
-      x: 0.5
+      x: 0.5625
       y: 0.4181818
       width: 0.0390625
       height: 0.18181822
@@ -678,7 +694,7 @@ Font:
     index: 83
     uv:
       serializedVersion: 2
-      x: 0.5625
+      x: 0.625
       y: 0.4181818
       width: 0.0390625
       height: 0.18181822
@@ -694,7 +710,7 @@ Font:
     index: 84
     uv:
       serializedVersion: 2
-      x: 0.625
+      x: 0.6875
       y: 0.4181818
       width: 0.0390625
       height: 0.18181822
@@ -710,7 +726,7 @@ Font:
     index: 85
     uv:
       serializedVersion: 2
-      x: 0.6875
+      x: 0.75
       y: 0.4181818
       width: 0.0390625
       height: 0.18181822
@@ -726,7 +742,7 @@ Font:
     index: 86
     uv:
       serializedVersion: 2
-      x: 0.75
+      x: 0.8125
       y: 0.4181818
       width: 0.0390625
       height: 0.18181822
@@ -742,7 +758,7 @@ Font:
     index: 87
     uv:
       serializedVersion: 2
-      x: 0.8125
+      x: 0.875
       y: 0.4181818
       width: 0.0546875
       height: 0.18181822
@@ -758,7 +774,7 @@ Font:
     index: 88
     uv:
       serializedVersion: 2
-      x: 0.875
+      x: 0.9375
       y: 0.4181818
       width: 0.0390625
       height: 0.18181822
@@ -774,10 +790,10 @@ Font:
     index: 89
     uv:
       serializedVersion: 2
-      x: 0.9375
-      y: 0.4181818
+      x: 0
+      y: 0.21818182
       width: 0.0390625
-      height: 0.18181822
+      height: 0.18181819
     vert:
       serializedVersion: 2
       x: -1
@@ -790,7 +806,7 @@ Font:
     index: 90
     uv:
       serializedVersion: 2
-      x: 0
+      x: 0.0625
       y: 0.21818182
       width: 0.0390625
       height: 0.18181819
@@ -806,7 +822,7 @@ Font:
     index: 91
     uv:
       serializedVersion: 2
-      x: 0.0625
+      x: 0.125
       y: 0.21818182
       width: 0.03125
       height: 0.18181819
@@ -822,7 +838,7 @@ Font:
     index: 93
     uv:
       serializedVersion: 2
-      x: 0.125
+      x: 0.1875
       y: 0.21818182
       width: 0.03125
       height: 0.18181819
@@ -838,7 +854,7 @@ Font:
     index: 97
     uv:
       serializedVersion: 2
-      x: 0.1875
+      x: 0.25
       y: 0.21818182
       width: 0.0390625
       height: 0.18181819
@@ -854,7 +870,7 @@ Font:
     index: 98
     uv:
       serializedVersion: 2
-      x: 0.25
+      x: 0.3125
       y: 0.21818182
       width: 0.0390625
       height: 0.18181819
@@ -870,7 +886,7 @@ Font:
     index: 99
     uv:
       serializedVersion: 2
-      x: 0.3125
+      x: 0.375
       y: 0.21818182
       width: 0.0390625
       height: 0.18181819
@@ -886,7 +902,7 @@ Font:
     index: 100
     uv:
       serializedVersion: 2
-      x: 0.375
+      x: 0.4375
       y: 0.21818182
       width: 0.0390625
       height: 0.18181819
@@ -902,7 +918,7 @@ Font:
     index: 101
     uv:
       serializedVersion: 2
-      x: 0.4375
+      x: 0.5
       y: 0.21818182
       width: 0.0390625
       height: 0.18181819
@@ -918,7 +934,7 @@ Font:
     index: 102
     uv:
       serializedVersion: 2
-      x: 0.5
+      x: 0.5625
       y: 0.21818182
       width: 0.0390625
       height: 0.18181819
@@ -934,7 +950,7 @@ Font:
     index: 103
     uv:
       serializedVersion: 2
-      x: 0.5625
+      x: 0.625
       y: 0.21818182
       width: 0.0390625
       height: 0.18181819
@@ -950,7 +966,7 @@ Font:
     index: 104
     uv:
       serializedVersion: 2
-      x: 0.625
+      x: 0.6875
       y: 0.21818182
       width: 0.0390625
       height: 0.18181819
@@ -966,7 +982,7 @@ Font:
     index: 105
     uv:
       serializedVersion: 2
-      x: 0.6875
+      x: 0.75
       y: 0.21818182
       width: 0.0234375
       height: 0.18181819
@@ -982,7 +998,7 @@ Font:
     index: 106
     uv:
       serializedVersion: 2
-      x: 0.75
+      x: 0.8125
       y: 0.21818182
       width: 0.03125
       height: 0.18181819
@@ -998,7 +1014,7 @@ Font:
     index: 107
     uv:
       serializedVersion: 2
-      x: 0.8125
+      x: 0.875
       y: 0.21818182
       width: 0.0390625
       height: 0.18181819
@@ -1014,7 +1030,7 @@ Font:
     index: 108
     uv:
       serializedVersion: 2
-      x: 0.875
+      x: 0.9375
       y: 0.21818182
       width: 0.0234375
       height: 0.18181819
@@ -1030,8 +1046,8 @@ Font:
     index: 109
     uv:
       serializedVersion: 2
-      x: 0.9375
-      y: 0.21818182
+      x: 0
+      y: 0.018181818
       width: 0.0546875
       height: 0.18181819
     vert:
@@ -1044,22 +1060,6 @@ Font:
     flipped: 0
   - serializedVersion: 2
     index: 110
-    uv:
-      serializedVersion: 2
-      x: 0
-      y: 0.018181818
-      width: 0.0390625
-      height: 0.18181819
-    vert:
-      serializedVersion: 2
-      x: -1
-      y: 6
-      width: 5
-      height: -10
-    advance: 4
-    flipped: 0
-  - serializedVersion: 2
-    index: 111
     uv:
       serializedVersion: 2
       x: 0.0625
@@ -1075,7 +1075,7 @@ Font:
     advance: 4
     flipped: 0
   - serializedVersion: 2
-    index: 112
+    index: 111
     uv:
       serializedVersion: 2
       x: 0.125
@@ -1091,7 +1091,7 @@ Font:
     advance: 4
     flipped: 0
   - serializedVersion: 2
-    index: 113
+    index: 112
     uv:
       serializedVersion: 2
       x: 0.1875
@@ -1107,7 +1107,7 @@ Font:
     advance: 4
     flipped: 0
   - serializedVersion: 2
-    index: 114
+    index: 113
     uv:
       serializedVersion: 2
       x: 0.25
@@ -1123,7 +1123,7 @@ Font:
     advance: 4
     flipped: 0
   - serializedVersion: 2
-    index: 115
+    index: 114
     uv:
       serializedVersion: 2
       x: 0.3125
@@ -1139,7 +1139,7 @@ Font:
     advance: 4
     flipped: 0
   - serializedVersion: 2
-    index: 116
+    index: 115
     uv:
       serializedVersion: 2
       x: 0.375
@@ -1155,7 +1155,7 @@ Font:
     advance: 4
     flipped: 0
   - serializedVersion: 2
-    index: 117
+    index: 116
     uv:
       serializedVersion: 2
       x: 0.4375
@@ -1171,7 +1171,7 @@ Font:
     advance: 4
     flipped: 0
   - serializedVersion: 2
-    index: 118
+    index: 117
     uv:
       serializedVersion: 2
       x: 0.5
@@ -1187,10 +1187,26 @@ Font:
     advance: 4
     flipped: 0
   - serializedVersion: 2
-    index: 119
+    index: 118
     uv:
       serializedVersion: 2
       x: 0.5625
+      y: 0.018181818
+      width: 0.0390625
+      height: 0.18181819
+    vert:
+      serializedVersion: 2
+      x: -1
+      y: 6
+      width: 5
+      height: -10
+    advance: 4
+    flipped: 0
+  - serializedVersion: 2
+    index: 119
+    uv:
+      serializedVersion: 2
+      x: 0.625
       y: 0.018181818
       width: 0.0546875
       height: 0.18181819
@@ -1206,7 +1222,7 @@ Font:
     index: 120
     uv:
       serializedVersion: 2
-      x: 0.625
+      x: 0.6875
       y: 0.018181818
       width: 0.0390625
       height: 0.18181819
@@ -1222,7 +1238,7 @@ Font:
     index: 121
     uv:
       serializedVersion: 2
-      x: 0.6875
+      x: 0.75
       y: 0.018181818
       width: 0.0390625
       height: 0.18181819
@@ -1238,7 +1254,7 @@ Font:
     index: 122
     uv:
       serializedVersion: 2
-      x: 0.75
+      x: 0.8125
       y: 0.018181818
       width: 0.0390625
       height: 0.18181819
@@ -1254,7 +1270,7 @@ Font:
     index: 183
     uv:
       serializedVersion: 2
-      x: 0.8125
+      x: 0.875
       y: 0.018181818
       width: 0.0234375
       height: 0.18181819
