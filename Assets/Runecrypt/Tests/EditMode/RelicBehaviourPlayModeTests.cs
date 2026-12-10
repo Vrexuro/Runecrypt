@@ -226,5 +226,102 @@ namespace Runecrypt.Tests
             Assert.Less(hp, 100f);
             Assert.GreaterOrEqual(hp, 100f - 3 * 3f * 1.25f - 1e-3f, "3 damage per sentuhan (+25% kalau terang)");
         }
+
+        // ---------- Task 6: Sayap Jelaga ----------
+        static FirePatch PatchTemplate()
+        {
+            var go = new GameObject("FirePatchTemplate");
+            go.SetActive(false);
+            go.transform.position = new Vector2(X + 500f, 0f);
+            return go.AddComponent<FirePatch>();
+        }
+
+        static FirePatch Patch(Vector2 pos)
+        {
+            var go = new GameObject("FirePatch");
+            go.transform.position = pos;
+            return go.AddComponent<FirePatch>();
+        }
+
+        static IEnumerator Wait(float seconds)
+        {
+            float t0 = Time.time, giveUp = Time.realtimeSinceStartup + seconds + 4f;
+            while (Time.time < t0 + seconds && Time.realtimeSinceStartup < giveUp) yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator FirePatch_HitsEveryHalfSecond_ThenExpires()
+        {
+            yield return new EnterPlayMode();
+            var enemy = E(new Vector2(X, 0f));
+            yield return Settle();
+            var patch = Patch(new Vector2(X, 0f));
+            yield return Wait(2.3f);
+            bool gone = patch == null;
+            int hits = gone ? -1 : patch.Hits;
+            float hp = enemy.CurrentHp;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(gone, "petak hilang setelah 2 detik");
+            Assert.Less(hp, 100f - 4 * 2f + 1e-3f, "4 tick x 2 damage, ditambah Terbakar");
+        }
+
+        [UnityTest]
+        public IEnumerator FirePatch_CountsFourHits()
+        {
+            yield return new EnterPlayMode();
+            E(new Vector2(X, 0f));
+            yield return Settle();
+            var patch = Patch(new Vector2(X, 0f));
+            yield return Wait(1.9f);
+            int hits = patch != null ? patch.Hits : -1;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(4, hits, "kena pada 0; 0,5; 1,0; 1,5 detik");
+        }
+
+        [UnityTest]
+        public IEnumerator FirePatch_IgnoresPlayer()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 0f));
+            float before = player.Health.Current;
+            yield return Settle();
+            Patch(new Vector2(X, 0f));
+            yield return Wait(1f);
+            float after = player.Health.Current;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(before, after, 1e-4f);
+        }
+
+        [UnityTest]
+        public IEnumerator DashTrail_LeavesThreePatchesAlongDash()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 0f));
+            var template = PatchTemplate();
+            var trailGo = new GameObject("DashTrail");
+            trailGo.SetActive(false);
+            var trail = trailGo.AddComponent<DashTrail>();
+            var so = new UnityEditor.SerializedObject(trail);
+            so.FindProperty("patchPrefab").objectReferenceValue = template;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            trailGo.transform.SetParent(player.transform, false);
+            trailGo.SetActive(true);
+            yield return new WaitForFixedUpdate();
+            player.StartDash(Vector2.right);
+            yield return Wait(0.6f);
+            var patches = Object.FindObjectsByType<FirePatch>(FindObjectsSortMode.None);
+            int live = 0;
+            bool between = true;
+            foreach (var p in patches)
+            {
+                if (p == template) continue;
+                live++;
+                float x = p.transform.position.x;
+                between &= x > X && x < player.transform.position.x;
+            }
+            yield return new ExitPlayMode();
+            Assert.AreEqual(3, live);
+            Assert.IsTrue(between, "petak di antara titik awal dan akhir dash");
+        }
     }
 }

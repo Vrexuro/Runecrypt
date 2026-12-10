@@ -33,7 +33,8 @@ namespace Runecrypt.Game
         public float TopSpeed => definition.moveSpeed * lightRules.SpeedMultiplier(false);
         public float CurrentHp => health.Current;
         // Masih benar di dalam AnyDied untuk tick Terbakar yang membunuh (dipakai Rantai Nyala, spec M4b-2a §5).
-        public bool IsBurning => burn.IsActive(Time.time);
+        public bool IsBurning => burnTicking || burn.IsActive(Time.time);
+        bool burnTicking; // tick terakhir bisa diproses sedikit setelah durasi habis, dan tick itu bisa membunuh
         public float BurnDuration => burn.Duration;
         public float BurnDamagePerTick => burn.DamagePerTick;
         public void ApplyBurn(float duration, float damagePerTick)
@@ -91,7 +92,9 @@ namespace Runecrypt.Game
             {
                 float applied = lightRules.ApplyDamage(burnDamage, IsLitNow);
                 DamageNumbers.Show(applied, HitKind.Burn, body.position);
+                burnTicking = true;
                 ApplyDamage(applied);
+                burnTicking = false;
             }
             if (bodySprite != null && definition.element != Element.None)
             {
