@@ -21,6 +21,7 @@ namespace Runecrypt.Game
 
         public static bool IsOpen { get; private set; }
         internal static int ClosedFrame { get; set; } = -1;
+        internal string FooterText => footer.text;
         static UpgradePanel owner;
 
         // Domain reload dimatikan (Enter Play Mode Options): statis tidak terbawa ke Play berikutnya.
@@ -153,8 +154,8 @@ namespace Runecrypt.Game
             int points = p.Progress.Points;
             title.text = "CHOOSE AN UPGRADE";
             extra.text = points > 1 ? $"(+{points})" : ""; // Batu tidak punya ( + ): angka poin memakai Lilin
-            bool pad = InteractionService.GamepadLast;
-            footer.text = pad ? "[A] CHOOSE  [B] CLOSE" : "[1-3] CHOOSE  [C] CLOSE";
+            bool pad = InteractionService.GamepadPrompts;
+            footer.text = pad ? "[D-PAD] PICK  [A] CHOOSE  [B] CLOSE" : "[1-3] CHOOSE  [C] CLOSE";
             empty.gameObject.SetActive(shown.Count == 0);
             for (int i = 0; i < Cards; i++)
             {

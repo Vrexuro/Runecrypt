@@ -74,7 +74,7 @@ namespace Runecrypt.Tests
         {
             Assert.AreEqual("", Missing(PixelFonts.Batu, new[] { "CHOOSE AN UPGRADE" }), "glyph Batu yang hilang");
             Assert.AreEqual("", Missing(PixelFonts.Lilin, new[] { "FIRE", "LIGHT", "NOTHING LEFT TO LEARN", "[1-3] CHOOSE  [C] CLOSE",
-                "[A] CHOOSE  [B] CLOSE", "(+9)", "I II III", "LV MAX", "LEVEL UP", "[Y] +9" }), "glyph Lilin yang hilang");
+                "[D-PAD] PICK  [A] CHOOSE  [B] CLOSE", "(+9)", "I II III", "LV MAX", "LEVEL UP", "[Y] +9" }), "glyph Lilin yang hilang");
         }
 
         static string Missing(Font font, System.Collections.Generic.IEnumerable<string> texts) =>

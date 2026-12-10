@@ -125,7 +125,7 @@ namespace Runecrypt.Game
         {
             var s = pickup.Skill;
             title.text = $"Equip <color=#{ColorUtility.ToHtmlStringRGB(SkillPickup.RarityColor(s.rarity))}>{s.displayName}</color> in which slot?";
-            bool pad = InteractionService.GamepadLast;
+            bool pad = InteractionService.GamepadPrompts;
             for (int i = 0; i < SkillLoadout.Slots; i++)
             {
                 var cur = player.Skills.Get(i);

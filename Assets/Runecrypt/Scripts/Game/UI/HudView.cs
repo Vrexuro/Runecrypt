@@ -60,6 +60,9 @@ namespace Runecrypt.Game
         internal UpgradePanel Upgrade { get; private set; }
         internal float XpFill => xpFill.fillAmount;
         internal string LevelText => levelLabel.text;
+        internal string SlotKeyText(int i) => slotKeys[i].text;
+        readonly Text[] slotKeys = new Text[SkillLoadout.Slots];
+        readonly Image[] slotKeyBases = new Image[SkillLoadout.Slots];
         internal bool PointHintShown => pointHint.gameObject.activeSelf;
         internal string PointHintText => pointHint.text;
         internal int Sparks => sparks.Count;
@@ -78,7 +81,7 @@ namespace Runecrypt.Game
         RunecryptControls controls;
         GameObject fullMapRoot;
         Text fullMapInfo;
-        bool mapHeldByTest, mapFromGamepad;
+        bool mapHeldByTest;
 
         public string BannerText => banner.text;
         public float BannerAlpha => bannerGroup.alpha;
@@ -305,6 +308,10 @@ namespace Runecrypt.Game
                 Minimap.SetPlayer(director.Current, player.transform.position, director.CurrentInstance.WorldRect);
             UpdateFullMap();
             if (Upgrade != null) Upgrade.MapShown = FullMapShown;
+            bool pad = InteractionService.GamepadPrompts;
+            slotKeys[0].text = pad ? "LT" : "Q";
+            slotKeys[1].text = pad ? "LB" : "E";
+            foreach (var b in slotKeyBases) b.enabled = !pad; // berlian 9 px hanya muat satu huruf
             UpdateXp();
         }
 
@@ -329,7 +336,7 @@ namespace Runecrypt.Game
             bool hint = prog.Points > 0;
             if (pointHint.gameObject.activeSelf != hint) pointHint.gameObject.SetActive(hint);
             if (!hint) return;
-            pointHint.text = (InteractionService.GamepadLast ? "[Y] +" : "[C] +") + prog.Points;
+            pointHint.text = (InteractionService.GamepadPrompts ? "[Y] +" : "[C] +") + prog.Points;
             var c = pointHint.color;
             c.a = 0.75f + 0.25f * Mathf.Cos(2f * Mathf.PI * now); // berkedip pelan ±1 Hz
             pointHint.color = c;
@@ -381,11 +388,11 @@ namespace Runecrypt.Game
             cd.fillMethod = UnityEngine.UI.Image.FillMethod.Vertical;
             cd.fillOrigin = 1; // menyusut dari atas
             slotCooldown[i] = cd;
-            Image("KeyBase" + i, bottomLeft, Vector2.zero, pos + new Vector2(-3f, 18f), new Vector2(9f, 9f), keyDiamond);
+            slotKeyBases[i] = Image("KeyBase" + i, bottomLeft, Vector2.zero, pos + new Vector2(-3f, 18f), new Vector2(9f, 9f), keyDiamond);
             var key = Label("Key" + i, bottomLeft, Vector2.zero, pos + new Vector2(-3f, 18f), PixelFonts.Lilin, TextAnchor.MiddleCenter);
             key.rectTransform.sizeDelta = new Vector2(9f, 9f);
             key.alignByGeometry = true;
-            key.text = i == 0 ? "Q" : "E";
+            slotKeys[i] = key;
             key.color = Gold;
             slotNames[i] = Label("Name" + i, bottomLeft, Vector2.zero, pos + new Vector2(12f, -10f), PixelFonts.Lilin, TextAnchor.LowerCenter);
             slotNames[i].rectTransform.pivot = new Vector2(0.5f, 0f);
@@ -652,13 +659,12 @@ namespace Runecrypt.Game
         {
             if (fullMapRoot == null) return;
             var map = controls.Gameplay.Map;
-            if (map.activeControl != null) mapFromGamepad = map.activeControl.device is Gamepad;
             bool open = (mapHeldByTest || map.IsPressed()) && !GamePause.IsPaused && !director.Transitioning;
             if (fullMapRoot.activeSelf != open) fullMapRoot.SetActive(open);
             Minimap.gameObject.SetActive(!open);
             brackets.gameObject.SetActive(!open);
             if (!open) return;
-            fullMapInfo.text = $"ROOM {director.Progress.RoomNumber}/{director.Progress.EnemyRooms} · RELEASE {(mapFromGamepad ? "VIEW" : "TAB")} TO CLOSE";
+            fullMapInfo.text = $"ROOM {director.Progress.RoomNumber}/{director.Progress.EnemyRooms} · RELEASE {(InteractionService.GamepadPrompts ? "VIEW" : "TAB")} TO CLOSE";
             if (player != null && director.CurrentInstance != null)
                 FullMap.SetPlayer(director.Current, player.transform.position, director.CurrentInstance.WorldRect);
         }

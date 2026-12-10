@@ -418,6 +418,8 @@ SFX sintesis lewat script Python sudah dicoba dan dinilai kurang (17 Nov 2026), 
 
 Uji tata letak terburuk: pemain yang hanya memakai keyboard laptop tanpa mouse tetap bisa bermain penuh dengan cadangan panah.
 
+**Petunjuk tombol di layar** (permintaan user 10 Des 2026): selama ada gamepad tercolok, semua petunjuk memakai tombol gamepad (slot skill LT/LB, "[Y] +n", footer popup "[D-PAD] PICK  [A] CHOOSE  [B] CLOSE", kartu pickup, peta "RELEASE VIEW"), dan keyboard tetap berfungsi. Tanpa gamepad, petunjuk kembali ke tombol keyboard. Peta penuh: tahan View (gamepad) atau Tab.
+
 ### 8.1a Nama tampil di layar (bahasa Inggris)
 Dokumen ini memakai nama Indonesia sebagai nama kerja. Di layar game, semua nama tampil dalam bahasa Inggris (disetujui user 10 Des 2026; daftar lengkap di `reports/Daftar nama Inggris.md`).
 

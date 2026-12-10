@@ -214,6 +214,58 @@ namespace Runecrypt.Tests
         }
 
         [UnityTest]
+        public IEnumerator Footer_ShowsPadButtons_WhenPadConnected()
+        {
+            yield return new EnterPlayMode();
+            var pad = InputSystem.AddDevice<Gamepad>();
+            string footer;
+            try
+            {
+                var player = MakePlayer();
+                var panel = MakePanel();
+                yield return null;
+                player.Progress.AddXp(8);
+                panel.TryOpen();
+                footer = panel.FooterText;
+            }
+            finally { InputSystem.RemoveDevice(pad); }
+            yield return new ExitPlayMode();
+            Assert.AreEqual("[D-PAD] PICK  [A] CHOOSE  [B] CLOSE", footer);
+        }
+
+        // Laporan user 10 Des 2026: kartu tidak bisa dipilih dengan gamepad.
+        [UnityTest]
+        public IEnumerator Gamepad_DpadAndA_ChoosesCard()
+        {
+            yield return new EnterPlayMode();
+            var pad = InputSystem.AddDevice<Gamepad>();
+            UpgradeDefinition second = null;
+            bool open; int tier;
+            try
+            {
+                var player = MakePlayer();
+                var panel = MakePanel();
+                yield return null;
+                player.Progress.AddXp(8);
+                panel.TryOpen();
+                second = panel.Shown[1];
+                yield return null; yield return null;
+                InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.DpadRight));
+                yield return null; yield return null;
+                InputSystem.QueueStateEvent(pad, new GamepadState());
+                yield return null;
+                InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.South));
+                yield return null; yield return null;
+                open = UpgradePanel.IsOpen;
+                tier = player.Upgrades.TierOf(second);
+            }
+            finally { InputSystem.RemoveDevice(pad); }
+            yield return new ExitPlayMode();
+            Assert.IsFalse(open, "A memilih kartu dan menutup popup");
+            Assert.AreEqual(1, tier, "D-pad kanan menyorot kartu kedua");
+        }
+
+        [UnityTest]
         public IEnumerator Movement_ContinuesWhileOpen()
         {
             yield return new EnterPlayMode();

@@ -16,10 +16,10 @@ namespace Runecrypt.Game
 
         RunecryptControls controls;
         PickupCard card;
-        IDisposable anyButton;
 
-        // Glyph tombol mengikuti perangkat terakhir yang dipakai.
-        public static bool GamepadLast { get; private set; }
+        // Glyph tombol: gamepad selama ada gamepad tercolok; keyboard tetap bisa dipakai (permintaan user 10 Des 2026).
+        public static bool GamepadPrompts => PromptOverride ?? Gamepad.all.Count > 0;
+        internal static bool? PromptOverride; // test: paksa petunjuk keyboard/gamepad
 
         public Interactable Focused { get; private set; }
         internal bool CardVisible => card != null && card.Visible;
@@ -34,7 +34,6 @@ namespace Runecrypt.Game
             Instance = this;
             controls = new RunecryptControls();
             card = PickupCard.Create(transform);
-            anyButton = InputSystem.onAnyButtonPress.Call(c => GamepadLast = c.device is Gamepad);
         }
 
         void OnEnable() => controls.Enable();
@@ -42,7 +41,6 @@ namespace Runecrypt.Game
 
         void OnDestroy()
         {
-            anyButton?.Dispose();
             controls.Dispose();
             if (Instance == this) Instance = null;
         }
@@ -53,15 +51,11 @@ namespace Runecrypt.Game
             // F yang menutup panel slot di frame ini tidak langsung membukanya lagi.
             if (controls.Gameplay.Interact.WasPressedThisFrame() && Time.frameCount != SlotChooser.ClosedFrame) TryInteract();
             Refocus();
-            // Stik juga menandai gamepad (onAnyButtonPress hanya untuk tombol).
-            var pad = Gamepad.current;
-            if (pad != null && (pad.leftStick.ReadValue().sqrMagnitude > 0.25f || pad.rightStick.ReadValue().sqrMagnitude > 0.25f))
-                GamepadLast = true;
         }
 
         void LateUpdate()
         {
-            if (Focused != null) card.Show(Focused.Card, Focused.transform.position, GamepadLast);
+            if (Focused != null) card.Show(Focused.Card, Focused.transform.position, GamepadPrompts);
             else card.Hide();
         }
 

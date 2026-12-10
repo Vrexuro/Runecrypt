@@ -4,6 +4,8 @@ using Runecrypt.Core;
 using NUnit.Framework;
 using Runecrypt.Game;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 
 namespace Runecrypt.Tests
@@ -318,6 +320,26 @@ namespace Runecrypt.Tests
             Assert.IsTrue(miniAfter);
         }
 
+        // Laporan user 10 Des 2026: peta penuh tidak bisa dibuka dengan gamepad.
+        [UnityTest]
+        public IEnumerator FullMap_OpensWithGamepadView()
+        {
+            yield return new EnterPlayMode();
+            var pad = InputSystem.AddDevice<Gamepad>();
+            bool shown;
+            try
+            {
+                HudView hud = null;
+                yield return Floor((fd, h) => hud = h);
+                InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.Select));
+                yield return null; yield return null;
+                shown = hud.FullMapShown;
+            }
+            finally { InputSystem.RemoveDevice(pad); }
+            yield return new ExitPlayMode();
+            Assert.IsTrue(shown, "tombol View menampilkan peta penuh");
+        }
+
         [UnityTest]
         public IEnumerator FullMap_RefreshesWhileOpen()
         {
@@ -505,15 +527,55 @@ namespace Runecrypt.Tests
             yield return new EnterPlayMode();
             FloorDirector d = null; HudView hud = null;
             yield return Floor((fd, h) => { d = fd; hud = h; });
+            InteractionService.PromptOverride = false; // keyboard, walau gamepad asli tercolok di laptop ini
             bool before = hud.PointHintShown;
             PlayerController.Instance.Progress.AddXp(19);
             yield return null;
             bool after = hud.PointHintShown;
             string text = hud.PointHintText;
+            InteractionService.PromptOverride = null;
             yield return new ExitPlayMode();
             Assert.IsFalse(before, "tanpa poin tidak ada petunjuk");
             Assert.IsTrue(after);
             Assert.AreEqual("[C] +2", text);
+        }
+
+        [UnityTest]
+        public IEnumerator SlotKeys_FollowConnectedPad()
+        {
+            yield return new EnterPlayMode();
+            HudView hud = null;
+            yield return Floor((fd, h) => hud = h);
+            InteractionService.PromptOverride = false;
+            yield return null;
+            string kb = hud.SlotKeyText(0) + hud.SlotKeyText(1);
+            InteractionService.PromptOverride = true;
+            yield return null;
+            string padKeys = hud.SlotKeyText(0) + hud.SlotKeyText(1);
+            InteractionService.PromptOverride = null;
+            yield return new ExitPlayMode();
+            Assert.AreEqual("QE", kb);
+            Assert.AreEqual("LTLB", padKeys);
+        }
+
+        // Permintaan user 10 Des 2026: gamepad tercolok = petunjuk tombol gamepad, tanpa harus menekan tombolnya dulu.
+        [UnityTest]
+        public IEnumerator PointHint_ShowsPadButton_WhenPadConnected()
+        {
+            yield return new EnterPlayMode();
+            var pad = InputSystem.AddDevice<Gamepad>();
+            string text;
+            try
+            {
+                HudView hud = null;
+                yield return Floor((fd, h) => hud = h);
+                PlayerController.Instance.Progress.AddXp(19);
+                yield return null;
+                text = hud.PointHintText;
+            }
+            finally { InputSystem.RemoveDevice(pad); }
+            yield return new ExitPlayMode();
+            Assert.AreEqual("[Y] +2", text);
         }
 
         [UnityTest]
