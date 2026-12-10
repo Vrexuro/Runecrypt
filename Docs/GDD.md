@@ -415,9 +415,79 @@ SFX sintesis lewat script Python sudah dicoba dan dinilai kurang (17 Nov 2026), 
 
 Uji tata letak terburuk: pemain yang hanya memakai keyboard laptop tanpa mouse tetap bisa bermain penuh dengan cadangan panah.
 
+### 8.1a Nama tampil di layar (bahasa Inggris)
+Dokumen ini memakai nama Indonesia sebagai nama kerja. Di layar game, semua nama tampil dalam bahasa Inggris (disetujui user 10 Des 2026; daftar lengkap di `reports/Daftar nama Inggris.md`).
+
+| Nama kerja (GDD) | Nama di layar |
+|---|---|
+| Tulang Penjaga | Bone Sentry |
+| Pelita Sesat | Lost Lantern |
+| Biarawan Beku | Frostbound Monk |
+| Jubah Guntur | Thunder Shroud |
+| Mimik | Mimic |
+| Ossuarium Hidup (mini boss 5) | Living Ossuary |
+| Pemungut Sumbu (mini boss 10) | Wick Gatherer |
+| Sang Pemadam (boss, M5) | The Extinguisher |
+| Uap | Steam |
+| Shatter | Shatter |
+| Ledakan Cahaya | Light Burst |
+| Kobaran | Blaze |
+| Buta | Blinded |
+| Stun | Stunned |
+| Tersingkap | Exposed |
+| Kutukan Redup | Dimming Curse |
+| Abu Pekat | Choking Ash |
+| Arang Berat | Heavy Coal |
+| Bara Kembar | Twin Embers |
+| Cermin Retak | Cracked Mirror |
+| Gema Guntur | Thunder Echo |
+| Jantung Tungku | Furnace Heart |
+| Lentera Tulang | Bone Lantern |
+| Lilin Ganda | Double Candle |
+| Mahkota Asap | Smoke Crown |
+| Mata Ngengat | Moth Eye |
+| Sumbu Panjang | Long Wick |
+| Taring Obsidian | Obsidian Fang |
+| Sayap Jelaga (M4b) | Soot Wings |
+| Rantai Nyala (M4b) | Flame Chain |
+| Tengkorak Pijar (M4b) | Ember Skull |
+| Cakram Bara | Ember Disc |
+| Sabit Bara | Ember Scythe |
+| Busur Arang | Cinder Bow |
+| Bintang Runtuh | Falling Star |
+| Naga Timur | Eastern Dragon |
+| awal | The Threshold |
+| harta | Treasury |
+| boss | Sealed Sanctum |
+| galeri nisan | Gallery of Graves |
+| galeri petir | Storm Gallery |
+| kapel empat pilar | Four-Pillar Chapel |
+| kolam beku | Frozen Pool |
+| ladang kristal | Crystal Field |
+| lingkar tiang | Pylon Ring |
+| makam tengah | Central Tomb |
+| pelataran anglo | Brazier Court |
+| pulau terang | Isle of Light |
+| ruang terbelah | Sundered Hall |
+| salib makam | Cruciform Crypt |
+| sarkofagus terjaga | Watched Sarcophagus |
+| sudut runtuh | Fallen Corner |
+| Anglo | Brazier |
+| Guci Abu | Ash Urn |
+| Kristal Es | Ice Crystal |
+| Tiang Petir | Lightning Pylon |
+| Genangan Beku | Frost Puddle |
+| Gerbang Segel | Seal Gate |
+| Shrine | Shrine |
+| Ruang 3/10 | Room 3/10 |
+| Gelombang 2 dari 3 | Wave II, dengan tiga tengkorak penanda |
+| Ruang bersih | Cleared |
+| lepas Tab untuk menutup | release Tab to close |
+
 ### 8.2 Layar
 - **Layar Judul:** Mulai, Leaderboard, Pengaturan, Keluar. Attract mode setelah 60 detik tanpa input.
-- **HUD dasar (M4a, mockup opsi A disetujui user 1 Des 2026):** hati kiri atas (1 hati = 2 HP), "Ruang n/10" kecil di bawahnya, banner "GELOMBANG n dari m" di tengah atas ±1,5 detik saat gelombang mulai, dua slot skill kiri bawah (ikon, tombol Q/E, nama, bayangan cooldown yang menyusut), minimap kanan atas (diganti Peta Lentera, lihat poin berikut), seed kecil kanan bawah.
+- **HUD Relikui Makam (10 Des 2026, menggantikan HUD dasar M4a; spec `Docs/specs/2026-12-10-hud-inggris-design.md`, mockup `reports/img/hud-relikui-makam.png`):** semua teks layar berbahasa Inggris dengan dua font piksel buatan sendiri, **Batu** (judul, kapital besar) dan **Lilin** (teks kecil). Kiri atas: lentera berkedip lalu hati. Kanan atas: minimap Peta Lentera dengan empat siku sudut, lalu "ROOM n/10" di tengah bawahnya. Kiri bawah: dua slot skill dengan berlian tombol Q/E dan nama skill kapital di bawahnya. Seed redup di kanan bawah. Tengah atas memakai antrean satu elemen: **kartu ruangan** saat pertama kali masuk (THE THRESHOLD, ROOM I–X dengan nama ruangan di bawahnya, TREASURY, SEALED SANCTUM; tidak tampil di arena mini boss), **WAVE n** dengan tengkorak sebanyak jumlah gelombang (yang sudah dimulai menyala), dan **CLEARED** dengan dua lilin yang menyala. Elemen baru memotong elemen lama setelah paling sedikit 0,6 detik. Grup HUD memudar ke 40% saat pemain atau musuh berada di belakangnya. Teks dunia (kartu pickup, panel pilih slot) memakai Lilin; tulisan dinding Guru dan komik tetap berbahasa Indonesia.
+- **HUD dasar (M4a, mockup opsi A disetujui user 1 Des 2026; diganti Relikui Makam 10 Des 2026):** hati kiri atas (1 hati = 2 HP), "Ruang n/10" kecil di bawahnya, banner "GELOMBANG n dari m" di tengah atas ±1,5 detik saat gelombang mulai, dua slot skill kiri bawah (ikon, tombol Q/E, nama, bayangan cooldown yang menyusut), minimap kanan atas (diganti Peta Lentera, lihat poin berikut), seed kecil kanan bawah.
 - **Peta Lentera (minimap dan peta penuh, disetujui user 8 Des 2026; spec `Docs/specs/2026-12-08-peta-lentera-design.md`):** minimap kanan atas **tanpa latar** (kotak bertepi gelap 1 px, supaya musuh di belakangnya tetap terlihat; disetujui user 9 Des 2026). Ruang bersih menyala amber (sama seperti ruangannya di dunia), ruang dikunjungi yang belum bersih gelap berbingkai bara, ruang terlihat hanya garis ungu, dan ruang saat ini berbingkai emas. Sambungan pintu digambar. **Titik merah bertepi putih tulang** menunjukkan posisi karakter dan bergerak di dalam kotak mengikuti langkahnya. Segel boss tampil redup sejak awal lantai dan berkedip saat terbuka; ruang harta berikon peti; arena mini boss tetap kejutan dan baru berikon mahkota tulang setelah dimasuki. **Peta penuh** muncul selama **Tab / View ditahan**, di tengah layar **tanpa menggelapkan layar**, **tanpa menjeda** permainan, dan tidak bisa dibuka saat layar Tumbang atau transisi ruangan.
 - **Bar HP mini boss (M4c, 3 Des 2026):** bar merah berbingkai piksel di tengah atas dengan nama mini boss kecil di bawahnya, tampil sejak banner nama sampai mini boss mati. "Ruang n/10" tetap tampil.
 - **Kartu info pickup (2 Des 2026):** kotak kecil world-space di atas relic atau skill terdekat (masuk 1,25 tile, keluar 1,6 tile): nama berwarna kelangkaan, jenis dan kelangkaan (+ cooldown untuk skill), 1–3 baris efek, "[F] Ambil" ("[X] Ambil" bila perangkat terakhir gamepad). Tinggi kartu mengikuti panjang teks efek.
@@ -579,7 +649,8 @@ Usulan dari sesi M3b (1 Des 2026, belum diputuskan): musuh berperisai atau denga
 | 1.7 | 3 Des 2026 | Ruangan terang setelah bersih: obor dinding yang dinyalakan roh penjaga, lampu ruangan hangat, ruang bersih dihitung terang, 10 tulisan dinding sang guru (satu per ruang bersih, lapisan dalam tanpa tulisan), tiga SFX sintesis |
 | 1.9 | 8 Des 2026 | Peta Lentera: minimap baru (ruang bersih menyala, titik merah posisi karakter yang bergerak di dalam kotak, segel boss redup sejak awal, mini boss tetap kejutan) dan peta penuh selama Tab/View ditahan tanpa jeda |
 | 1.10 | 9 Des 2026 | Peta Lentera tanpa latar: pelat minimap dan penggelap peta penuh dihapus, kotak berlubang bertepi gelap 1 px |
-**Kredit aset:** semua sprite dibuat sendiri lewat script Python. Sejak 25 Nov 2026 sprite baru (petunjuk Anglo, musuh M3a dan M3b, Kristal Es, serpih es, Tiang Petir, peti Mimik, Ledakan Cahaya, kilatan, efek mati, ikon dan efek skill senjata M3s dan M3s2) digambar lewat kode dengan skill codeart2d dari [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (MIT), tanpa model gambar; spesifikasinya di `ArtSource/codeart/`. SFX memakai paket berikut, semuanya berlisensi CC0 (domain publik, dicek di halaman OpenGameArt dan Freesound 29 Nov 2026), dipotong dan dicampur lewat `ArtSource/scripts/make_sfx_cc0.py` dan `make_sfx_skills.py`. SFX ambil pickup (denting hati, bunyi pasang skill, jingle relic; 3 Des 2026) disintesis murni lewat `ArtSource/scripts/make_sfx_pickup.py` tanpa bahan luar. Sprite dan SFX mini boss M4c (3 Des 2026) juga dibuat sendiri: sprite lewat `ArtSource/scripts/codeart_m4c.py` (codeart2d), SFX-nya sejak 6 Des 2026 dipotong dari rekaman CC0 di tabel ini lewat `ArtSource/scripts/make_sfx_miniboss_cc0.py` (versi sintesis ditolak saat playtest karena terdengar buatan); hanya gemuruh banner dan muatan seruduk lama yang masih sintesis (`make_sfx_miniboss.py`). Paket 7 Assorted Sound Effects (Joth) sudah diunduh tetapi belum dipakai:
+| 1.11 | 10 Des 2026 | HUD Relikui Makam: font piksel Batu dan Lilin, kartu ruangan, WAVE dengan tengkorak, CLEARED dengan lilin, HUD memudar saat tertutup, semua teks layar berbahasa Inggris (tabel nama di 8.1a) |
+**Kredit aset:** semua sprite dibuat sendiri lewat script Python. Font piksel **Batu** dan **Lilin** juga dibuat sendiri (`ArtSource/scripts/make_fonts.py`), tanpa font pihak ketiga. Sejak 25 Nov 2026 sprite baru (petunjuk Anglo, musuh M3a dan M3b, Kristal Es, serpih es, Tiang Petir, peti Mimik, Ledakan Cahaya, kilatan, efek mati, ikon dan efek skill senjata M3s dan M3s2) digambar lewat kode dengan skill codeart2d dari [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (MIT), tanpa model gambar; spesifikasinya di `ArtSource/codeart/`. SFX memakai paket berikut, semuanya berlisensi CC0 (domain publik, dicek di halaman OpenGameArt dan Freesound 29 Nov 2026), dipotong dan dicampur lewat `ArtSource/scripts/make_sfx_cc0.py` dan `make_sfx_skills.py`. SFX ambil pickup (denting hati, bunyi pasang skill, jingle relic; 3 Des 2026) disintesis murni lewat `ArtSource/scripts/make_sfx_pickup.py` tanpa bahan luar. Sprite dan SFX mini boss M4c (3 Des 2026) juga dibuat sendiri: sprite lewat `ArtSource/scripts/codeart_m4c.py` (codeart2d), SFX-nya sejak 6 Des 2026 dipotong dari rekaman CC0 di tabel ini lewat `ArtSource/scripts/make_sfx_miniboss_cc0.py` (versi sintesis ditolak saat playtest karena terdengar buatan); hanya gemuruh banner dan muatan seruduk lama yang masih sintesis (`make_sfx_miniboss.py`). Paket 7 Assorted Sound Effects (Joth) sudah diunduh tetapi belum dipakai:
 
 | Paket | Pembuat | Lisensi | Dipakai untuk |
 |---|---|---|---|

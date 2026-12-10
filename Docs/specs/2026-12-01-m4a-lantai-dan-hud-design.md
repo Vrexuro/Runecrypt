@@ -97,6 +97,7 @@ Pertumbuhan ala Isaac di grid kecil dengan validasi dan percobaan ulang (laporan
 - **Pickup relic dan skill per ruangan dari M2/M3s dihapus**; ruang musuh tidak lagi memberi hadiah.
 
 ### 6.7 HUD dasar dan minimap (mockup opsi A disetujui user)
+> **Diganti 2026-12-10** oleh HUD Relikui Makam (`Docs/specs/2026-12-10-hud-inggris-design.md`). Bagian ini disimpan sebagai riwayat.
 - **Hati** kiri atas (menggantikan teks HP).
 - **"Ruang n/10"** kecil di bawah hati, selalu tampil.
 - **Banner gelombang** "GELOMBANG 2 dari 3" di tengah atas ±1,5 dtk saat gelombang mulai, lalu memudar.
