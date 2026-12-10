@@ -224,6 +224,8 @@ namespace Runecrypt.Tests
                 var player = MakePlayer();
                 var panel = MakePanel();
                 yield return null;
+                InputSystem.QueueStateEvent(pad, new GamepadState()); // gamepad asli mengirim state saat tercolok
+                InputSystem.Update();
                 player.Progress.AddXp(8);
                 panel.TryOpen();
                 footer = panel.FooterText;

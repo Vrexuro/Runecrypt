@@ -568,6 +568,8 @@ namespace Runecrypt.Tests
             try
             {
                 HudView hud = null;
+                InputSystem.QueueStateEvent(pad, new GamepadState()); // gamepad asli mengirim state saat tercolok
+                InputSystem.Update();
                 yield return Floor((fd, h) => hud = h);
                 PlayerController.Instance.Progress.AddXp(19);
                 yield return null;

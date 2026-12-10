@@ -3,6 +3,8 @@ using NUnit.Framework;
 using Runecrypt.Core;
 using Runecrypt.Game;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 
 namespace Runecrypt.Tests
@@ -36,6 +38,26 @@ namespace Runecrypt.Tests
             var p = CryptKitPlayModeTests.MakePlayer(pos);
             p.gameObject.layer = LayerMask.NameToLayer("Player");
             return p;
+        }
+
+        [UnityTest]
+        public IEnumerator PadPrompts_IgnoreGhostPad_UntilItSendsInput()
+        {
+            yield return new EnterPlayMode();
+            var pad = InputSystem.AddDevice<Gamepad>();
+            bool ghost, live;
+            try
+            {
+                // Editor bisa menyimpan gamepad "hantu" yang tak pernah mengirim data (laporan user 10 Des 2026).
+                ghost = InteractionService.IsLive(pad);
+                InputSystem.QueueStateEvent(pad, new GamepadState());
+                InputSystem.Update();
+                live = InteractionService.IsLive(pad);
+            }
+            finally { InputSystem.RemoveDevice(pad); }
+            yield return new ExitPlayMode();
+            Assert.IsFalse(ghost, "gamepad tanpa data tidak dihitung tercolok");
+            Assert.IsTrue(live, "gamepad yang mengirim data dihitung tercolok");
         }
 
         [UnityTest]

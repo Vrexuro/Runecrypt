@@ -18,8 +18,17 @@ namespace Runecrypt.Game
         PickupCard card;
 
         // Glyph tombol: gamepad selama ada gamepad tercolok; keyboard tetap bisa dipakai (permintaan user 10 Des 2026).
-        public static bool GamepadPrompts => PromptOverride ?? Gamepad.all.Count > 0;
+        public static bool GamepadPrompts => PromptOverride ?? AnyLivePad();
         internal static bool? PromptOverride; // test: paksa petunjuk keyboard/gamepad
+        // Editor bisa menyimpan gamepad "hantu" dari sesi lama yang tak pernah dihapus setelah dicabut dan tak pernah
+        // mengirim data (lastUpdateTime 0 atau negatif). Gamepad asli mengirim state saat tercolok; yang dicabut dihapus Unity.
+        internal static bool IsLive(Gamepad g) => g.added && g.lastUpdateTime > 0;
+
+        static bool AnyLivePad()
+        {
+            foreach (var g in Gamepad.all) if (IsLive(g)) return true;
+            return false;
+        }
 
         public Interactable Focused { get; private set; }
         internal bool CardVisible => card != null && card.Visible;
