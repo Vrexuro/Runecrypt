@@ -199,23 +199,25 @@ Benda reaksi di lingkungan:
 
 ### 5.2 Relic (15 untuk MVP)
 
-| # | Nama | Efek |
-|---|---|---|
-| 1 | **Bara Kembar** | Setiap tembakan mengeluarkan 2 bola api yang menyebar 10° (split) |
-| 2 | **Taring Obsidian** | Bola api menembus 1 musuh tambahan (pierce) |
-| 3 | **Cermin Retak** | Bola api memantul dari dinding 2 kali (bounce) |
-| 4 | **Mata Ngengat** | Bola api berbelok perlahan ke musuh terang terdekat (homing) |
-| 5 | **Sumbu Panjang** | Jangkauan +30%, cahaya bola api lebih lebar |
-| 6 | **Lilin Ganda** | Laju tembak +20% |
-| 7 | **Abu Pekat** | Durasi Terbakar +2 detik |
-| 8 | **Arang Berat** | Bola api +40% lebih besar dan damage +20%, tapi 15% lebih lambat |
-| 9 | **Lentera Tulang** | Radius cahaya pemain +25% |
-| 10 | **Jantung Tungku** | Max HP +2 (satu hati) dan pulih penuh |
-| 11 | **Mahkota Asap** | Radius dan durasi Uap +50% |
-| 12 | **Gema Guntur** | Ledakan Cahaya: radius +1 tile, terang +1 detik |
-| 13 | **Sayap Jelaga** | Cooldown dash −30%, dash meninggalkan jejak api |
-| 14 | **Rantai Nyala** | Musuh yang mati karena api menularkan Terbakar ke musuh terang terdekat |
-| 15 | **Tengkorak Pijar** | Satu tengkorak api mengorbit pemain, melukai musuh yang disentuhnya, dan memberi cahaya kecil |
+| # | Nama | Kelangkaan | Efek |
+|---|---|---|---|
+| 1 | **Bara Kembar** | Langka | Setiap tembakan mengeluarkan 2 bola api yang menyebar 10° (split) |
+| 2 | **Taring Obsidian** | Biasa | Bola api menembus 1 musuh tambahan (pierce) |
+| 3 | **Cermin Retak** | Langka | Bola api memantul dari dinding 2 kali (bounce) |
+| 4 | **Mata Ngengat** | Langka | Bola api berbelok perlahan ke musuh terang terdekat (homing) |
+| 5 | **Sumbu Panjang** | Biasa | Jangkauan +30%, cahaya bola api lebih lebar |
+| 6 | **Lilin Ganda** | Biasa | Laju tembak +20% |
+| 7 | **Abu Pekat** | Biasa | Durasi Terbakar +2 detik |
+| 8 | **Arang Berat** | Biasa | Bola api +40% lebih besar dan damage +20%, tapi 15% lebih lambat |
+| 9 | **Lentera Tulang** | Biasa | Radius cahaya pemain +25% |
+| 10 | **Jantung Tungku** | Langka | Max HP +2 (satu hati) dan pulih penuh |
+| 11 | **Mahkota Asap** | Biasa | Radius dan durasi Uap +50% |
+| 12 | **Gema Guntur** | Biasa | Ledakan Cahaya: radius +1 tile, terang +1 detik |
+| 13 | **Sayap Jelaga** | Biasa | Cooldown dash −30%. Setiap dash selesai meninggalkan 3 petak api di jalurnya selama 2 detik: 2 damage api per 0,5 detik ke musuh di atasnya, ditambah Terbakar. Petak bercahaya kecil (0,75 tile) dan tidak melukai pemain |
+| 14 | **Rantai Nyala** | Langka | Musuh yang mati saat Terbakar menularkan Terbakarnya ke 1 musuh **terang** terdekat dalam 4 tile (aturan cahaya 2), dengan garis api singkat. Sasaran yang lalu mati ikut menularkan lagi. Musuh panggilan yang runtuh bersama mini boss tidak menularkan |
+| 15 | **Tengkorak Pijar** | Langka | Satu tengkorak mengorbit pemain pada jarak 1,5 tile, satu putaran per 2 detik. Sentuhan memberi 3 damage api (tanpa Terbakar) dengan jeda 0,5 detik per musuh. Cahayanya radius 1 tile, jadi musuh yang disentuh ikut terang. Tidak menahan tembakan musuh |
+
+**Kelangkaan** (M4b-2a, 10 Des 2026): relic Biasa dan Langka diundi dengan bobot 3 : 1 di semua tempat relic muncul (ruang harta, peti, hadiah Mimik), memakai stream yang sama seperti sebelumnya. Kartu relic Langka bertuliskan "RELIC · RARE". Relic 13–15 dibuat sebagai prefab perilaku yang dipasang ke pemain saat diambil (`RelicDefinition.behaviour`), jadi relic berperilaku baru cukup berupa prefab baru tanpa mengubah kode pemain. Angka relic 13–15 keputusan Claude, disetel saat playtest.
 
 Relic bertumpuk: dua relic split menambah jumlah proyektil. Ikon relic tampil di HUD. *Jika waktu cukup:* relic terkutuk dari Shrine (contohnya **Lidah Kegelapan**: damage +50% tapi radius cahaya −40%), dan total 30 relic.
 
@@ -233,7 +235,14 @@ Untuk sekarang hanya jalur **api** dan **cahaya** (keputusan user 10 Des 2026). 
 | **Sorot Tersingkap** | Cahaya | Musuh terang menerima damage +5% tambahan |
 | **Lidah Terang** | Cahaya | Cahaya bola api +20% |
 
-**Kalau sempat (M4b-2):** Uap Mendidih (damage Uap +50%), Kilat Mentari (damage Ledakan Cahaya +50%), Langkah Ringan (kecepatan gerak +10%), Nyala Hidup (pulihkan 2 HP), serta relic dan pintu yang semula ada di baris M4b roadmap.
+Tambahan M4b-2a (10 Des 2026). Langkah Ringan dan Nyala Hidup hanya 1 tingkat (keputusan Claude: gerak +30% terasa liar, dan pulih 2 HP tiga kali menjadi obat murah):
+
+| Upgrade | Jalur | Efek | Tingkat |
+|---|---|---|---|
+| **Uap Mendidih** | Api | Damage Uap +50% per tingkat | 3 |
+| **Kilat Mentari** | Cahaya | Damage Ledakan Cahaya +50% per tingkat | 3 |
+| **Langkah Ringan** | Api | Kecepatan gerak +10% | 1 |
+| **Nyala Hidup** | Cahaya | Pulihkan 2 HP saat diambil | 1 |
 
 ### 5.4 Status
 - **Terbakar:** damage over time. Musuh yang terbakar memancarkan cahaya redup, jadi ikut terlihat.
@@ -256,7 +265,7 @@ Akibatnya terhadap desain:
 - Relic dan upgrade yang menambah radius cahaya, seperti Lentera Tulang, Sumbu Panjang, dan Cahaya Melebar, kini juga menambah daya serang. Karena itu relic terkutuk Lidah Kegelapan benar-benar menjadi pertukaran yang sulit.
 - Cahaya yang menyempit di lapisan lebih dalam dan di fase 2–3 boss membuat pertarungan lebih sulit, bukan hanya lebih gelap.
 - **Cahaya dari musuh yang Terbakar ikut membuatnya Tersingkap** (keputusan user, 17 Nov 2026). Jadi setelah kena bola api pertama, musuh itu Tersingkap selama Terbakar aktif. Tembakan berikutnya mendapat +25%, dan damage Terbakar sendiri menjadi 1,25/detik. Api memang dirancang "menandai" sasarannya. Kalau di uji seru (bagian 13) damage api terasa terlalu kuat, angka yang disetel adalah damage dasar atau bonus Tersingkap, bukan aturan ini.
-- **Anglo** (M2.5, spec `Docs/specs/2026-11-24-isi-makam-design.md`) adalah sumber cahaya lingkungan. Anglo menyala kalau terkena Bola Api atau Kobaran, lalu menerangi radius 2,5 tile sampai ruangan dimulai ulang. Musuh di dekatnya jadi Tersingkap dan kehilangan bonus kecepatan gelap. Reaksi tidak menyalakan Anglo. Nisan, pilar, dan sarkofagus memotong cahaya seperti dinding.
+- **Anglo** (M2.5, spec `Docs/specs/2026-11-24-isi-makam-design.md`) adalah sumber cahaya lingkungan. Anglo menyala kalau terkena Bola Api atau Kobaran, lalu menerangi radius 2,5 tile sampai ruangan dimulai ulang. Musuh di dekatnya jadi Tersingkap dan kehilangan bonus kecepatan gelap. Reaksi tidak menyalakan Anglo. Pilar dan sarkofagus memotong cahaya seperti dinding; nisan tidak (setengah tinggi, M4b-2a).
 - **Bara** (M3s2, spec `Docs/specs/2026-11-27-efek-skill-design.md`) adalah sumber cahaya aturan kecil di lantai: radius 1,5 tile selama 2–2,5 detik. Bara muncul dari anak panah Busur Arang yang menancap di dinding dan dari kawah Bintang Runtuh, sehingga musuh di dekatnya Tersingkap.
 - **Ruang musuh yang sudah bersih** (3 Des 2026) dihitung terang seluruhnya mulai saat lampu ruangannya penuh, sehingga tampilan dan aturan tetap sama. Lampu kecil obor tampak 1–2 detik lebih dulu tanpa cahaya aturan; saat itu tidak ada musuh hidup. Kutukan Redup dan cahaya pemain yang menyempit tidak memengaruhi lampu ruangan.
 - **Pengecualian aturan 2 untuk Naga Timur** (keputusan user, 27 Nov 2026). Naga tetap mendahulukan musuh yang terang dalam 7 tile, termasuk musuh yang Terbakar. Kalau tidak ada yang terang, naga mengejar musuh terdekat walaupun gelap. Gigitan ke musuh gelap tetap tanpa bonus +25%, jadi menerangi musuh lebih dulu tetap lebih menguntungkan. Naga tidak punya cahaya aturan sendiri.
@@ -386,7 +395,7 @@ Keputusan user, 3 Des 2026 (M4c). Detail lengkap ada di `Docs/specs/2026-12-03-m
 - **Efek heboh yang tetap terbaca (M2.6):** tembakan memberi kilatan moncong dan ekor bara; bola api yang kena memberi semburan bara dan kilatan; Kobaran memberi cincin api tebal, kilatan besar, guncangan sedang, dan percikan ke segala arah. Aturannya: efek visual pemain hilang dalam ±0,4 detik; efek padat tidak lebih besar dari radius serangannya; kilatan cahaya ≤ 0,2 detik tanpa bayangan (bagian 5.5); **mata musuh dan telegraph selalu digambar di atas semua efek pemain** (sorting order 10, efek pemain ≤ 5); jumlah partikel dibatasi.
 - **Efek skill (M3s2):** aturan keterbacaan M2.6 direvisi. Kilatan ≤ 0,2 dtk; efek aksi ≤ 0,4 dtk dengan order ≤ 5; objek hidup (cakram, naga, meteor, anak panah) mengikuti umurnya; **sisa di lantai** (Bara, kawah, lingkar hangus, panah tertancap, asap) boleh sampai 3 dtk asalkan gelap atau redup dan berada di order ≤ 1. Musuh yang Terbakar memakai ikon api kecil di atas kepala. Kobaran kini memakai gelombang kejut putih, cincin lidah api, dan lingkar hangus.
 - **Ruangan terang (3 Des 2026):** setiap ruang musuh punya 4 obor padam di tembok atas (x 4, 9, 20, 25, digeser bila tembok menjorok, tidak di dekat pintu; dua peta yang tembok atasnya menjorok hanya mendapat 2–3). Saat ruangan bersih: jeda 0,6 dtk, bara roh naik dari tempat musuh tumbang lalu terbang melengkung ke obor, berangkat bergiliran tiap 0,25 dtk; obor menyala dengan kilatan kecil dan lidah api 3 frame; setelah obor terakhir, lampu ruangan hangat naik ke intensitas 0,35 dalam 1,2 dtk tanpa bayangan; lalu tulisan dinding kuning hangat bergaris gelap muncul dalam 1 dtk di dekat tembok atas. Total ±3,5 dtk, pintu tetap terbuka saat itu juga, pemain tidak dikunci. *(angka keputusan Claude, disetel saat playtest)*
-- **Penghalang setengah tinggi (M4):** nisan rendah menahan gerak tetapi bisa ditembus tembakan; pilar dan sarkofagus menahan semuanya.
+- **Penghalang setengah tinggi (M4b-2a, 10 Des 2026):** nisan rendah menahan tubuh pemain dan musuh (musuh tetap memutarinya), tetapi **tembakan pemain dan musuh sama-sama menembusnya** (keputusan user), begitu juga cahaya aturan. Bayangan visual nisan tetap ada. Pilar dan sarkofagus menahan semuanya. Teknisnya: nisan ada di layer `LowCover`, yang hanya masuk ke mask gerak dan ruang kosong.
 - **Keterbacaan:** benda yang bisa dipakai punya garis terang 1 piksel di sisi atas dan bentuk lebih gemuk; dekorasi lebih gelap dan rata tanpa garis terang. Tidak ada merah terang selain mata musuh.
 
 ### 7.2 Audio
@@ -666,8 +675,9 @@ Usulan dari sesi M3b (1 Des 2026, belum diputuskan): musuh berperisai atau denga
 | 1.9 | 8 Des 2026 | Peta Lentera: minimap baru (ruang bersih menyala, titik merah posisi karakter yang bergerak di dalam kotak, segel boss redup sejak awal, mini boss tetap kejutan) dan peta penuh selama Tab/View ditahan tanpa jeda |
 | 1.10 | 9 Des 2026 | Peta Lentera tanpa latar: pelat minimap dan penggelap peta penuh dihapus, kotak berlubang bertepi gelap 1 px |
 | 1.12 | 10 Des 2026 | M4b-1 Progres pemain: XP langsung dari musuh dengan percikan ke HUD (tanpa orb), level maks. 10, poin upgrade yang disimpan dan dipakai kapan saja lewat popup C/Y tanpa menghentikan dunia, 6 upgrade api dan cahaya bertingkat 3, bar XP dan petunjuk poin, SFX level-up sintesis; Uap Mendidih, Kilat Mentari, Langkah Ringan, Nyala Hidup dipindah ke M4b-2 |
+| 1.13 | 10 Des 2026 | M4b-2a: upgrade Uap Mendidih, Kilat Mentari, Langkah Ringan, Nyala Hidup; relic Sayap Jelaga, Rantai Nyala, Tengkorak Pijar sebagai prefab perilaku (15 relic lengkap); kelangkaan relic Biasa : Langka = 3 : 1; nisan setengah tinggi ditembus tembakan dan cahaya. Pintu dan kesulitan per lantai dipindah ke M4b-2b |
 | 1.11 | 10 Des 2026 | HUD Relikui Makam: font piksel Batu dan Lilin, kartu ruangan, WAVE dengan tengkorak, CLEARED dengan lilin, HUD memudar saat tertutup, semua teks layar berbahasa Inggris (tabel nama di 8.1a) |
-**Kredit aset:** semua sprite dibuat sendiri lewat script Python. Font piksel **Batu** dan **Lilin** juga dibuat sendiri (`ArtSource/scripts/make_fonts.py`), tanpa font pihak ketiga. Sejak 25 Nov 2026 sprite baru (petunjuk Anglo, musuh M3a dan M3b, Kristal Es, serpih es, Tiang Petir, peti Mimik, Ledakan Cahaya, kilatan, efek mati, ikon dan efek skill senjata M3s dan M3s2) digambar lewat kode dengan skill codeart2d dari [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (MIT), tanpa model gambar; spesifikasinya di `ArtSource/codeart/`. SFX memakai paket berikut, semuanya berlisensi CC0 (domain publik, dicek di halaman OpenGameArt dan Freesound 29 Nov 2026), dipotong dan dicampur lewat `ArtSource/scripts/make_sfx_cc0.py` dan `make_sfx_skills.py`. SFX ambil pickup (denting hati, bunyi pasang skill, jingle relic; 3 Des 2026) disintesis murni lewat `ArtSource/scripts/make_sfx_pickup.py` tanpa bahan luar. SFX level-up, ambil upgrade, dan "tidak bisa" (M4b-1, 10 Des 2026) juga disintesis murni lewat `ArtSource/scripts/make_sfx_progress.py`. Sprite dan SFX mini boss M4c (3 Des 2026) juga dibuat sendiri: sprite lewat `ArtSource/scripts/codeart_m4c.py` (codeart2d), SFX-nya sejak 6 Des 2026 dipotong dari rekaman CC0 di tabel ini lewat `ArtSource/scripts/make_sfx_miniboss_cc0.py` (versi sintesis ditolak saat playtest karena terdengar buatan); hanya gemuruh banner dan muatan seruduk lama yang masih sintesis (`make_sfx_miniboss.py`). Paket 7 Assorted Sound Effects (Joth) sudah diunduh tetapi belum dipakai:
+**Kredit aset:** semua sprite dibuat sendiri lewat script Python. Font piksel **Batu** dan **Lilin** juga dibuat sendiri (`ArtSource/scripts/make_fonts.py`), tanpa font pihak ketiga. Sejak 25 Nov 2026 sprite baru (petunjuk Anglo, musuh M3a dan M3b, Kristal Es, serpih es, Tiang Petir, peti Mimik, Ledakan Cahaya, kilatan, efek mati, ikon dan efek skill senjata M3s dan M3s2) digambar lewat kode dengan skill codeart2d dari [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (MIT), tanpa model gambar; spesifikasinya di `ArtSource/codeart/`. SFX memakai paket berikut, semuanya berlisensi CC0 (domain publik, dicek di halaman OpenGameArt dan Freesound 29 Nov 2026), dipotong dan dicampur lewat `ArtSource/scripts/make_sfx_cc0.py` dan `make_sfx_skills.py`. SFX ambil pickup (denting hati, bunyi pasang skill, jingle relic; 3 Des 2026) disintesis murni lewat `ArtSource/scripts/make_sfx_pickup.py` tanpa bahan luar. SFX level-up, ambil upgrade, dan "tidak bisa" (M4b-1, 10 Des 2026) juga disintesis murni lewat `ArtSource/scripts/make_sfx_progress.py`. Sprite petak api dan Tengkorak Pijar (M4b-2a) dibuat lewat `ArtSource/scripts/make_relic_m4b2.py`. Sprite dan SFX mini boss M4c (3 Des 2026) juga dibuat sendiri: sprite lewat `ArtSource/scripts/codeart_m4c.py` (codeart2d), SFX-nya sejak 6 Des 2026 dipotong dari rekaman CC0 di tabel ini lewat `ArtSource/scripts/make_sfx_miniboss_cc0.py` (versi sintesis ditolak saat playtest karena terdengar buatan); hanya gemuruh banner dan muatan seruduk lama yang masih sintesis (`make_sfx_miniboss.py`). Paket 7 Assorted Sound Effects (Joth) sudah diunduh tetapi belum dipakai:
 
 | Paket | Pembuat | Lisensi | Dipakai untuk |
 |---|---|---|---|
