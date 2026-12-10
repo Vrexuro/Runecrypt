@@ -42,7 +42,7 @@ namespace Runecrypt.EditorTools
             {
                 brazier = BuildBrazier(), heart = heart, urn = BuildUrn(heart),
                 torch = BuildWallTorch(), ember = BuildEmberSpirit(),
-                tombstone = BuildCover("Tombstone", "tombstone", new Vector2(0.75f, 0.8f), new Vector2(0f, -0.05f)),
+                tombstone = BuildCover("Tombstone", "tombstone", new Vector2(0.75f, 0.8f), new Vector2(0f, -0.05f), "LowCover"), // M4b-2a: setengah tinggi
                 sarcophagus = BuildCover("Sarcophagus", "sarcophagus", new Vector2(1.85f, 0.8f), new Vector2(0f, -0.05f)),
                 pillarSprite = Sprite("pillar"),
             };
@@ -253,9 +253,9 @@ namespace Runecrypt.EditorTools
 
         // Tempat berlindung (spec §5.4): seperti dinding — menahan gerak dan tembakan, dan memotong cahaya di layar
         // (ShadowCaster2D) maupun di aturan (raycast LightFieldHost membaca layer Walls).
-        static GameObject BuildCover(string name, string sprite, Vector2 size, Vector2 offset)
+        static GameObject BuildCover(string name, string sprite, Vector2 size, Vector2 offset, string layer = "Walls")
         {
-            var go = new GameObject(name) { layer = LayerMask.NameToLayer("Walls") };
+            var go = new GameObject(name) { layer = LayerMask.NameToLayer(layer) };
             go.AddComponent<SpriteRenderer>().sprite = Sprite(sprite);
             var box = go.AddComponent<BoxCollider2D>();
             box.size = size;

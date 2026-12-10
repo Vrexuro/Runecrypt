@@ -30,7 +30,7 @@ namespace Runecrypt.Game
             if (bolt == null) bolt = GetComponentInChildren<LightningBolt>();
             var circle = GetComponent<CircleCollider2D>();
             if (circle != null) bodyRadius = circle.radius * Mathf.Abs(transform.lossyScale.x);
-            blockMask = LayerMask.GetMask("Walls", "Props");
+            blockMask = LayerMask.GetMask("Walls", "Props", "LowCover");
             cycle = new BlinkCycle(drift, telegraph, strike, recover);
             cycle.Reset(Time.time);
         }

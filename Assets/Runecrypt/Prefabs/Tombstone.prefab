@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2662045694898435353}
   - component: {fileID: 3148936420200884875}
   - component: {fileID: 2693422404362875744}
-  m_Layer: 8
+  m_Layer: 15
   m_Name: Tombstone
   m_TagString: Untagged
   m_Icon: {fileID: 0}

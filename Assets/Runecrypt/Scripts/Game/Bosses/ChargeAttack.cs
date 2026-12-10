@@ -48,7 +48,7 @@ namespace Runecrypt.Game
         protected override void Awake()
         {
             base.Awake();
-            blockMask = LayerMask.GetMask("Walls", "Props");
+            blockMask = LayerMask.GetMask("Walls", "Props", "LowCover");
             var circle = GetComponent<CircleCollider2D>();
             if (circle != null) castRadius = circle.radius * Mathf.Abs(transform.lossyScale.x);
             ShowLane(false);

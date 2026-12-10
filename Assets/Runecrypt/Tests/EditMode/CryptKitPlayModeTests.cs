@@ -428,23 +428,46 @@ namespace Runecrypt.Tests
         }
 
         // ---------- Task 6: Nisan dan Sarkofagus ----------
+        // M4b-2a (spec §7): nisan setengah tinggi. Tembakan pemain dan musuh menembusnya, cahaya juga;
+        // tubuh pemain dan musuh tetap tertahan.
         [UnityTest]
-        public IEnumerator Tombstone_StopsFireball()
+        public IEnumerator Tombstone_FireballPassesToEnemyBehind()
         {
             yield return new EnterPlayMode();
-            Spawn<Transform>("Tombstone", new Vector2(X + 3f, 0f));
+            Spawn<Transform>("Tombstone", new Vector2(X + 2f, 0f));
+            var enemy = ProjectilePlayModeTests.MakeEnemy(new Vector2(X + 4f, 0f), 100f);
             yield return ProjectilePlayModeTests.Steps(2);
-            var fb = ProjectilePlayModeTests.MakeFireball(new Vector2(X, 0f));
-            fb.Launch(Vector2.right);
-            yield return ProjectilePlayModeTests.Steps(30);
-            bool stopped = fb == null;
+            ProjectilePlayModeTests.MakeFireball(new Vector2(X, 0f)).Launch(Vector2.right);
+            yield return ProjectilePlayModeTests.Steps(40);
+            float hp = enemy.CurrentHp;
             yield return new ExitPlayMode();
-            Assert.IsTrue(stopped, "Bola Api berhenti di nisan, tidak terbang sampai jangkauan habis");
+            Assert.Less(hp, 100f, "bola api melewati nisan dan mengenai musuh");
         }
 
-        // Nisan di layer Walls juga menghalangi aturan cahaya (raycast LightFieldHost).
         [UnityTest]
-        public IEnumerator Tombstone_BlocksLightRule()
+        public IEnumerator Tombstone_EnemyShotPassesToPlayer()
+        {
+            yield return new EnterPlayMode();
+            Spawn<Transform>("Tombstone", new Vector2(X + 2f, 0f));
+            var player = MakePlayer(new Vector2(X + 4f, 0f));
+            float before = player.Health.Current;
+            var go = new GameObject("Shot");
+            go.transform.position = new Vector2(X, 0f);
+            go.AddComponent<Rigidbody2D>().gravityScale = 0f;
+            var col = go.AddComponent<CircleCollider2D>();
+            col.isTrigger = true;
+            col.radius = 0.15f;
+            var shot = go.AddComponent<EnemyShot>();
+            yield return ProjectilePlayModeTests.Steps(2);
+            shot.Launch(Vector2.right);
+            yield return ProjectilePlayModeTests.Steps(60);
+            float after = player.Health.Current;
+            yield return new ExitPlayMode();
+            Assert.Less(after, before, "serpih musuh melewati nisan dan mengenai pemain");
+        }
+
+        [UnityTest]
+        public IEnumerator Tombstone_LightPasses()
         {
             yield return new EnterPlayMode();
             var hostGo = new GameObject("LightFieldHost");
@@ -461,11 +484,20 @@ namespace Runecrypt.Tests
             yield return ProjectilePlayModeTests.Steps(2);
             Physics2D.SyncTransforms();
             bool behind = LightFieldHost.Field.IsLit(new Vector2(X + 2.5f, 0f));
-            bool beside = LightFieldHost.Field.IsLit(new Vector2(X, 2.5f));
             Object.Destroy(lamp);
             yield return new ExitPlayMode();
-            Assert.IsFalse(behind, "titik di balik nisan gelap");
-            Assert.IsTrue(beside, "titik pada jarak sama tanpa penghalang terang");
+            Assert.IsTrue(behind, "cahaya melewati nisan setengah tinggi");
+        }
+
+        [Test]
+        public void Tombstone_OnLowCover_BlocksBodies()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "Tombstone.prefab");
+            int low = LayerMask.NameToLayer("LowCover");
+            Assert.GreaterOrEqual(low, 0, "layer LowCover ada");
+            Assert.AreEqual(low, prefab.layer);
+            Assert.IsFalse(Physics2D.GetIgnoreLayerCollision(low, LayerMask.NameToLayer("Player")), "pemain tertahan");
+            Assert.IsFalse(Physics2D.GetIgnoreLayerCollision(low, LayerMask.NameToLayer("Enemies")), "musuh tertahan");
         }
 
         // M2.6 Review Focus 4: kilatan efek terlihat terang tetapi tidak membuat musuh Tersingkap.

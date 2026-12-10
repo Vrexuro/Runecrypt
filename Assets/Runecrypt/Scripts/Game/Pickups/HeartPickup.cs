@@ -32,7 +32,7 @@ namespace Runecrypt.Game
         void Awake()
         {
             wallMask = LayerMask.GetMask("Walls");
-            blockMask = LayerMask.GetMask("Walls", "Props");
+            blockMask = LayerMask.GetMask("Walls", "Props", "LowCover");
         }
 
         // offset: arah lontaran dikali jaraknya (dipilih dan dipendekkan dari dinding oleh pelempar).

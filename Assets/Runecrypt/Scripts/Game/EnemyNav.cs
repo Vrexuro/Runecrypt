@@ -52,7 +52,7 @@ namespace Runecrypt.Game
                 if (!hasFilter)
                 {
                     filter = new ContactFilter2D { useTriggers = false };
-                    filter.SetLayerMask(LayerMask.GetMask("Walls", "Props"));
+                    filter.SetLayerMask(LayerMask.GetMask("Walls", "Props", "LowCover"));
                     hasFilter = true;
                 }
                 return filter;

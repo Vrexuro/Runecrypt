@@ -77,7 +77,7 @@ namespace Runecrypt.Game
             float angle = random() * Mathf.PI * 2f;
             float dist = Mathf.Lerp(minThrow, maxThrow, random());
             var dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-            var hit = Physics2D.Raycast(pos, dir, dist + wallGap, LayerMask.GetMask("Walls", "Props"));
+            var hit = Physics2D.Raycast(pos, dir, dist + wallGap, LayerMask.GetMask("Walls", "Props", "LowCover"));
             if (hit.collider != null) dist = Mathf.Max(0f, hit.distance - wallGap);
             // Anak dari induk guci (ruangan), supaya ikut nonaktif dan tetap ada saat pemain kembali (spec §5.8).
             Instantiate(heartPrefab, pos, Quaternion.identity, transform.parent).Launch(pos, dir * dist);

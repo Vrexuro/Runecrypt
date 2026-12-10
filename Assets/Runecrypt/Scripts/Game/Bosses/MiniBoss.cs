@@ -88,7 +88,7 @@ namespace Runecrypt.Game
                 {
                     float a = (offset + 360f * ((i * 3) % Directions) / Directions) * Mathf.Deg2Rad;
                     var pos = at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (radius + ring);
-                    if (Physics2D.OverlapCircle(pos, ClearRadius, LayerMask.GetMask("Walls", "Props")) != null) continue;
+                    if (Physics2D.OverlapCircle(pos, ClearRadius, LayerMask.GetMask("Walls", "Props", "LowCover")) != null) continue;
                     if (player != null && Vector2.Distance(pos, player.transform.position) < PlayerGap) continue;
                     var s = Instantiate(prefab, pos, Quaternion.identity, transform.parent);
                     s.gameObject.SetActive(true);
