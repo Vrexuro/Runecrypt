@@ -138,8 +138,11 @@ namespace Runecrypt.Game
                 var b = Instantiate(r.behaviour, transform);
                 b.transform.localPosition = Vector3.zero;
                 b.SetActive(true);
+                relicBehaviours.Add(b);
             }
         }
+
+        readonly List<GameObject> relicBehaviours = new List<GameObject>(); // dimatikan saat pemain mati
 
         void ApplyHeal(ModifierDefinition m)
         {
@@ -267,7 +270,8 @@ namespace Runecrypt.Game
             if (dashing && Time.time >= dashUntil)
             {
                 dashing = false;
-                Dashed?.Invoke(dashStart, body.position);
+                // Dipindah lewat pintu di tengah dash: jalurnya melintasi dua ruangan, jadi tidak dikirim.
+                if ((body.position - dashStart).magnitude <= dashDistance + 0.1f) Dashed?.Invoke(dashStart, body.position);
             }
             body.linearVelocity = InPose ? Vector2.zero : Time.time < dashUntil
                 ? dashVelocity
@@ -435,6 +439,7 @@ namespace Runecrypt.Game
             for (int i = 0; i < SkillLoadout.Slots; i++) CancelHeld(i, Time.time);
             if (bodySprite != null) SetBodyAlpha(1f); // Update berhenti setelah ini; jangan tertinggal transparan
             body.linearVelocity = Vector2.zero;
+            foreach (var b in relicBehaviours) if (b != null) b.SetActive(false); // tengkorak tidak bertarung untuk mayat
             enabled = false;
             Died?.Invoke();
         }

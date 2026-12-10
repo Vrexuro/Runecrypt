@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Runecrypt.Core;
 using UnityEngine;
 
@@ -11,6 +12,8 @@ namespace Runecrypt.Game
         const float BaseBurnDuration = 2f, BaseBurnPerTick = 1f; // sama dengan Fireball.Defaults
 
         internal int Hits { get; private set; }
+        // Salinan Enemy.Active: satu pukulan (reaksi, mini boss runtuh) bisa menghapus beberapa musuh sekaligus.
+        static readonly List<Enemy> snapshot = new List<Enemy>();
         float endTime, nextTick;
 
         void OnEnable()
@@ -38,10 +41,10 @@ namespace Runecrypt.Game
             float burnPerTick = stats != null ? stats.Get(Stat.BurnDamage, BaseBurnPerTick) : BaseBurnPerTick;
             // Musuh dianggap berjari-jari 0,4 tile, seperti Tengkorak Pijar.
             float reachSq = (radius + 0.4f) * (radius + 0.4f);
-            var enemies = Enemy.Active;
-            for (int i = enemies.Count - 1; i >= 0; i--) // mundur: musuh yang mati keluar dari daftar
+            snapshot.Clear();
+            snapshot.AddRange(Enemy.Active);
+            foreach (var e in snapshot)
             {
-                var e = enemies[i];
                 if (e == null || e.CurrentHp <= 0f || ((Vector2)e.transform.position - pos).sqrMagnitude > reachSq) continue;
                 Hits++;
                 e.TakeHit(new HitInfo(damage, Element.Fire, true, pos, burnDuration, burnPerTick));

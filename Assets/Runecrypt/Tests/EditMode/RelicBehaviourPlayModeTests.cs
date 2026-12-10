@@ -323,5 +323,86 @@ namespace Runecrypt.Tests
             Assert.AreEqual(3, live);
             Assert.IsTrue(between, "petak di antara titik awal dan akhir dash");
         }
+
+        // ---------- Review akhir ----------
+        static OrbitSkull StillSkull(PlayerController player)
+        {
+            var go = new GameObject("OrbitSkull");
+            go.SetActive(false);
+            var skull = go.AddComponent<OrbitSkull>();
+            var so = new UnityEditor.SerializedObject(skull);
+            so.FindProperty("period").floatValue = 10000f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return skull;
+        }
+
+        // C1: tengkorak membunuh musuh (Enemy.Active berubah) saat masih menelusuri daftar.
+        [UnityTest]
+        public IEnumerator OrbitSkull_KillingHit_WithSecondEnemy_NoException()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 0f));
+            var a = E(new Vector2(X + 1.5f, 0f), hp: 1f);
+            var b = E(new Vector2(X + 1.5f, 0.1f), hp: 1f);
+            var skull = StillSkull(player);
+            skull.transform.SetParent(player.transform, false);
+            skull.gameObject.SetActive(true);
+            yield return Wait(0.3f);
+            bool bothDead = a.CurrentHp <= 0f && b.CurrentHp <= 0f;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(bothDead, "kedua musuh kena dalam satu frame tanpa exception");
+        }
+
+        // I1: satu pukulan petak api menghapus beberapa musuh dari Enemy.Active sekaligus.
+        [UnityTest]
+        public IEnumerator FirePatch_HitRemovesSeveralEnemies_NoException()
+        {
+            yield return new EnterPlayMode();
+            var a = E(new Vector2(X, 0f), hp: 50f);
+            var b = E(new Vector2(X, 0.1f), hp: 1f);
+            System.Action<Enemy> collapse = e => { if (e == b && a.CurrentHp > 0f) a.TakeHit(new HitInfo(999f, Element.None, false, new Vector2(X - 1f, 0f))); };
+            Enemy.AnyDied += collapse;
+            yield return Settle();
+            Patch(new Vector2(X, 0f));
+            yield return Wait(0.2f);
+            Enemy.AnyDied -= collapse;
+            bool bothDead = a.CurrentHp <= 0f && b.CurrentHp <= 0f;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(bothDead);
+        }
+
+        // I2: setelah pemain mati, perilaku relic berhenti.
+        [UnityTest]
+        public IEnumerator RelicBehaviour_StopsWhenPlayerDies()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 0f));
+            var template = StillSkull(player);
+            player.AddRelic(RelicWith(template.gameObject));
+            player.Health.TakeDamage(999f);
+            var enemy = E(new Vector2(X + 1.5f, 0f));
+            yield return Wait(0.6f);
+            float hp = enemy.CurrentHp;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(100f, hp, 1e-4f, "tengkorak tidak melukai setelah pemain mati");
+        }
+
+        // M1: dash yang terputus pindah ruangan (pemain dipindah lewat pintu) tidak mengirim jalur dash.
+        [UnityTest]
+        public IEnumerator Dash_TeleportedMidDash_DoesNotRaiseDashed()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 0f));
+            int count = 0;
+            player.Dashed += (s, e) => count++;
+            yield return new WaitForFixedUpdate();
+            player.StartDash(Vector2.right);
+            yield return new WaitForFixedUpdate();
+            player.GetComponent<Rigidbody2D>().position = new Vector2(X + 40f, 0f);
+            player.transform.position = new Vector2(X + 40f, 0f);
+            yield return Wait(0.6f);
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0, count);
+        }
     }
 }

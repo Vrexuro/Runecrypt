@@ -15,6 +15,8 @@ namespace Runecrypt.Game
 
         // shortcut: musuh mati tidak dihapus dari kamus; dikosongkan tiap 64 entri, cukup untuk ±150 musuh per lantai.
         readonly Dictionary<Enemy, float> nextHit = new Dictionary<Enemy, float>();
+        // Salinan Enemy.Active: pukulan yang membunuh (atau reaksinya) mengubah daftar aslinya.
+        readonly List<Enemy> snapshot = new List<Enemy>();
         float startTime;
 
         void OnEnable() => startTime = Time.time;
@@ -29,7 +31,9 @@ namespace Runecrypt.Game
 
             float now = Time.time;
             if (nextHit.Count > 64) nextHit.Clear();
-            foreach (var e in Enemy.Active)
+            snapshot.Clear();
+            snapshot.AddRange(Enemy.Active);
+            foreach (var e in snapshot)
             {
                 if (e == null || e.CurrentHp <= 0f) continue;
                 if (nextHit.TryGetValue(e, out float t) && now < t) continue;
