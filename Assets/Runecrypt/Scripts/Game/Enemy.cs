@@ -32,6 +32,14 @@ namespace Runecrypt.Game
         // Kecepatan terbesar yang mungkin (di gelap +20%): batas jujur untuk telegraph jarak tempuh.
         public float TopSpeed => definition.moveSpeed * lightRules.SpeedMultiplier(false);
         public float CurrentHp => health.Current;
+        // Masih benar di dalam AnyDied untuk tick Terbakar yang membunuh (dipakai Rantai Nyala, spec M4b-2a §5).
+        public bool IsBurning => burn.IsActive(Time.time);
+        public float BurnDuration => burn.Duration;
+        public float BurnDamagePerTick => burn.DamagePerTick;
+        public void ApplyBurn(float duration, float damagePerTick)
+        {
+            if (!health.IsDead) burn.Apply(Time.time, duration, damagePerTick);
+        }
         public float HpRatio => health.Current / health.Max;
         // Kebal sementara (intro dan pergantian fase mini boss, spec M4c §5.2).
         public bool IsInvulnerable => Time.time < invulnerableUntil;

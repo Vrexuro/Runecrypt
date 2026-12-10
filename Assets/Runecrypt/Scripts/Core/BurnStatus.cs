@@ -18,6 +18,8 @@ namespace Runecrypt.Core
         }
 
         public bool IsActive(float now) => now <= end + Epsilon;
+        public float Duration => duration;           // apply terakhir (Rantai Nyala menularkan nilai ini)
+        public float DamagePerTick => damagePerTick;
 
         public void Apply(float now) => Apply(now, duration, damagePerTick);
 

@@ -70,5 +70,135 @@ namespace Runecrypt.Tests
             Assert.AreEqual(X, start.x, 0.05f);
             Assert.Greater(end.x, start.x + 1f);
         }
+
+        // ---------- Task 4: Rantai Nyala ----------
+        static Enemy E(Vector2 pos, float hp = 100f) => ProgressionPlayModeTests.MakeEnemy(pos, ProgressionPlayModeTests.Def(hp, 0));
+
+        static void Lamp(Vector2 pos, float radius) =>
+            new GameObject("Lamp") { transform = { position = pos } }.AddComponent<LightSourceBehaviour>().Radius = radius;
+
+        static void Chain() => new GameObject("BurnChain").AddComponent<BurnChain>();
+
+        static void Kill(Enemy e) => e.TakeHit(new HitInfo(999f, Element.None, false, (Vector2)e.transform.position + Vector2.left));
+
+        static IEnumerator Settle()
+        {
+            yield return null;
+            Physics2D.SyncTransforms();
+        }
+
+        [UnityTest]
+        public IEnumerator BurnChain_BurningDeathSpreadsToNearestLit()
+        {
+            yield return new EnterPlayMode();
+            Lamp(new Vector2(X, 0f), 6f);
+            Chain();
+            var a = E(new Vector2(X + 1f, 0f));
+            var near = E(new Vector2(X + 3f, 0f));
+            var far = E(new Vector2(X + 4.5f, 0f));
+            yield return Settle();
+            a.ApplyBurn(3f, 1f);
+            Kill(a);
+            bool nearBurns = near.IsBurning, farBurns = far.IsBurning;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(nearBurns, "musuh terang terdekat tertular");
+            Assert.IsFalse(farBurns, "hanya satu sasaran");
+        }
+
+        [UnityTest]
+        public IEnumerator BurnChain_UnlitEnemyNotChosen()
+        {
+            yield return new EnterPlayMode();
+            Lamp(new Vector2(X, 0f), 1.5f);
+            Chain();
+            var a = E(new Vector2(X + 1f, 0f));
+            var dark = E(new Vector2(X + 3.5f, 0f));
+            yield return Settle();
+            a.ApplyBurn(3f, 1f);
+            Kill(a);
+            bool burns = dark.IsBurning;
+            yield return new ExitPlayMode();
+            Assert.IsFalse(burns);
+        }
+
+        [UnityTest]
+        public IEnumerator BurnChain_OutOfRangeNotChosen()
+        {
+            yield return new EnterPlayMode();
+            Lamp(new Vector2(X, 0f), 8f);
+            Chain();
+            var a = E(new Vector2(X + 1f, 0f));
+            var b = E(new Vector2(X + 6f, 0f));
+            yield return Settle();
+            a.ApplyBurn(3f, 1f);
+            Kill(a);
+            bool burns = b.IsBurning;
+            yield return new ExitPlayMode();
+            Assert.IsFalse(burns, "5 tile, di luar radius 4");
+        }
+
+        [UnityTest]
+        public IEnumerator BurnChain_NoOtherEnemy_DoesNothing()
+        {
+            yield return new EnterPlayMode();
+            Lamp(new Vector2(X, 0f), 6f);
+            Chain();
+            var a = E(new Vector2(X + 1f, 0f));
+            yield return Settle();
+            a.ApplyBurn(3f, 1f);
+            Kill(a);
+            yield return null;
+            yield return new ExitPlayMode();
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [UnityTest]
+        public IEnumerator BurnChain_NotBurning_DoesNotSpread()
+        {
+            yield return new EnterPlayMode();
+            Lamp(new Vector2(X, 0f), 6f);
+            Chain();
+            var a = E(new Vector2(X + 1f, 0f));
+            var b = E(new Vector2(X + 2f, 0f));
+            yield return Settle();
+            Kill(a);
+            bool burns = b.IsBurning;
+            yield return new ExitPlayMode();
+            Assert.IsFalse(burns);
+        }
+
+        [UnityTest]
+        public IEnumerator BurnChain_CollapsedEnemyDoesNotSpread()
+        {
+            yield return new EnterPlayMode();
+            Lamp(new Vector2(X, 0f), 6f);
+            Chain();
+            var a = E(new Vector2(X + 1f, 0f));
+            var b = E(new Vector2(X + 2f, 0f));
+            yield return Settle();
+            a.ApplyBurn(3f, 1f);
+            a.Collapse();
+            bool burns = b.IsBurning;
+            yield return new ExitPlayMode();
+            Assert.IsFalse(burns);
+        }
+
+        [UnityTest]
+        public IEnumerator BurnChain_KilledByLastBurnTick_StillSpreads()
+        {
+            yield return new EnterPlayMode();
+            Lamp(new Vector2(X, 0f), 6f);
+            Chain();
+            var a = E(new Vector2(X + 1f, 0f), hp: 2f);
+            var b = E(new Vector2(X + 2f, 0f));
+            yield return Settle();
+            a.ApplyBurn(1f, 5f); // satu tick di akhir durasi, dan tick itu membunuh
+            float t0 = Time.time, giveUp = Time.realtimeSinceStartup + 5f;
+            while (a.CurrentHp > 0f && Time.time < t0 + 2f && Time.realtimeSinceStartup < giveUp) yield return null;
+            bool dead = a.CurrentHp <= 0f, burns = b.IsBurning;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(dead, "tick Terbakar membunuh");
+            Assert.IsTrue(burns);
+        }
     }
 }
