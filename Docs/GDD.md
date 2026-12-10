@@ -34,7 +34,7 @@
 
 Ruangan pertama hampir gelap total. Yang terlihat hanya lingkaran cahaya jingga di sekitar sang **Pyromancer** dan tulisan kontrol yang terukir samar di lantai batu. Pemain mengarahkan mouse dan menahan klik kiri. Bola api melesat dan menerangi lorong yang dilewatinya. Di ujung jalurnya, dua titik merah ikut menyala: mata seekor **Pelita Sesat** yang langsung menukik ke arah pemain.
 
-Pintu di belakang tertutup jeruji. Pemain menekan Spasi untuk dash melewati serangan, lalu melihat **Genangan Beku** berkilau biru di sudut ruangan. Satu bola api diarahkan ke sana, dan genangan itu meledak menjadi **Uap** putih panas. Uap melukai musuh di dalamnya dan membuat mereka kehilangan jejak pemain. Ruangan sunyi lagi, jeruji terangkat, dan sebutir orb XP melayang ke arah pemain.
+Pintu di belakang tertutup jeruji. Pemain menekan Spasi untuk dash melewati serangan, lalu melihat **Genangan Beku** berkilau biru di sudut ruangan. Satu bola api diarahkan ke sana, dan genangan itu meledak menjadi **Uap** putih panas. Uap melukai musuh di dalamnya dan membuat mereka kehilangan jejak pemain. Ruangan sunyi lagi, jeruji terangkat, dan percikan bara dari setiap musuh yang tumbang terbang ke bar XP di pojok kiri atas.
 
 Di ruangan-ruangan berikutnya musuh makin beragam. **Tulang Penjaga** berjalan lambat tapi pantang mundur. **Biarawan Beku** menembakkan serpih es dari kejauhan dan meninggalkan genangan es saat mati. **Jubah Guntur** berkedip-kedip penuh muatan listrik. Kalau Jubah Guntur terkena api, ia memicu **Ledakan Cahaya**: seluruh ruangan terang sesaat, dan semua musuh yang bersembunyi terungkap. Di ruang harta, pemain memilih relic seperti **Bara Kembar**, yang membuat setiap bola api terbelah dua. Saat naik level, pemain memilih satu dari tiga peningkatan api.
 
@@ -108,9 +108,9 @@ flowchart TD
     B --> C[3. Ruang Tutorial]
     C --> D{4. Ruangan berikutnya}
     D -->|Ruang musuh| E[5. Pertarungan: pintu terkunci]
-    E -->|Semua musuh mati| F[Hadiah: orb XP / hati]
-    F -->|XP penuh| U[Pilih 1 dari 3 upgrade]
-    U --> D
+    E -->|Musuh mati: XP masuk, level naik = poin| E
+    E -->|Kapan saja, tombol C / Y, dunia tetap berjalan| U[Popup: pilih 1 dari 3 upgrade] --> E
+    E -->|Semua musuh mati| F[Hadiah: hati]
     F --> D
     D -->|Ruang harta| T[Pilih relic] --> D
     D -->|Ruang boss| G[6. Sang Pemadam, 3 fase]
@@ -158,19 +158,19 @@ flowchart TD
 
 | Properti | Bisa berubah karena | Feedback ke pemain |
 |---|---|---|
-| HP | Serangan musuh, Jantung Tungku, upgrade *Nyala Hidup* | Sprite flash putih, layar sedikit berguncang, hati di HUD pecah. Saat HP tinggal 1 hati: detak jantung terdengar dan tepi layar memerah. |
+| HP | Serangan musuh, Jantung Tungku | Sprite flash putih, layar sedikit berguncang, hati di HUD pecah. Saat HP tinggal 1 hati: detak jantung terdengar dan tepi layar memerah. |
 | Damage dan laju tembak | Relic, upgrade | Proyektil membesar atau warnanya makin terang, suara tembakan makin berat |
 | Radius cahaya | Relic, upgrade, kedalaman, boss | Lingkaran cahaya melebar atau menyempit secara halus |
-| XP dan level | Orb XP dari musuh | Bar XP terisi. Saat naik level: kilatan, suara lonceng, dan panel 3 pilihan. |
-| Cooldown Kobaran dan dash | Relic, upgrade | Ikon di HUD terisi, lalu berkedip saat siap |
+| XP dan level (maks. 10) | XP masuk saat musuh mati (Tulang Penjaga 1, Pelita Sesat 1, Biarawan Beku 2, Jubah Guntur 2, Mimik 3, mini boss 10); XP ke level berikutnya 5 + 3 × level | Percikan bara terbang dari musuh ke bar sumbu XP. Saat naik level: bar berkilat, teks LEVEL UP, suara lonceng, dan petunjuk "[C] +n" berkedip di samping label LV. Tidak ada popup otomatis. |
+| Cooldown Kobaran dan dash | Relic, upgrade (cooldown Kobaran paling rendah 50% dari dasar) | Ikon di HUD terisi, lalu berkedip saat siap |
 
 ### 4.3 Player Rewards (power-ups dan pick-ups)
-- **Orb XP:** dijatuhkan musuh dan bergerak sendiri ke pemain.
+- **XP:** masuk langsung saat musuh mati, tanpa orb yang harus dipungut (keputusan user 10 Des 2026, spec `Docs/specs/2026-12-10-m4b-progres-pemain-design.md`). Minion yang runtuh karena mini boss mati tidak memberi XP.
 - **Hati:** kadang jatuh dari musuh, memulihkan 2 HP.
 - **Hati kecil dari Guci Abu** (spec `Docs/specs/2026-12-02-pickup-dan-interaksi-design.md`, cara Nuclear Throne, menggantikan Bara Pemulih 2 Des 2026): peluang 20% + 50% × (HP hilang ÷ HP maksimal), dan setelah 3 guci berturut-turut gagal selama pemain terluka, guci berikutnya pasti menjatuhkan hati *(angka awal Claude, disetel saat playtest)*. Undian dari stream `loot`. Hati 8×8 px (inti putih hangat, tepi jingga, bukan merah) terlempar 0,8–1,2 tile menjauhi guci tanpa menembus dinding, memantul sekali, bisa diambil 0,25 dtk setelah mendarat, lalu ditarik magnet 1,5 tile dan memulihkan 1 HP (setengah hati). **HP penuh:** hati tetap di lantai tanpa batas waktu dan tanpa magnet; disentuh memberi dorongan kecil, bunyi pelan, dan teks "HP penuh". Ruangan yang ditinggal tetap menyimpan hatinya.
 - **Relic dan skill di lantai** tidak terambil dengan sentuhan: saat didekati muncul kartu info, dan diambil dengan tombol Interact (F / X). Lihat bagian 5.6 dan 8.2.
 - **Relic:** sebelum boss hanya didapat di ruang harta (pilih 1 dari 2). Setiap lantai pasti punya 1 ruang harta, dan ruang harta kedua hanya muncul dengan peluang 10% (keputusan user 18 Nov 2026; angka 10% usulan Claude, disetel saat playtest). Jadi dapat 2 relic sebelum boss itu jarang, tapi bisa. Ruang musuh tidak menjatuhkan relic. Daftarnya di bagian 5.2.
-- **Upgrade level-up:** pilih 1 dari 3. Daftarnya di bagian 5.3.
+- **Upgrade level-up:** setiap level memberi 1 poin yang disimpan. Poin dipakai kapan saja lewat popup (C / Y) untuk memilih 1 dari 3 upgrade. Daftarnya di bagian 5.3.
 - **Skill senjata:** pickup berwarna kelangkaan (bagian 5.6). Sejak M4a, relic dan skill hanya ada di ruang harta: dua tumpuan (satu relic, satu skill), ambil satu dan yang lain lenyap. Ruang musuh tidak memberi hadiah. Arena prototipe M1 masih memakai hadiah bergantian per ruangan.
 - **Peti boss:** muncul setelah boss kalah. Isinya diundi: hadiah relic (70%), Mimik (15%), atau kutukan kecil (15%). Detail di bagian 6.4.
 
@@ -219,19 +219,21 @@ Benda reaksi di lingkungan:
 
 Relic bertumpuk: dua relic split menambah jumlah proyektil. Ikon relic tampil di HUD. *Jika waktu cukup:* relic terkutuk dari Shrine (contohnya **Lidah Kegelapan**: damage +50% tapi radius cahaya −40%), dan total 30 relic.
 
-### 5.3 Upgrade Level-up (pilih 1 dari 3)
-XP yang dibutuhkan naik setiap level. Pool awal:
+### 5.3 Upgrade Level-up (M4b-1, pilih 1 dari 3)
+Level maksimal 10. XP ke level berikutnya = 5 + 3 × level (8, 11, 14, …). Setiap level memberi 1 poin. Tombol **Upgrade (C / Y)** membuka popup kecil di bawah layar; **dunia tetap berjalan**, musuh tetap bergerak, dan pemain masih bisa bergerak tetapi tidak menembak selama popup terbuka (keputusan user 10 Des 2026: membuka popup di tengah pertarungan ada risikonya). Tawaran 3 kartu diundi dari stream `upgrade` dan terkunci sampai dipilih, jadi menutup lalu membuka ulang tidak mengganti pilihan. Popup tidak bisa dibuka saat jeda, saat peta penuh terbuka, saat mati, atau tanpa poin (bunyi "tidak bisa").
 
-| Upgrade | Efek |
-|---|---|
-| **Api Membara** | Damage bola api +1 |
-| **Bara Tak Padam** | Terbakar memberi +1 damage/detik |
-| **Napas Tungku** | Cooldown Kobaran −1 detik |
-| **Cahaya Melebar** | Radius cahaya +0,5 tile |
-| **Uap Mendidih** | Damage Uap +50% |
-| **Kilat Mentari** | Damage Ledakan Cahaya +50% |
-| **Langkah Ringan** | Kecepatan gerak +10% |
-| **Nyala Hidup** | Pulihkan 2 HP |
+Untuk sekarang hanya jalur **api** dan **cahaya** (keputusan user 10 Des 2026). Setiap upgrade punya 3 tingkat dan bertumpuk:
+
+| Upgrade | Jalur | Efek per tingkat |
+|---|---|---|
+| **Api Membara** | Api | Damage bola api +10% |
+| **Bara Tak Padam** | Api | Damage Terbakar +25% (berlaku untuk Terbakar baru) |
+| **Napas Tungku** | Api | Cooldown Kobaran −10% (paling rendah 50%) |
+| **Cahaya Melebar** | Cahaya | Radius cahaya pemain +10% |
+| **Sorot Tersingkap** | Cahaya | Musuh terang menerima damage +5% tambahan |
+| **Lidah Terang** | Cahaya | Cahaya bola api +20% |
+
+**Kalau sempat (M4b-2):** Uap Mendidih (damage Uap +50%), Kilat Mentari (damage Ledakan Cahaya +50%), Langkah Ringan (kecepatan gerak +10%), Nyala Hidup (pulihkan 2 HP), serta relic dan pintu yang semula ada di baris M4b roadmap.
 
 ### 5.4 Status
 - **Terbakar:** damage over time. Musuh yang terbakar memancarkan cahaya redup, jadi ikut terlihat.
@@ -411,6 +413,7 @@ SFX sintesis lewat script Python sudah dicoba dan dinilai kurang (17 Nov 2026), 
 | Ambil pickup (Interact) / batal panel | F | X (West) | F |
 | Dash | Spasi | A | Spasi |
 | Jeda / batal panel slot | Esc | Start | Esc |
+| Buka/tutup popup upgrade | C | Y (North) | C |
 | Pilih upgrade/relic | Klik atau tombol 1–3 | D-pad + A | 1–3 |
 
 Uji tata letak terburuk: pemain yang hanya memakai keyboard laptop tanpa mouse tetap bisa bermain penuh dengan cadangan panah.
@@ -483,6 +486,13 @@ Dokumen ini memakai nama Indonesia sebagai nama kerja. Di layar game, semua nama
 | Gelombang 2 dari 3 | Wave II, dengan tiga tengkorak penanda |
 | Ruang bersih | Cleared |
 | lepas Tab untuk menutup | release Tab to close |
+| Api Membara | Searing Fire |
+| Bara Tak Padam | Undying Ember |
+| Napas Tungku | Furnace Breath |
+| Cahaya Melebar | Wider Glow |
+| Sorot Tersingkap | Exposing Light |
+| Lidah Terang | Bright Shot |
+| Pilih upgrade | Choose an upgrade |
 
 ### 8.2 Layar
 - **Layar Judul:** Mulai, Leaderboard, Pengaturan, Keluar. Attract mode setelah 60 detik tanpa input.
@@ -494,7 +504,7 @@ Dokumen ini memakai nama Indonesia sebagai nama kerja. Di layar game, semua nama
 - **Panel pilih slot:** layar meredup, waktu berhenti, judul "Pasang X di slot mana?", dua kolom [Q] dan [E] ([LT]/[LB] di gamepad) berisi ikon dan nama skill terpasang atau "(kosong)", serta keterangan "dijatuhkan ke lantai" bila terisi; bawahnya "[F] atau Esc: batal".
 - **Banner ambil:** nama skill (1,2 dtk) atau nama dan efek relic (2 dtk) di tengah atas di bawah banner gelombang; ikon hati yang terisi berdenyut dengan teks "+1".
 - **HUD lengkap (target):** hati (kiri atas), bar XP dan level (bawah), ikon cooldown Kobaran, dash, dan dua slot skill senjata dengan ikon dan cooldown (kiri bawah; sementara di prototipe berupa teks), deretan ikon relic (atas), minimap ruangan yang sudah dikunjungi (kanan atas), kedalaman dan timer (kanan atas di bawah minimap).
-- **Panel Level-up:** 3 kartu upgrade. Game berhenti sejenak selama memilih.
+- **Popup upgrade (M4b-1):** panel kecil di tengah bawah dengan 3 kartu (jalur FIRE/LIGHT, nama dan tingkat Romawi, efek, 3 titik tingkat) dan sisa poin "(+n)". Game **tidak** berhenti. Di HUD, bar sumbu XP 48×3 px ada di bawah hati, label "LV n"/"LV MAX" di sampingnya, dan petunjuk "[C] +n" ("[Y] +n" untuk gamepad) berkedip saat ada poin.
 - **Jeda:** Lanjut, Pengaturan, Keluar ke Judul. Seed run ditampilkan kecil di pojok.
 - **Layar Akhir:** statistik run termasuk seed, input nama 3 huruf (bisa dipakai dengan gamepad), lalu leaderboard 10 besar.
 - **Leaderboard:** disimpan lokal per laptop di file JSON (`Application.persistentDataPath`). Tidak memakai jaringan.
@@ -649,8 +659,9 @@ Usulan dari sesi M3b (1 Des 2026, belum diputuskan): musuh berperisai atau denga
 | 1.7 | 3 Des 2026 | Ruangan terang setelah bersih: obor dinding yang dinyalakan roh penjaga, lampu ruangan hangat, ruang bersih dihitung terang, 10 tulisan dinding sang guru (satu per ruang bersih, lapisan dalam tanpa tulisan), tiga SFX sintesis |
 | 1.9 | 8 Des 2026 | Peta Lentera: minimap baru (ruang bersih menyala, titik merah posisi karakter yang bergerak di dalam kotak, segel boss redup sejak awal, mini boss tetap kejutan) dan peta penuh selama Tab/View ditahan tanpa jeda |
 | 1.10 | 9 Des 2026 | Peta Lentera tanpa latar: pelat minimap dan penggelap peta penuh dihapus, kotak berlubang bertepi gelap 1 px |
+| 1.12 | 10 Des 2026 | M4b-1 Progres pemain: XP langsung dari musuh dengan percikan ke HUD (tanpa orb), level maks. 10, poin upgrade yang disimpan dan dipakai kapan saja lewat popup C/Y tanpa menghentikan dunia, 6 upgrade api dan cahaya bertingkat 3, bar XP dan petunjuk poin, SFX level-up sintesis; Uap Mendidih, Kilat Mentari, Langkah Ringan, Nyala Hidup dipindah ke M4b-2 |
 | 1.11 | 10 Des 2026 | HUD Relikui Makam: font piksel Batu dan Lilin, kartu ruangan, WAVE dengan tengkorak, CLEARED dengan lilin, HUD memudar saat tertutup, semua teks layar berbahasa Inggris (tabel nama di 8.1a) |
-**Kredit aset:** semua sprite dibuat sendiri lewat script Python. Font piksel **Batu** dan **Lilin** juga dibuat sendiri (`ArtSource/scripts/make_fonts.py`), tanpa font pihak ketiga. Sejak 25 Nov 2026 sprite baru (petunjuk Anglo, musuh M3a dan M3b, Kristal Es, serpih es, Tiang Petir, peti Mimik, Ledakan Cahaya, kilatan, efek mati, ikon dan efek skill senjata M3s dan M3s2) digambar lewat kode dengan skill codeart2d dari [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (MIT), tanpa model gambar; spesifikasinya di `ArtSource/codeart/`. SFX memakai paket berikut, semuanya berlisensi CC0 (domain publik, dicek di halaman OpenGameArt dan Freesound 29 Nov 2026), dipotong dan dicampur lewat `ArtSource/scripts/make_sfx_cc0.py` dan `make_sfx_skills.py`. SFX ambil pickup (denting hati, bunyi pasang skill, jingle relic; 3 Des 2026) disintesis murni lewat `ArtSource/scripts/make_sfx_pickup.py` tanpa bahan luar. Sprite dan SFX mini boss M4c (3 Des 2026) juga dibuat sendiri: sprite lewat `ArtSource/scripts/codeart_m4c.py` (codeart2d), SFX-nya sejak 6 Des 2026 dipotong dari rekaman CC0 di tabel ini lewat `ArtSource/scripts/make_sfx_miniboss_cc0.py` (versi sintesis ditolak saat playtest karena terdengar buatan); hanya gemuruh banner dan muatan seruduk lama yang masih sintesis (`make_sfx_miniboss.py`). Paket 7 Assorted Sound Effects (Joth) sudah diunduh tetapi belum dipakai:
+**Kredit aset:** semua sprite dibuat sendiri lewat script Python. Font piksel **Batu** dan **Lilin** juga dibuat sendiri (`ArtSource/scripts/make_fonts.py`), tanpa font pihak ketiga. Sejak 25 Nov 2026 sprite baru (petunjuk Anglo, musuh M3a dan M3b, Kristal Es, serpih es, Tiang Petir, peti Mimik, Ledakan Cahaya, kilatan, efek mati, ikon dan efek skill senjata M3s dan M3s2) digambar lewat kode dengan skill codeart2d dari [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (MIT), tanpa model gambar; spesifikasinya di `ArtSource/codeart/`. SFX memakai paket berikut, semuanya berlisensi CC0 (domain publik, dicek di halaman OpenGameArt dan Freesound 29 Nov 2026), dipotong dan dicampur lewat `ArtSource/scripts/make_sfx_cc0.py` dan `make_sfx_skills.py`. SFX ambil pickup (denting hati, bunyi pasang skill, jingle relic; 3 Des 2026) disintesis murni lewat `ArtSource/scripts/make_sfx_pickup.py` tanpa bahan luar. SFX level-up, ambil upgrade, dan "tidak bisa" (M4b-1, 10 Des 2026) juga disintesis murni lewat `ArtSource/scripts/make_sfx_progress.py`. Sprite dan SFX mini boss M4c (3 Des 2026) juga dibuat sendiri: sprite lewat `ArtSource/scripts/codeart_m4c.py` (codeart2d), SFX-nya sejak 6 Des 2026 dipotong dari rekaman CC0 di tabel ini lewat `ArtSource/scripts/make_sfx_miniboss_cc0.py` (versi sintesis ditolak saat playtest karena terdengar buatan); hanya gemuruh banner dan muatan seruduk lama yang masih sintesis (`make_sfx_miniboss.py`). Paket 7 Assorted Sound Effects (Joth) sudah diunduh tetapi belum dipakai:
 
 | Paket | Pembuat | Lisensi | Dipakai untuk |
 |---|---|---|---|
