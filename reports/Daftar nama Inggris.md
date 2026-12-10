@@ -111,3 +111,7 @@ Deskripsi relic dan skill (17 buah) saya terjemahkan setelah nama-namanya disetu
 | Cahaya Melebar | Wider Glow | radius cahaya | |
 | Sorot Tersingkap | Exposing Light | bonus ke musuh terang | |
 | Lidah Terang | Bright Shot | cahaya bola api | |
+| Uap Mendidih (M4b-2a) | Boiling Steam | damage Uap | |
+| Kilat Mentari (M4b-2a) | Solar Flash | damage Ledakan Cahaya | |
+| Langkah Ringan (M4b-2a) | Light Step | kecepatan gerak | |
+| Nyala Hidup (M4b-2a) | Living Flame | pulihkan HP | |

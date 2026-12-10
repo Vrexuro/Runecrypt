@@ -71,6 +71,8 @@ namespace Runecrypt.EditorTools
 
         static StatMod M(Stat s, StatOp op, float v) => new StatMod { stat = s, op = op, value = v };
 
+        static readonly HashSet<string> RareRelics = new HashSet<string> { "BaraKembar", "CerminRetak", "MataNgengat", "JantungTungku" };
+
         static RelicDefinition Relic(string file, string name, string desc, bool healFull, params StatMod[] mods)
         {
             var relic = M1ActorBuilder.LoadOrCreate<RelicDefinition>(RelicDir + file + ".asset", r =>
@@ -80,6 +82,7 @@ namespace Runecrypt.EditorTools
                 r.healFull = healFull;
             });
             relic.displayName = name; // teks tampil selalu diperbarui pada aset lama
+            relic.rarity = RareRelics.Contains(file) ? RelicRarity.Rare : RelicRarity.Common; // M4b-2a
             relic.description = desc;
             EditorUtility.SetDirty(relic);
             return relic;

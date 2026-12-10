@@ -409,7 +409,7 @@ namespace Runecrypt.Game
             if (player == null) return;
             RelicPickup relic = null;
             SkillPickup skill = null;
-            var r = relicPickupPrefab != null ? RelicPicker.PickUnowned(relicPool, player.Relics, Run.Random.Stream("relic")) : null;
+            var r = relicPickupPrefab != null ? RelicPicker.PickUnownedWeighted(relicPool, player.Relics, Run.Random.Stream("relic")) : null;
             if (r != null)
             {
                 relic = Instantiate(relicPickupPrefab, inst.CellCenter(TreasureTiles[0]), Quaternion.identity, inst.transform);

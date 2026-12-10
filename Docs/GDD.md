@@ -494,6 +494,10 @@ Dokumen ini memakai nama Indonesia sebagai nama kerja. Di layar game, semua nama
 | Cahaya Melebar | Wider Glow |
 | Sorot Tersingkap | Exposing Light |
 | Lidah Terang | Bright Shot |
+| Uap Mendidih | Boiling Steam |
+| Kilat Mentari | Solar Flash |
+| Langkah Ringan | Light Step |
+| Nyala Hidup | Living Flame |
 | Pilih upgrade | Choose an upgrade |
 
 ### 8.2 Layar

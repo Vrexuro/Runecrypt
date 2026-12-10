@@ -183,7 +183,7 @@ namespace Runecrypt.Game
         void SpawnRelicPickup()
         {
             if (relicPickupPrefab == null || player == null || currentPickup != null) return;
-            var relic = RelicPicker.PickUnowned(relicPool, player.Relics, Run.Random.Stream("relic"));
+            var relic = RelicPicker.PickUnownedWeighted(relicPool, player.Relics, Run.Random.Stream("relic"));
             if (relic == null) return; // semua relic sudah dimiliki
             currentPickup = Instantiate(relicPickupPrefab, pickupPoint, Quaternion.identity);
             currentPickup.Init(relic);

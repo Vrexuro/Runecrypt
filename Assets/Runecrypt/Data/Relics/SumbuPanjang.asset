@@ -24,3 +24,4 @@ MonoBehaviour:
     value: 0.3
   healFull: 0
   heal: 0
+  rarity: 0

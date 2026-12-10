@@ -17,7 +17,7 @@ namespace Runecrypt.Game
             var player = PlayerController.Instance;
             if (player != null && !player.Health.IsDead)
             {
-                var relic = RelicPicker.PickUnowned(relicPool, player.Relics, Run.Random.Stream("chest"));
+                var relic = RelicPicker.PickUnownedWeighted(relicPool, player.Relics, Run.Random.Stream("chest"));
                 if (relic == null) player.Health.Heal(player.Health.Max);
                 else if (pickupPrefab != null)
                 {
