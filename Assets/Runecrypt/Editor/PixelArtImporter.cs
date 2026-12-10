@@ -6,12 +6,23 @@ namespace Runecrypt.EditorTools
     public class PixelArtImporter : AssetPostprocessor
     {
         // Naikkan saat aturan impor berubah supaya Unity mengimpor ulang sprite lama (3: kembali ke mesh Tight setelah garis tepi Tersingkap dihapus).
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4; // 4: atlas font piksel bukan sprite
 
         void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith("Assets/Runecrypt/Art/")) return;
             var ti = (TextureImporter)assetImporter;
+            if (assetPath.StartsWith("Assets/Runecrypt/Art/Fonts/")) // atlas font piksel (spec HUD Inggris §5)
+            {
+                ti.textureType = TextureImporterType.Default;
+                ti.npotScale = TextureImporterNPOTScale.None;
+                ti.filterMode = UnityEngine.FilterMode.Point;
+                ti.textureCompression = TextureImporterCompression.Uncompressed;
+                ti.mipmapEnabled = false;
+                ti.alphaIsTransparency = true;
+                ti.wrapMode = UnityEngine.TextureWrapMode.Clamp;
+                return;
+            }
             ti.textureType = TextureImporterType.Sprite;
             ti.spriteImportMode = SpriteImportMode.Single;
             ti.spritePixelsPerUnit = 16;
