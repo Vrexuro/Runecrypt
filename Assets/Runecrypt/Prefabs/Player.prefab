@@ -429,6 +429,13 @@ MonoBehaviour:
   hitFlash: {fileID: 5265014972649927636}
   lightPulse: {fileID: 5528338922490197941}
   bodySprite: {fileID: 2806336223197629574}
+  upgradePool:
+  - {fileID: 11400000, guid: 465dc7a7408d9c641a019845cc625bbe, type: 2}
+  - {fileID: 11400000, guid: 94dff573b47dce2488259c1f013ee7e1, type: 2}
+  - {fileID: 11400000, guid: 5d67b29d5a09bbf4383a5acc057a1d92, type: 2}
+  - {fileID: 11400000, guid: ea3ded139768b7043b895c31e802c1bf, type: 2}
+  - {fileID: 11400000, guid: ee0c2fddd529cfe47baa796a67b5e8a2, type: 2}
+  - {fileID: 11400000, guid: aa8ede726a64e8d4abde3e016d6b48a5, type: 2}
 --- !u!1 &3943423309391836891
 GameObject:
   m_ObjectHideFlags: 0

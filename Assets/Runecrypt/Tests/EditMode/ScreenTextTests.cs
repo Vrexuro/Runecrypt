@@ -62,6 +62,7 @@ namespace Runecrypt.Tests
                 .Concat(All<RelicDefinition>().Select(d => d.displayName))
                 .Concat(All<SkillDefinition>().Select(d => d.displayName))
                 .Concat(All<MiniBossDefinition>().Select(d => d.displayName))
+                .Concat(All<UpgradeDefinition>().Select(d => d.displayName))
                 .Concat(All<RoomLayoutDefinition>().Select(d => d.title));
             var missing = shown.Where(n => !english.Contains(n)).Distinct().ToList();
             Assert.IsEmpty(missing, string.Join(", ", missing));
@@ -78,7 +79,8 @@ namespace Runecrypt.Tests
             var lilin = All<RelicDefinition>().SelectMany(r => new[] { r.displayName, r.description })
                 .Concat(All<SkillDefinition>().SelectMany(s => new[] { s.displayName, s.description }))
                 .Concat(All<EnemyDefinition>().Select(d => d.displayName))
-                .Concat(All<MiniBossDefinition>().Select(d => d.displayName));
+                .Concat(All<MiniBossDefinition>().Select(d => d.displayName))
+                .Concat(All<UpgradeDefinition>().SelectMany(u => new[] { u.displayName, u.description }));
             var batu = All<RelicDefinition>().Select(r => r.displayName).Concat(All<SkillDefinition>().Select(s => s.displayName))
                 .Concat(All<MiniBossDefinition>().Select(d => d.displayName)).Concat(All<RoomLayoutDefinition>().Select(d => d.title))
                 .Where(t => t != null).Select(t => t.ToUpperInvariant());

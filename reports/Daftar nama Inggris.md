@@ -101,3 +101,13 @@ Tandai kolom **OK?**: ✓ kalau setuju, atau tulis nama penggantinya.
 | lepas Tab untuk menutup | release Tab to close | |
 
 Deskripsi relic dan skill (17 buah) saya terjemahkan setelah nama-namanya disetujui, karena deskripsi menyebut nama-nama ini.
+
+## Upgrade level-up (M4b-1, 10 Des 2026)
+| Indonesia | Usulan Inggris | Catatan | OK? |
+|---|---|---|---|
+| Api Membara | Searing Fire | damage bola api | |
+| Bara Tak Padam | Undying Ember | damage terbakar | |
+| Napas Tungku | Furnace Breath | cooldown Kobaran | |
+| Cahaya Melebar | Wider Glow | radius cahaya | |
+| Sorot Tersingkap | Exposing Light | bonus ke musuh terang | |
+| Lidah Terang | Bright Shot | cahaya bola api | |

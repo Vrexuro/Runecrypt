@@ -31,14 +31,14 @@ namespace Runecrypt.EditorTools
             var pelitaDef = M1ActorBuilder.LoadOrCreate<EnemyDefinition>(DataDir + "PelitaSesat.asset", _ => { });
             pelitaDef.displayName = "Lost Lantern";
             pelitaDef.maxHp = 6f; pelitaDef.moveSpeed = 2.4f; pelitaDef.contactDamage = 1f; pelitaDef.contactInterval = 0.8f;
-            pelitaDef.element = Element.None; pelitaDef.cost = 1;
+            pelitaDef.element = Element.None; pelitaDef.cost = 1; pelitaDef.xp = 1;
             pelitaDef.deathEffect = deathPelita;
             Common(pelitaDef, juice);
 
             var monkDef = M1ActorBuilder.LoadOrCreate<EnemyDefinition>(DataDir + "BiarawanBeku.asset", _ => { });
             monkDef.displayName = "Frostbound Monk";
             monkDef.maxHp = 10f; monkDef.moveSpeed = 1.6f; monkDef.contactDamage = 1f; monkDef.contactInterval = 1f;
-            monkDef.element = Element.Ice; monkDef.cost = 2; monkDef.chargeCooldown = 4f;
+            monkDef.element = Element.Ice; monkDef.cost = 2; monkDef.xp = 2; monkDef.chargeCooldown = 4f;
             monkDef.dropOnDeath = puddle;
             monkDef.deathEffect = deathBiarawan;
             Common(monkDef, juice);

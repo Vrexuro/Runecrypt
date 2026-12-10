@@ -30,7 +30,7 @@ namespace Runecrypt.EditorTools
             var jubahDef = M1ActorBuilder.LoadOrCreate<EnemyDefinition>(DataDir + "Enemies/JubahGuntur.asset", _ => { });
             jubahDef.displayName = "Thunder Shroud";
             jubahDef.maxHp = 16f; jubahDef.moveSpeed = 1.5f; jubahDef.contactDamage = 1f; jubahDef.contactInterval = 1f;
-            jubahDef.element = Element.Lightning; jubahDef.cost = 2; jubahDef.chargeCooldown = 4f;
+            jubahDef.element = Element.Lightning; jubahDef.cost = 2; jubahDef.xp = 2; jubahDef.chargeCooldown = 4f;
             jubahDef.dropOnDeath = null;
             jubahDef.deathEffect = BuildDeathFx("DeathJubah", "jubah_death_", 3);
             Common(jubahDef, juice, null);
@@ -38,7 +38,7 @@ namespace Runecrypt.EditorTools
             var mimicDef = M1ActorBuilder.LoadOrCreate<EnemyDefinition>(DataDir + "Enemies/Mimik.asset", _ => { });
             mimicDef.displayName = "Mimic";
             mimicDef.maxHp = 36f; mimicDef.moveSpeed = 1f; mimicDef.contactDamage = 1f; mimicDef.contactInterval = 0.8f;
-            mimicDef.element = Element.None; mimicDef.cost = 3; // tidak masuk gelombang; biaya hanya untuk kelengkapan data
+            mimicDef.element = Element.None; mimicDef.cost = 3; mimicDef.xp = 3; // tidak masuk gelombang; biaya hanya untuk kelengkapan data
             mimicDef.dropOnDeath = BuildChestReward(m2);
             mimicDef.deathEffect = BuildDeathFx("DeathMimik", "mimik_death_", 3);
             Common(mimicDef, juice, BuildBloodRemains());

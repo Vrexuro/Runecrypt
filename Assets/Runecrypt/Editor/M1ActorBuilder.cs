@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Runecrypt.Core;
@@ -40,6 +41,7 @@ namespace Runecrypt.EditorTools
             });
             tulang.displayName = "Bone Sentry"; // nama tampil ikut diperbarui pada aset lama
             tulang.cost = 1; // M3a: biaya dalam budget gelombang
+            tulang.xp = 1; // M4b-1
 
             // M1.5: profil umpan balik dan prefab efek lebih dulu, karena prefab aktor menunjuknya.
             var juice = M1JuiceBuilder.BuildAssets();
@@ -190,6 +192,7 @@ namespace Runecrypt.EditorTools
             Set(pc, "bodySprite", sr);
             Set(pc, "lightSource", light.GetComponent<LightSourceBehaviour>());
             Set(pc, "blazePrefab", m2.blaze);
+            SetList(pc, "upgradePool", M4bProgressBuilder.BuildUpgrades()); // M4b-1
             return SavePrefab(go, "Player");
         }
 
@@ -316,6 +319,15 @@ namespace Runecrypt.EditorTools
         {
             var so = new SerializedObject(target);
             so.FindProperty(field).objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetList<T>(Object target, string field, List<T> values) where T : Object
+        {
+            var so = new SerializedObject(target);
+            var p = so.FindProperty(field);
+            p.arraySize = values.Count;
+            for (int i = 0; i < values.Count; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

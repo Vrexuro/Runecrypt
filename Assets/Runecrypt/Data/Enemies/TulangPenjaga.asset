@@ -21,6 +21,7 @@ MonoBehaviour:
   chargeCooldown: 4
   dropOnDeath: {fileID: 0}
   cost: 1
+  xp: 1
   ignoresKnockback: 0
   controlCooldown: 0
   hitLit: {fileID: 11400000, guid: f59e5c82c8053a6499c6630040857afe, type: 2}

@@ -253,7 +253,7 @@ namespace Runecrypt.EditorTools
             var d = M1ActorBuilder.LoadOrCreate<EnemyDefinition>(DataDir + "Enemies/" + file + ".asset", _ => { });
             d.displayName = name;
             d.maxHp = hp; d.moveSpeed = speed; d.contactDamage = 1f; d.contactInterval = 1f;
-            d.element = Element.None; d.cost = 0; d.ignoresKnockback = true; d.dropOnDeath = null;
+            d.element = Element.None; d.cost = 0; d.xp = 10; d.ignoresKnockback = true; d.dropOnDeath = null;
             d.hitLit = juiceFrom.Definition.hitLit;
             d.hitDark = juiceFrom.Definition.hitDark;
             d.deathProfile = juiceFrom.Definition.deathProfile;
