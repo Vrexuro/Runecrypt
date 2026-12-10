@@ -6,7 +6,7 @@ namespace Runecrypt.EditorTools
     public class PixelArtImporter : AssetPostprocessor
     {
         // Naikkan saat aturan impor berubah supaya Unity mengimpor ulang sprite lama (3: kembali ke mesh Tight setelah garis tepi Tersingkap dihapus).
-        public override uint GetVersion() => 4; // 4: atlas font piksel bukan sprite
+        public override uint GetVersion() => 5; // 4: atlas font piksel; 5: hud_flourish 9-slice
 
         void OnPreprocessTexture()
         {
@@ -37,6 +37,11 @@ namespace Runecrypt.EditorTools
             {
                 settings.spriteMeshType = UnityEngine.SpriteMeshType.FullRect;
                 settings.spriteBorder = new UnityEngine.Vector4(1f, 1f, 1f, 1f);
+            }
+            if (assetPath.EndsWith("hud_flourish.png")) // garis hias 9-slice: wajik 5 px di kiri dan kanan tetap
+            {
+                settings.spriteMeshType = UnityEngine.SpriteMeshType.FullRect;
+                settings.spriteBorder = new UnityEngine.Vector4(5f, 0f, 5f, 0f);
             }
             ti.SetTextureSettings(settings);
         }

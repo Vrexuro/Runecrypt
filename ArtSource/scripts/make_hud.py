@@ -143,3 +143,71 @@ Image.new("RGBA", (4, 4), (255, 255, 255, 255)).save(OUT / "hud_pixel.png")
 assert all((OUT / f).exists() for f in ("hud_heart_full.png", "hud_slot_frame.png", "hud_pixel.png", "hud_map_chest.png",
                                        "hud_map_skull.png", "hud_map_crown.png", "hud_map_seal_s.png", "hud_map_seal_l.png", "hud_map_frame.png"))
 print("HUD sprites ->", OUT)
+
+# ---------- ornamen Relikui Makam (spec HUD Inggris 2026-12-10 §8) ----------
+ORN = {"k": "#07060B", "b": "#D9D1BD", "d": "#8F8678", "g": "#B9874A", "G": "#FFCC66", "o": "#FF8A3D",
+       "y": "#FFCC66", "r": "#E0474C", "p": "#544280", "m": "#3A2F55", "w": "#2A1A12"}
+
+
+def hexa(h): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+
+
+def grid(rows, pal=ORN, outline=False):
+    """Sprite dari baris karakter. outline=True: konten disisipkan 1 px dan dikelilingi tepi gelap."""
+    pad = 1 if outline else 0
+    img = Image.new("RGBA", (len(rows[0]) + 2 * pad, len(rows) + 2 * pad), (0, 0, 0, 0))
+    px = img.load()
+    filled = {(k + pad, r + pad) for r, row in enumerate(rows) for k, v in enumerate(row) if v in pal}
+    if outline:
+        for (a, b) in filled:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                if (a + dx, b + dy) not in filled: px[a + dx, b + dy] = hexa(pal["k"])
+    for r, row in enumerate(rows):
+        for k, v in enumerate(row):
+            if v in pal: px[k + pad, r + pad] = hexa(pal[v])
+    return img
+
+
+LANTERN_BODY = ["...dddd...", ".bbbbbbbb.", "dddddddddd", "bwwwwwwwwb", "bwwwoowwwb", "bwwoyyowwb", "bwoyyyyowb",
+                "bwoyyyyowb", "bwwoyyowwb", "bwwwoowwwb", "bwwwwwwwwb", "dddddddddd", ".bbbbbbbb.", "..dddddd.."]
+LANTERN_FLICKER = {4: "bwwwwowwwb", 5: "bwwwoyowwb", 6: "bwwoyyyowb"}  # frame 2: api condong
+
+CANDLE_BODY = ["kkkkk"] + ["kbbdk"] * 7 + ["kkkkk"]
+CANDLE_FLAMES = [
+    [".....", ".....", ".....", "..k.."],
+    ["..o..", ".ooo.", ".oyo.", ".oyo."],
+    [".....", "..o..", ".ooo.", ".oyo."],
+]
+
+SKULL_PIP = [".bbb.", "bbbbb", "brbrb", "bbbbb", ".b.b."]
+
+FLOURISH = ["..k.......k..",  # 13x5, 9-slice border kiri/kanan 5: wajik di kedua ujung, garis 1 px di tengah
+            ".kgkkkkkkkgk.",
+            "kgGgggggggGgk",
+            ".kgkkkkkkkgk.",
+            "..k.......k.."]
+
+KEY_DIAMOND = ["....k....", "...kpk...", "..kpppk..", ".kpppppk.", "kpppppppk", ".kpppppk.", "..kpppk..", "...kpk...", "....k...."]
+
+
+def lantern_frame(flicker):
+    rows = list(LANTERN_BODY)
+    if flicker:
+        for i, row in LANTERN_FLICKER.items(): rows[i] = row
+    return grid(rows, outline=True)
+
+
+def skull_pip(lit):
+    pal = dict(ORN)
+    if not lit: pal.update({"b": "#3A2F55", "r": "#07060B"})
+    return grid(SKULL_PIP, pal, outline=True)
+
+
+lantern_frame(False).save(OUT / "hud_lantern_fire_0.png")
+lantern_frame(True).save(OUT / "hud_lantern_fire_1.png")
+grid(["kkkkkk", "kbbbbk", "kbkkkk", "kbk...", "kbk...", "kkk..."]).save(OUT / "hud_bracket.png")
+for i, flame in enumerate(CANDLE_FLAMES): grid(flame + CANDLE_BODY).save(OUT / f"hud_candle_{i}.png")
+skull_pip(True).save(OUT / "hud_skull_pip_0.png")
+skull_pip(False).save(OUT / "hud_skull_pip_1.png")
+grid(FLOURISH).save(OUT / "hud_flourish.png")
+grid(KEY_DIAMOND).save(OUT / "hud_key_diamond.png")

@@ -13,6 +13,8 @@ namespace Runecrypt.Game
     {
         [SerializeField] Sprite heartFull, heartHalf, heartEmpty, slotFrame, pixel;
         [SerializeField] Sprite mapChest, mapSkull, mapCrown, mapSealSmall, mapSealLarge, mapFrame; // Peta Lentera
+        [SerializeField] Sprite[] lantern, candle;                                                 // Relikui Makam (spec HUD Inggris §8)
+        [SerializeField] Sprite bracket, skullLit, skullDim, flourish, keyDiamond;
         [SerializeField] float bannerSeconds = 1.5f, bannerFade = 0.5f;
 
         static readonly Color Gold = Hex("#FFCC66"), Purple = Hex("#544280"), Red = Hex("#E0474C"), Bone = Hex("#D9D1BD");
