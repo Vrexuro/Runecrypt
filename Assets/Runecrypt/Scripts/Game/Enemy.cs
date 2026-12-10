@@ -37,6 +37,7 @@ namespace Runecrypt.Game
         public bool IsInvulnerable => Time.time < invulnerableUntil;
         // Setelah damage diterapkan, termasuk tick bakar (dipakai pelacak fase mini boss).
         public event Action<Enemy> Damaged;
+        internal bool Collapsed { get; private set; }
 
         Rigidbody2D body;
         Health health;
@@ -134,7 +135,8 @@ namespace Runecrypt.Game
                 return;
             }
             bool lit = IsLitNow;
-            float applied = lightRules.ApplyDamage(hit.Damage, lit);
+            var p = PlayerController.Instance;
+            float applied = lightRules.ApplyDamage(hit.Damage, lit, p != null ? p.Stats.Get(Stat.ExposedDamage, 0f) : 0f);
             Vector2 pos = body.position;
             lastHitPoint = hit.Point;
             if (hit.Element == Element.Fire)
@@ -182,7 +184,9 @@ namespace Runecrypt.Game
         // Runtuh paksa lewat jalur mati biasa (musuh panggilan saat mini boss tumbang). Aman dipanggil dua kali.
         internal void Collapse()
         {
-            if (!health.IsDead) health.TakeDamage(health.Current);
+            if (health.IsDead) return;
+            Collapsed = true; // runtuh bersama mini boss: tidak memberi XP (spec M4b-1 §7)
+            health.TakeDamage(health.Current);
         }
 
         static void SetShown(GameObject go, bool shown)

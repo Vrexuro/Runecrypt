@@ -17,6 +17,8 @@ namespace Runecrypt.Core
         public GameObject dropOnDeath;
         [Tooltip("Biaya dalam budget gelombang (rencana M3a Task 5).")]
         public int cost = 1;
+        [Tooltip("XP saat mati karena damage (spec M4b-1 §5.1).")]
+        public int xp;
         [Tooltip("Tidak terdorong oleh pukulan (mini boss, spec M4c §5.2).")]
         public bool ignoresKnockback;
         [Tooltip("Detik kebal stun/buta setelah terkena sekali (mini boss: tidak bisa dikunci reaksi). 0 = tanpa batas.")]

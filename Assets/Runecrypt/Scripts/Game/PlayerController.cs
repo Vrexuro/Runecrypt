@@ -49,6 +49,13 @@ namespace Runecrypt.Game
         // M3s2: pose casting (null pada pemain uji tanpa komponen ini).
         public PlayerPose Pose { get; private set; }
 
+        // M4b-1: XP dari musuh, poin upgrade, dan dek upgrade api/cahaya. Ikut pemain, jadi reset tiap run.
+        public PlayerProgress Progress { get; } = new PlayerProgress();
+        public UpgradeDeck Upgrades { get; private set; }
+        public event Action<int> LeveledUp; // argumen: level baru
+        [SerializeField] List<UpgradeDefinition> upgradePool = new List<UpgradeDefinition>();
+        internal float BlazeCooldownSeconds => blaze.Seconds;
+
         readonly List<RelicDefinition> relics = new List<RelicDefinition>();
         float speed;
 
@@ -82,7 +89,28 @@ namespace Runecrypt.Game
             blaze = new Cooldown(blazeCooldown);
             Health = new Health(maxHp);
             Health.Died += OnDied;
+            Upgrades = new UpgradeDeck(upgradePool);
             Recalculate();
+        }
+
+        internal void SetUpgradePoolForTests(List<UpgradeDefinition> pool) => Upgrades = new UpgradeDeck(pool);
+
+        // Upgrade masuk lewat stat yang sama dengan relic (spec M4b-1 §5.4).
+        public bool TakeUpgrade(UpgradeDefinition u)
+        {
+            if (u == null || Health.IsDead || Progress.Points <= 0 || !Upgrades.Take(u)) return false;
+            Progress.SpendPoint();
+            Stats.Add(u.mods);
+            Recalculate();
+            return true;
+        }
+
+        void OnEnemyDied(Enemy e)
+        {
+            if (e == null || e.Collapsed || Health.IsDead || e.Definition == null) return;
+            int before = Progress.Level;
+            int gained = Progress.AddXp(e.Definition.xp);
+            for (int i = 1; i <= gained; i++) LeveledUp?.Invoke(before + i);
         }
 
         // Relic bertumpuk lewat stat (GDD §5.2). Kode pemain tidak berubah untuk relic baru.
@@ -100,14 +128,23 @@ namespace Runecrypt.Game
         {
             fire.Seconds = 1f / Mathf.Max(0.5f, Stats.Get(Stat.FireRate, shotsPerSecond));
             dash.Seconds = Stats.Get(Stat.DashCooldown, dashCooldown);
-            blaze.Seconds = Stats.Get(Stat.BlazeCooldown, blazeCooldown);
+            blaze.Seconds = Mathf.Max(blazeCooldown * 0.5f, Stats.Get(Stat.BlazeCooldown, blazeCooldown)); // batas bawah 50% (spec M4b-1 §7)
             speed = Stats.Get(Stat.MoveSpeed, moveSpeed);
             Health.SetMax(Stats.Get(Stat.MaxHp, maxHp));
             if (lightSource != null) lightSource.Radius = Stats.Get(Stat.LightRadius, baseLightRadius);
         }
 
-        void OnEnable() => controls.Enable();
-        void OnDisable() => controls.Disable();
+        void OnEnable()
+        {
+            controls.Enable();
+            Enemy.AnyDied += OnEnemyDied;
+        }
+
+        void OnDisable()
+        {
+            controls.Disable();
+            Enemy.AnyDied -= OnEnemyDied;
+        }
 
         void OnDestroy()
         {
