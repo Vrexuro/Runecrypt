@@ -53,6 +53,7 @@ namespace Runecrypt.Game
         public PlayerProgress Progress { get; } = new PlayerProgress();
         public UpgradeDeck Upgrades { get; private set; }
         public event Action<int> LeveledUp; // argumen: level baru
+        public event Action<Vector2, Vector2> Dashed; // M4b-2a: posisi awal dan akhir, saat dash selesai
         [SerializeField] List<UpgradeDefinition> upgradePool = new List<UpgradeDefinition>();
         [SerializeField] FeedbackProfile levelUpProfile, upgradeProfile; // spec M4b-1 §5.9
         internal float BlazeCooldownSeconds => blaze.Seconds;
@@ -68,6 +69,8 @@ namespace Runecrypt.Game
         Vector2 aim = Vector2.right;
         Vector2 dashVelocity;
         float dashUntil, invulnerableUntil, blinkUntil;
+        Vector2 dashStart;
+        bool dashing; // Dashed dikirim sekali saat dash selesai
         readonly SkillEffect[] held = new SkillEffect[SkillLoadout.Slots];
         readonly float[] heldSince = new float[SkillLoadout.Slots];
         readonly bool[] swapLock = new bool[SkillLoadout.Slots];
@@ -129,6 +132,13 @@ namespace Runecrypt.Game
             Stats.Add(r.mods);
             Recalculate();
             ApplyHeal(r);
+            // Relic berperilaku (spec M4b-2a §5): kode pemain tidak berubah untuk relic baru.
+            if (r.behaviour != null)
+            {
+                var b = Instantiate(r.behaviour, transform);
+                b.transform.localPosition = Vector3.zero;
+                b.SetActive(true);
+            }
         }
 
         void ApplyHeal(ModifierDefinition m)
@@ -223,12 +233,19 @@ namespace Runecrypt.Game
             if (g.Dash.WasPressedThisFrame() && dash.IsReady(now))
             {
                 var move = g.Move.ReadValue<Vector2>();
-                var dir = move.sqrMagnitude > 0.01f ? move.normalized : aim;
-                dashVelocity = dir * (dashDistance / dashDuration);
-                dashUntil = now + dashDuration;
-                invulnerableUntil = now + dashInvulnerability;
-                dash.Start(now);
+                StartDash(move.sqrMagnitude > 0.01f ? move.normalized : aim);
             }
+        }
+
+        internal void StartDash(Vector2 dir)
+        {
+            float now = Time.time;
+            dashVelocity = dir * (dashDistance / dashDuration);
+            dashUntil = now + dashDuration;
+            invulnerableUntil = now + dashInvulnerability;
+            dash.Start(now);
+            dashStart = body.position;
+            dashing = true;
         }
 
         // Satu tembakan: Bara Kembar menambah bola api yang menyebar 10° (GDD §5.2).
@@ -246,6 +263,12 @@ namespace Runecrypt.Game
 
         void FixedUpdate()
         {
+            // Posisi akhir sudah memperhitungkan dinding, jadi jejak relic tidak jatuh di dalam tembok.
+            if (dashing && Time.time >= dashUntil)
+            {
+                dashing = false;
+                Dashed?.Invoke(dashStart, body.position);
+            }
             body.linearVelocity = InPose ? Vector2.zero : Time.time < dashUntil
                 ? dashVelocity
                 : Vector2.ClampMagnitude(controls.Gameplay.Move.ReadValue<Vector2>(), 1f) * speed * MoveMultiplier;
