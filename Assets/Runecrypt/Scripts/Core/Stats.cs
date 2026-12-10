@@ -10,6 +10,7 @@ namespace Runecrypt.Core
         BurnDuration, BurnDamage, LightRadius, ProjectileLight, MaxHp, MoveSpeed, DashCooldown, BlazeCooldown, BlazeDamage,
         SteamRadius, SteamDuration, // M3a, Mahkota Asap. Hanya boleh menambah di ujung: aset relic menyimpan angka enum.
         LightBurstRadius, LightBurstDuration, // M3b, Gema Guntur.
+        ExposedDamage, // M4b-1, Exposing Light: tambahan bonus damage ke musuh terang.
     }
 
     public enum StatOp { Add, Percent }
