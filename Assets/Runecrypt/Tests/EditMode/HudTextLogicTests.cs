@@ -65,6 +65,18 @@ namespace Runecrypt.Tests
         }
 
         [Test]
+        public void CenterQueue_SerialChangesBetweenSameKind()
+        {
+            var q = new CenterQueue();
+            q.Push(CenterKind.Room);
+            int first = q.Serial;
+            q.Push(CenterKind.Room);
+            Run(q, 1f);
+            Assert.AreEqual(CenterKind.Room, q.Current);
+            Assert.AreNotEqual(first, q.Serial, "kartu ruangan kedua terdeteksi sebagai elemen baru");
+        }
+
+        [Test]
         public void CenterQueue_EndsEmpty()
         {
             var q = new CenterQueue();

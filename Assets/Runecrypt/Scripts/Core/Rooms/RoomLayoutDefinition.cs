@@ -10,7 +10,8 @@ namespace Runecrypt.Core
         public TextAsset map;
         public RoomTier tier;
         public RoomKind kind = RoomKind.Enemy;
-        public string displayName;
+        public string displayName;   // kunci internal (nama file), juga dipakai test dan log
+        public string title;         // nama tampil bahasa Inggris, mis. "Gallery of Graves" (spec HUD Inggris §9)
 
         // Jenis dari nama file peta: khusus_awal/harta/boss, arena_* (ruang mini boss), selebihnya ruang musuh.
         public static RoomKind KindFromName(string name) =>

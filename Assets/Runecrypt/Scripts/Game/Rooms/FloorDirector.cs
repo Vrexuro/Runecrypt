@@ -46,6 +46,7 @@ namespace Runecrypt.Game
 
         readonly Dictionary<FloorRoom, RoomInstance> instances = new Dictionary<FloorRoom, RoomInstance>();
         readonly Dictionary<FloorRoom, string> layoutNames = new Dictionary<FloorRoom, string>();
+        readonly Dictionary<FloorRoom, string> layoutTitles = new Dictionary<FloorRoom, string>();
         readonly HashSet<FloorRoom> visited = new HashSet<FloorRoom>();
         readonly HashSet<FloorRoom> cleared = new HashSet<FloorRoom>();
         readonly Queue<Enemy> pending = new Queue<Enemy>();
@@ -78,6 +79,10 @@ namespace Runecrypt.Game
         internal int Alive => alive;
         internal IEnumerable<string> LayoutNames => Layout.Rooms.Select(r => layoutNames[r]);
         internal string LayoutNameOf(FloorRoom r) => layoutNames[r];
+        // Nama ruangan untuk kartu masuk ruangan (spec HUD Inggris §7.1); kosong = tanpa subjudul.
+        public string RoomTitleOf(FloorRoom r) => layoutTitles.TryGetValue(r, out var t) ? t : "";
+        // Arena atau slot mini boss: kartu ruangan diganti banner nama boss (spec HUD Inggris §7.1).
+        public bool IsArena(FloorRoom r) => arenaRooms.Contains(r) || (r == Current && (pendingMiniBoss != null || ActiveMiniBoss != null));
         readonly HashSet<FloorRoom> arenaRooms = new HashSet<FloorRoom>(); // sudah dicetak ulang sebagai arena
         internal IReadOnlyList<Vector2> FallenInRoom => fallen;
         internal RoomIllumination IlluminationOf(FloorRoom r) => illuminations.TryGetValue(r, out var g) ? g : null;
@@ -149,12 +154,14 @@ namespace Runecrypt.Game
                     var def = bag.Next(++enemyIndex, out bool fx, out bool fy);
                     map = def.Map.Mirror(fx, fy);
                     layoutNames[room] = $"{def.displayName}{(fx ? "|x" : "")}{(fy ? "|y" : "")}";
+                    layoutTitles[room] = def.title;
                 }
                 else
                 {
                     var def = layouts.First(l => l.kind == room.Kind);
                     map = def.Map;
                     layoutNames[room] = def.displayName;
+                    layoutTitles[room] = def.title;
                 }
                 StampRoom(room, map);
             }
@@ -185,6 +192,7 @@ namespace Runecrypt.Game
             illuminations.Remove(room);
             StampRoom(room, def.Map);
             layoutNames[room] = "arena " + def.displayName;
+            layoutTitles[room] = def.title;
             arenaRooms.Add(room);
         }
 

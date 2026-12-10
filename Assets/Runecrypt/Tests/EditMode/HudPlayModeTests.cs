@@ -19,17 +19,23 @@ namespace Runecrypt.Tests
             yield return null;
             hud.ShowBanner(2, 3);
             yield return null;
-            string text = hud.BannerText;
-            float shown = hud.BannerAlpha;
-            float end = Time.realtimeSinceStartup + 2.6f;
+            yield return null;
+            string text = hud.CenterText;
+            int lit = hud.LitSkulls, pips = hud.SkullPips;
+            float end = Time.realtimeSinceStartup + 0.4f;
             while (Time.realtimeSinceStartup < end) yield return null;
-            float later = hud.BannerAlpha;
+            float shown = hud.CenterAlpha;
+            end = Time.realtimeSinceStartup + 2.2f;
+            while (Time.realtimeSinceStartup < end) yield return null;
+            float later = hud.CenterAlpha;
             yield return new ExitPlayMode();
-            StringAssert.Contains("GELOMBANG 2", text);
-            StringAssert.Contains("dari 3", text);
+            Assert.AreEqual("WAVE II", text);
+            Assert.AreEqual(3, pips, "satu tengkorak per gelombang");
+            Assert.AreEqual(2, lit, "gelombang yang sudah dan sedang berjalan menyala");
             Assert.Greater(shown, 0.5f, "terlihat saat gelombang mulai");
-            Assert.AreEqual(0f, later, 1e-3f, "memudar setelah ±1,5 dtk");
+            Assert.AreEqual(0f, later, 1e-3f, "memudar setelah 0,25 + 1,4 + 0,35 dtk");
         }
+
         // ---------- M4c Task 7: bar HP mini boss ----------
         static IEnumerator FightMiniBoss(System.Action<FloorDirector, HudView> onReady)
         {
@@ -101,7 +107,7 @@ namespace Runecrypt.Tests
             bool shown = hud.BossShown;
             yield return new ExitPlayMode();
             Assert.IsTrue(shown);
-            StringAssert.Contains("Ruang", room, "penghitung ruangan tetap tampil");
+            StringAssert.StartsWith("ROOM ", room, "penghitung ruangan tetap tampil");
         }
 
         // ---------- Peta Lentera Task 4: minimap (spec 2026-12-08 §5) ----------
@@ -352,6 +358,126 @@ namespace Runecrypt.Tests
             Assert.IsFalse(whilePaused, "tidak terbuka saat layar Tumbang");
             Assert.IsTrue(sawMoving, "transisi teramati");
             Assert.IsFalse(whileMoving, "tidak terbuka saat transisi ruangan");
+        }
+
+        // ---------- HUD Relikui Makam Task 4 (spec HUD Inggris §6, §7) ----------
+        static IEnumerator Wait(float seconds)
+        {
+            float end = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < end) yield return null;
+        }
+
+        static IEnumerator EnterFirstEnemy(FloorDirector d, HudView hud)
+        {
+            var room = FloorDirectorPlayModeTests.FirstOf(d, RoomKind.Enemy);
+            d.EnterRoom(room, DoorSide.Up);
+            yield return FloorDirectorPlayModeTests.Until(() => d.Current == room && !d.Transitioning);
+        }
+
+        [UnityTest]
+        public IEnumerator RoomCard_ShownOnFirstEntry()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            string start = hud.CenterText;
+            yield return EnterFirstEnemy(d, hud);
+            yield return FloorDirectorPlayModeTests.Until(() => hud.CenterText == "ROOM I", 2f);
+            string enemy = hud.CenterText;
+            yield return new ExitPlayMode();
+            Assert.AreEqual("THE THRESHOLD", start, "kartu ruang awal saat run dimulai");
+            Assert.AreEqual("ROOM I", enemy);
+        }
+
+        [UnityTest]
+        public IEnumerator RoomCard_OnlyOnFirstEntry()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            yield return EnterFirstEnemy(d, hud);
+            yield return FloorDirectorPlayModeTests.ClearCurrent(d);
+            yield return FloorDirectorPlayModeTests.Until(() => hud.CenterShown == null, 6f);
+            d.EnterRoom(d.Layout.Start, DoorSide.Down);
+            yield return FloorDirectorPlayModeTests.Until(() => d.Current == d.Layout.Start && !d.Transitioning);
+            yield return Wait(0.4f);
+            var shown = hud.CenterShown;
+            yield return new ExitPlayMode();
+            Assert.IsNull(shown, "masuk ulang tidak memunculkan kartu");
+        }
+
+        [UnityTest]
+        public IEnumerator RoomCard_NotShownInMiniBossArena()
+        {
+            yield return new EnterPlayMode();
+            HudView hud = null;
+            yield return FightMiniBoss((d, h) => hud = h);
+            bool roomCard = false;
+            float end = Time.realtimeSinceStartup + 1f;
+            while (Time.realtimeSinceStartup < end)
+            {
+                roomCard |= hud.CenterText != null && hud.CenterText.StartsWith("ROOM ");
+                yield return null;
+            }
+            string banner = hud.BannerText;
+            yield return new ExitPlayMode();
+            Assert.IsFalse(roomCard, "arena mini boss tanpa kartu ruangan");
+            StringAssert.Contains("UJI", banner, "banner nama boss tetap tampil");
+        }
+
+        [UnityTest]
+        public IEnumerator Cleared_ShownOnRoomCleared()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            yield return EnterFirstEnemy(d, hud);
+            yield return FloorDirectorPlayModeTests.ClearCurrent(d);
+            yield return FloorDirectorPlayModeTests.Until(() => hud.CenterShown == CenterKind.Cleared, 2f);
+            var shown = hud.CenterShown;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(CenterKind.Cleared, shown);
+        }
+
+        [UnityTest]
+        public IEnumerator HudFades_WhenPlayerUnderTopLeft()
+        {
+            yield return new EnterPlayMode();
+            FloorDirector d = null; HudView hud = null;
+            yield return Floor((fd, h) => { d = fd; hud = h; });
+            var cam = Camera.main; // HUD memakai Camera.main; buat hanya kalau lingkungan uji belum punya
+            if (cam == null) { cam = new GameObject("Main Camera").AddComponent<Camera>(); cam.tag = "MainCamera"; }
+            cam.orthographic = true;
+            cam.orthographicSize = 8.4375f;
+            var player = PlayerController.Instance;
+            cam.transform.position = new Vector3(player.transform.position.x, player.transform.position.y, -10f);
+            var free = player.transform.position;
+            yield return Wait(0.3f);
+            float before = hud.GroupAlpha("TopLeft");
+            Vector3 under = cam.ScreenToWorldPoint(hud.GroupScreenRect("TopLeft").center);
+            player.transform.position = new Vector3(under.x, under.y, 0f);
+            yield return Wait(0.3f);
+            float faded = hud.GroupAlpha("TopLeft");
+            player.transform.position = free;
+            yield return Wait(0.3f);
+            float back = hud.GroupAlpha("TopLeft");
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1f, before, 0.01f, "pemain di tengah: HUD utuh");
+            Assert.Less(faded, 0.5f, "pemain di bawah hati: HUD memudar");
+            Assert.AreEqual(1f, back, 0.01f, "pemain pergi: HUD kembali");
+        }
+
+        [UnityTest]
+        public IEnumerator RoomLabel_CenteredUnderMinimap()
+        {
+            yield return new EnterPlayMode();
+            HudView hud = null;
+            yield return Floor((fd, h) => hud = h);
+            Rect label = hud.RoomLabelScreenRect, map = hud.MinimapScreenRect;
+            float scale = hud.ScaleFactor;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(map.center.x, label.center.x, scale, "rata tengah di bawah minimap (±1 px HUD)");
+            Assert.Less(label.yMax, map.yMin, "di bawah minimap");
         }
     }
 }

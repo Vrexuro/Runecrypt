@@ -16,6 +16,8 @@ namespace Runecrypt.Core
 
         public CenterKind? Current { get; private set; }
         public float Alpha { get; private set; }
+        // Naik setiap kali elemen baru mulai tampil: dua kartu ruangan berturut-turut sama jenisnya tetapi beda isi.
+        public int Serial { get; private set; }
 
         public static float Hold(CenterKind k) => k == CenterKind.Room ? 1.6f : k == CenterKind.Wave ? 1.4f : 1.2f;
 
@@ -54,6 +56,7 @@ namespace Runecrypt.Core
         void Start(CenterKind k)
         {
             Current = k;
+            Serial++;
             t = 0f;
             cut = false;
             outStart = FadeIn + Hold(k);

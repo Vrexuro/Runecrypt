@@ -7,8 +7,10 @@ using UnityEngine.UI;
 
 namespace Runecrypt.Game
 {
-    // HUD dasar M4a (spec M4a §6.7, mockup opsi A): hati, "Ruang n/10", banner gelombang, dua slot skill,
-    // minimap, dan seed. Dibangun sendiri saat Awake supaya scene cukup berisi satu komponen ini.
+    // HUD Relikui Makam (spec HUD Inggris 2026-12-10 §6-§8, menggantikan mockup M4a opsi A): lentera + hati kiri atas,
+    // minimap bersudut tulang + "ROOM n/10" kanan atas, slot skill kiri bawah, seed kanan bawah, dan kartu tengah atas
+    // (ruangan, gelombang, CLEARED). Grup pojok memudar saat pemain atau musuh di belakangnya.
+    // Dibangun sendiri saat Awake supaya scene cukup berisi satu komponen ini.
     public class HudView : MonoBehaviour
     {
         [SerializeField] Sprite heartFull, heartHalf, heartEmpty, slotFrame, pixel;
@@ -17,11 +19,24 @@ namespace Runecrypt.Game
         [SerializeField] Sprite bracket, skullLit, skullDim, flourish, keyDiamond;
         [SerializeField] float bannerSeconds = 1.5f, bannerFade = 0.5f;
 
-        static readonly Color Gold = Hex("#FFCC66"), Purple = Hex("#544280"), Red = Hex("#E0474C"), Bone = Hex("#D9D1BD");
+        static readonly Color Gold = Hex("#FFCC66"), Red = Hex("#E0474C"), Bone = Hex("#D9D1BD"),
+            Amber = Hex("#F2C27A"), Dim = Hex("#3A2F55");
 
-        Font font;
-        RectTransform root, hearts;
-        Text roomLabel, banner, seed, itemBanner, plusOne, bossName;
+        Canvas canvas;
+        RectTransform root, hearts, topLeft, topRight, bottomLeft, center, brackets;
+        Text roomLabel, banner, seed, itemBanner, itemBody, plusOne, bossName, centerTitle, centerSub;
+        Image lanternImage, flourishImage, candleLeft, candleRight;
+        readonly List<Image> skullPips = new List<Image>();
+        CanvasGroup centerGroup;
+        readonly CenterQueue centerQueue = new CenterQueue();
+        int configuredSerial;
+        float configuredAt;
+        (string title, string subtitle) roomCard;
+        int waveNumber, waveTotal, litSkulls;
+        readonly HashSet<FloorRoom> carded = new HashSet<FloorRoom>();
+        string itemTitleRaw = "";
+        SpriteRenderer playerRenderer;
+        readonly List<UnityEngine.Rect> occluders = new List<UnityEngine.Rect>();
         GameObject bossBar;
         Image bossFill;
         MiniBoss boss;
@@ -51,7 +66,18 @@ namespace Runecrypt.Game
 
         public string BannerText => banner.text;
         public float BannerAlpha => bannerGroup.alpha;
-        internal string ItemBannerText => itemBanner.text;
+        internal string ItemBannerText => string.IsNullOrEmpty(itemBody.text) ? itemTitleRaw : itemTitleRaw + "\n" + itemBody.text;
+        internal CenterKind? CenterShown => centerQueue.Current;
+        internal string CenterText => centerQueue.Current != null ? centerTitle.text : null;
+        internal string CenterSubtext => centerQueue.Current != null && centerSub.enabled ? centerSub.text : null;
+        internal float CenterAlpha => centerGroup.alpha;
+        internal int SkullPips => skullPips.FindAll(p => p.enabled).Count;
+        internal int LitSkulls => litSkulls;
+        internal float ScaleFactor => canvas.scaleFactor;
+        internal float GroupAlpha(string group) => Group(group).GetComponent<CanvasGroup>().alpha;
+        internal UnityEngine.Rect GroupScreenRect(string group) => ScreenBounds(Group(group));
+        internal UnityEngine.Rect RoomLabelScreenRect => TextBounds(roomLabel);
+        internal UnityEngine.Rect MinimapScreenRect => Corners(Minimap.Rect);
         internal float ItemBannerAlpha => itemGroup.alpha;
         internal float PlusOneAlpha => plusGroup.alpha;
         internal float HeartScale(int i) => i < heartImages.Count ? heartImages[i].rectTransform.localScale.x : 1f;
@@ -62,42 +88,89 @@ namespace Runecrypt.Game
         internal float BossFill => bossFill.fillAmount;
         internal bool BossShown => bossBar.activeSelf;
         internal string RoomText => roomLabel.isActiveAndEnabled ? roomLabel.text : "";
+        RectTransform Group(string name) => name == "TopLeft" ? topLeft : name == "TopRight" ? topRight : bottomLeft;
 
         void Awake()
         {
             Instance = this;
             controls = new RunecryptControls();
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var canvas = gameObject.AddComponent<Canvas>();
+            canvas = gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 10;
             var scaler = gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            // 480x270: hati, slot skill, dan tulisan ruang ±2/3 ukuran semula (user, 2 Des 2026); skala 4x di 1080p.
+            // 480x270: 1 px HUD = 1 px sprite, skala 4x di 1080p (spec HUD Inggris §3).
             scaler.referenceResolution = new Vector2(480f, 270f);
             scaler.matchWidthOrHeight = 0.5f;
             root = (RectTransform)transform;
 
-            hearts = Rect("Hearts", root, new Vector2(0f, 1f), new Vector2(6f, -5f), Vector2.zero);
-            roomLabel = Label("Room", root, new Vector2(0f, 1f), new Vector2(6f, -22f), 8, TextAnchor.UpperLeft);
-            banner = Label("Banner", root, new Vector2(0.5f, 1f), new Vector2(0f, -50f), 24, TextAnchor.UpperCenter);
-            banner.color = Gold;
-            bannerGroup = banner.gameObject.AddComponent<CanvasGroup>();
-            bannerGroup.alpha = 0f;
-            itemBanner = Label("ItemBanner", root, new Vector2(0.5f, 1f), new Vector2(0f, -86f), 14, TextAnchor.UpperCenter);
-            itemBanner.supportRichText = true;
-            itemGroup = itemBanner.gameObject.AddComponent<CanvasGroup>();
-            itemGroup.alpha = 0f;
-            plusOne = Label("PlusOne", root, new Vector2(0f, 1f), new Vector2(6f, -5f), 9, TextAnchor.UpperLeft);
+            // kiri atas: lentera elemen + hati (spec §6)
+            topLeft = FadeGroup("TopLeft", new Vector2(0f, 1f));
+            lanternImage = Image("Lantern", topLeft, new Vector2(0f, 1f), new Vector2(4f, -3f), new Vector2(12f, 16f), Frame(lantern, 0));
+            hearts = Rect("Hearts", topLeft, new Vector2(0f, 1f), new Vector2(20f, -3f), Vector2.zero);
+            plusOne = Label("PlusOne", hearts, new Vector2(0f, 1f), Vector2.zero, PixelFonts.Lilin, TextAnchor.UpperLeft);
             plusOne.text = "+1";
             plusOne.color = Hex("#FFE296");
             plusGroup = plusOne.gameObject.AddComponent<CanvasGroup>();
             plusGroup.alpha = 0f;
-            seed = Label("Seed", root, new Vector2(1f, 0f), new Vector2(-4f, 3f), 6, TextAnchor.LowerRight);
-            seed.color = Purple;
+
+            // kanan atas: minimap (dibangun di Start) + "ROOM n/10" rata tengah di bawahnya
+            topRight = FadeGroup("TopRight", new Vector2(1f, 1f));
+            roomLabel = Label("Room", topRight, new Vector2(1f, 1f), new Vector2(-28f, -44f), PixelFonts.Lilin, TextAnchor.UpperCenter);
+            roomLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
+            roomLabel.color = Bone;
+
+            // kiri bawah: slot skill
+            bottomLeft = FadeGroup("BottomLeft", Vector2.zero);
             for (int i = 0; i < SkillLoadout.Slots; i++) BuildSlot(i);
+
+            seed = Label("Seed", root, new Vector2(1f, 0f), new Vector2(-4f, 3f), PixelFonts.Lilin, TextAnchor.LowerRight);
+            seed.color = Dim;
+
+            BuildCenter();
+            banner = Label("Banner", root, new Vector2(0.5f, 1f), new Vector2(0f, -50f), PixelFonts.Batu2, TextAnchor.UpperCenter);
+            banner.color = Gold;
+            bannerGroup = banner.gameObject.AddComponent<CanvasGroup>();
+            bannerGroup.alpha = 0f;
+            var item = Rect("Item", root, new Vector2(0.5f, 1f), new Vector2(0f, -86f), Vector2.zero);
+            itemGroup = item.gameObject.AddComponent<CanvasGroup>();
+            itemGroup.alpha = 0f;
+            itemBanner = Label("ItemBanner", item, new Vector2(0.5f, 1f), Vector2.zero, PixelFonts.Batu, TextAnchor.UpperCenter);
+            itemBody = Label("ItemBody", item, new Vector2(0.5f, 1f), new Vector2(0f, -12f), PixelFonts.Lilin, TextAnchor.UpperCenter);
+            itemBody.color = Bone;
+            itemBody.horizontalOverflow = HorizontalWrapMode.Wrap;
+            itemBody.rectTransform.sizeDelta = new Vector2(220f, 30f);
             BuildBossBar();
         }
+
+        RectTransform FadeGroup(string name, Vector2 anchor)
+        {
+            var g = Rect(name, root, anchor, Vector2.zero, Vector2.zero);
+            g.gameObject.AddComponent<CanvasGroup>();
+            return g;
+        }
+
+        // Kartu tengah atas (spec §7): judul Batu 2x, garis hias + subjudul, lilin kiri/kanan, tengkorak gelombang.
+        void BuildCenter()
+        {
+            center = Rect("Center", root, new Vector2(0.5f, 1f), new Vector2(0f, -36f), Vector2.zero);
+            centerGroup = center.gameObject.AddComponent<CanvasGroup>();
+            centerGroup.alpha = 0f;
+            centerTitle = Label("Title", center, new Vector2(0.5f, 1f), Vector2.zero, PixelFonts.Batu2, TextAnchor.UpperCenter);
+            centerTitle.rectTransform.pivot = new Vector2(0.5f, 1f);
+            flourishImage = Image("Flourish", center, new Vector2(0.5f, 1f), new Vector2(0f, -18f), new Vector2(40f, 5f), flourish);
+            flourishImage.rectTransform.pivot = new Vector2(0.5f, 1f);
+            flourishImage.type = UnityEngine.UI.Image.Type.Sliced;
+            if (flourish != null) flourishImage.pixelsPerUnitMultiplier = 1f / flourishImage.pixelsPerUnit; // border 1 px HUD (lihat FloorMapView.Sliced)
+            centerSub = Label("Subtitle", center, new Vector2(0.5f, 1f), new Vector2(0f, -26f), PixelFonts.Lilin, TextAnchor.UpperCenter);
+            centerSub.rectTransform.pivot = new Vector2(0.5f, 1f);
+            centerSub.color = Bone;
+            candleLeft = Image("CandleL", center, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(5f, 13f), Frame(candle, 0));
+            candleRight = Image("CandleR", center, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(5f, 13f), Frame(candle, 0));
+            candleLeft.rectTransform.pivot = candleRight.rectTransform.pivot = new Vector2(0f, 1f);
+        }
+
+        static Sprite Frame(Sprite[] frames, int i) => frames != null && frames.Length > i ? frames[i] : null;
 
         // Bar HP mini boss (spec M4c §5.5): tengah atas, di bawah banner nama; dari sprite piksel, tanpa aset baru.
         void BuildBossBar()
@@ -113,7 +186,7 @@ namespace Runecrypt.Game
             bossFill.color = Red;
             bossFill.type = UnityEngine.UI.Image.Type.Filled;
             bossFill.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
-            bossName = Label("BossName", barRoot, new Vector2(0.5f, 1f), new Vector2(0f, -10f), 7, TextAnchor.UpperCenter);
+            bossName = Label("BossName", barRoot, new Vector2(0.5f, 1f), new Vector2(0f, -10f), PixelFonts.Batu, TextAnchor.UpperCenter);
             bossName.rectTransform.pivot = new Vector2(0.5f, 1f);
             bossName.color = Bone;
             bossBar.SetActive(false);
@@ -121,7 +194,7 @@ namespace Runecrypt.Game
 
         public void ShowBoss(string name)
         {
-            bossName.text = name;
+            bossName.text = name.ToUpperInvariant();
             banner.text = name.ToUpperInvariant();
             if (bannerRoutine != null) StopCoroutine(bannerRoutine);
             bannerRoutine = StartCoroutine(BannerRoutine());
@@ -180,9 +253,12 @@ namespace Runecrypt.Game
             if (player == null) player = PlayerController.Instance;
             UpdateHearts();
             if (director != null)
-                roomLabel.text = $"Ruang {director.Progress.RoomNumber}/{director.Progress.EnemyRooms}";
+                roomLabel.text = $"ROOM {director.Progress.RoomNumber}/{director.Progress.EnemyRooms}";
             seed.text = Run.Seed.ToString();
             UpdateSlots();
+            UpdateCenter();
+            UpdateFade();
+            if (lantern != null && lantern.Length > 1) lanternImage.sprite = lantern[(int)(Time.unscaledTime / 0.25f) % lantern.Length];
             if (boss != null) SetBossRatio(boss.Enemy.HpRatio);
             if (Minimap != null && player != null && director.CurrentInstance != null)
                 Minimap.SetPlayer(director.Current, player.transform.position, director.CurrentInstance.WorldRect);
@@ -196,6 +272,7 @@ namespace Runecrypt.Game
             while (heartImages.Count < n)
             {
                 var img = Image("Heart", hearts, new Vector2(0f, 1f), new Vector2(heartImages.Count * 17f + 8f, -8f), new Vector2(16f, 16f), heartFull);
+                img.rectTransform.SetSiblingIndex(heartImages.Count); // "+1" tetap di atas hati
                 img.rectTransform.pivot = new Vector2(0.5f, 0.5f); // membesar dari tengah saat berdenyut
                 heartImages.Add(img);
             }
@@ -209,18 +286,24 @@ namespace Runecrypt.Game
 
         void BuildSlot(int i)
         {
-            var pos = new Vector2(6f + i * 46f, 14f); // jarak cukup untuk nama dua kata ("Bintang Runtuh")
-            Image("Frame" + i, root, Vector2.zero, pos, new Vector2(24f, 24f), slotFrame);
-            slotIcons[i] = Image("Icon" + i, root, Vector2.zero, pos + new Vector2(4f, 4f), new Vector2(16f, 16f), null);
-            var cd = Image("Cooldown" + i, root, Vector2.zero, pos + new Vector2(2f, 2f), new Vector2(20f, 20f), pixel);
+            var pos = new Vector2(12f + i * 60f, 14f); // nama rata tengah di bawah slot (user 10 Des 2026)
+            Image("Frame" + i, bottomLeft, Vector2.zero, pos, new Vector2(24f, 24f), slotFrame);
+            slotIcons[i] = Image("Icon" + i, bottomLeft, Vector2.zero, pos + new Vector2(4f, 4f), new Vector2(16f, 16f), null);
+            var cd = Image("Cooldown" + i, bottomLeft, Vector2.zero, pos + new Vector2(2f, 2f), new Vector2(20f, 20f), pixel);
             cd.color = new Color(0.04f, 0.03f, 0.06f, 0.72f);
             cd.type = UnityEngine.UI.Image.Type.Filled;
             cd.fillMethod = UnityEngine.UI.Image.FillMethod.Vertical;
             cd.fillOrigin = 1; // menyusut dari atas
             slotCooldown[i] = cd;
-            var key = Label("Key" + i, root, Vector2.zero, pos + new Vector2(-1f, 25f), 7, TextAnchor.LowerLeft);
+            Image("KeyBase" + i, bottomLeft, Vector2.zero, pos + new Vector2(-3f, 18f), new Vector2(9f, 9f), keyDiamond);
+            var key = Label("Key" + i, bottomLeft, Vector2.zero, pos + new Vector2(-3f, 18f), PixelFonts.Lilin, TextAnchor.MiddleCenter);
+            key.rectTransform.sizeDelta = new Vector2(9f, 9f);
+            key.alignByGeometry = true;
             key.text = i == 0 ? "Q" : "E";
-            slotNames[i] = Label("Name" + i, root, Vector2.zero, pos + new Vector2(0f, -11f), 6, TextAnchor.LowerLeft);
+            key.color = Gold;
+            slotNames[i] = Label("Name" + i, bottomLeft, Vector2.zero, pos + new Vector2(12f, -10f), PixelFonts.Lilin, TextAnchor.LowerCenter);
+            slotNames[i].rectTransform.pivot = new Vector2(0.5f, 0f);
+            slotNames[i].rectTransform.sizeDelta = new Vector2(60f, 9f);
             slotNames[i].color = Bone;
         }
 
@@ -232,7 +315,7 @@ namespace Runecrypt.Game
                 var s = player.Skills.Get(i);
                 slotIcons[i].enabled = s != null && s.icon != null;
                 if (s != null) slotIcons[i].sprite = s.icon;
-                slotNames[i].text = s != null ? s.displayName : "";
+                slotNames[i].text = s != null ? s.displayName.ToUpperInvariant() : "";
                 float left = s != null ? player.Skills.Remaining(i, Time.time) : 0f;
                 slotCooldown[i].fillAmount = s != null && s.cooldown > 0f ? Mathf.Clamp01(left / s.cooldown) : 0f;
             }
@@ -240,10 +323,124 @@ namespace Runecrypt.Game
 
         public void ShowBanner(int wave, int total)
         {
-            banner.text = $"GELOMBANG {wave}\n<size=12>dari {total}</size>";
-            banner.supportRichText = true;
-            if (bannerRoutine != null) StopCoroutine(bannerRoutine);
-            bannerRoutine = StartCoroutine(BannerRoutine());
+            waveNumber = wave;
+            waveTotal = total;
+            centerQueue.Push(CenterKind.Wave);
+        }
+
+        void UpdateCenter()
+        {
+            centerQueue.Tick(Time.unscaledDeltaTime);
+            if (centerQueue.Serial != configuredSerial)
+            {
+                configuredSerial = centerQueue.Serial;
+                configuredAt = Time.unscaledTime;
+                if (centerQueue.Current != null) ConfigureCenter(centerQueue.Current.Value);
+            }
+            centerGroup.alpha = centerQueue.Alpha;
+            if (centerQueue.Current == null) return;
+            float t = Time.unscaledTime - configuredAt;
+            int flicker = 1 + (int)(t / 0.2f) % 2;
+            bool both = centerQueue.Current == CenterKind.Cleared;
+            candleLeft.sprite = Frame(candle, both || t >= 0.1f ? flicker : 0);
+            candleRight.sprite = Frame(candle, both || t >= 0.2f ? 3 - flicker : 0); // nyala berurutan kiri ke kanan
+        }
+
+        void ConfigureCenter(CenterKind kind)
+        {
+            bool room = kind == CenterKind.Room, wave = kind == CenterKind.Wave, clear = kind == CenterKind.Cleared;
+            PixelFonts.Use(centerTitle, clear ? PixelFonts.Batu : PixelFonts.Batu2);
+            centerTitle.text = room ? roomCard.title : wave ? "WAVE " + Roman.Of(waveNumber) : "CLEARED";
+            centerTitle.color = wave ? Gold : Amber;
+            float w = Mathf.Round(centerTitle.preferredWidth);
+            flourishImage.enabled = room;
+            flourishImage.rectTransform.sizeDelta = new Vector2(w + 25f, 5f);
+            centerSub.enabled = room && !string.IsNullOrEmpty(roomCard.subtitle);
+            centerSub.text = roomCard.subtitle ?? "";
+            candleLeft.enabled = candleRight.enabled = room || clear;
+            float side = room ? Mathf.Floor(w / 2f) + 26f : 28f;
+            candleLeft.rectTransform.anchoredPosition = new Vector2(-side - 5f, room ? -1f : 1f);
+            candleRight.rectTransform.anchoredPosition = new Vector2(side, room ? -1f : 1f);
+
+            int n = wave ? Mathf.Max(1, waveTotal) : 0;
+            while (skullPips.Count < n)
+            {
+                var pip = Image("Skull", center, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(7f, 7f), skullDim);
+                pip.rectTransform.pivot = new Vector2(0f, 1f);
+                skullPips.Add(pip);
+            }
+            litSkulls = wave ? Mathf.Min(waveNumber, n) : 0;
+            float left = -Mathf.Floor((n * 10f - 3f) / 2f);
+            for (int i = 0; i < skullPips.Count; i++)
+            {
+                skullPips[i].enabled = i < n;
+                skullPips[i].sprite = i < litSkulls ? skullLit : skullDim;
+                skullPips[i].rectTransform.anchoredPosition = new Vector2(left + i * 10f, -20f);
+            }
+        }
+
+        // Grup pojok memudar ke 0,4 dalam 0,15 dtk saat bounds sprite pemain atau musuh masuk kotaknya + 4 px (spec §6, §11.5).
+        void UpdateFade()
+        {
+            occluders.Clear();
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                if (player != null && playerRenderer == null) playerRenderer = player.GetComponentInChildren<SpriteRenderer>();
+                if (player != null) occluders.Add(WorldToScreen(cam, playerRenderer != null ? playerRenderer.bounds : new Bounds(player.transform.position, Vector3.zero)));
+                foreach (var e in Enemy.Active)
+                {
+                    var sr = e.GetComponentInChildren<SpriteRenderer>();
+                    occluders.Add(WorldToScreen(cam, sr != null ? sr.bounds : new Bounds(e.transform.position, Vector3.zero)));
+                }
+            }
+            float step = Time.unscaledDeltaTime * (1f - HudFade.Faded) / 0.15f;
+            foreach (var g in new[] { topLeft, topRight, bottomLeft })
+            {
+                var group = g.GetComponent<CanvasGroup>();
+                group.alpha = Mathf.MoveTowards(group.alpha, HudFade.Target(ScreenBounds(g), occluders, 4f * canvas.scaleFactor), step);
+            }
+        }
+
+        static UnityEngine.Rect WorldToScreen(Camera cam, Bounds b)
+        {
+            Vector2 a = cam.WorldToScreenPoint(b.min), c = cam.WorldToScreenPoint(b.max);
+            return UnityEngine.Rect.MinMaxRect(Mathf.Min(a.x, c.x), Mathf.Min(a.y, c.y), Mathf.Max(a.x, c.x), Mathf.Max(a.y, c.y));
+        }
+
+        // Kotak layar sebuah grup: gabungan gambar dan teks (teks diukur dari isi, bukan kotak 160x30-nya).
+        static UnityEngine.Rect ScreenBounds(RectTransform group)
+        {
+            bool any = false;
+            var r = new UnityEngine.Rect();
+            foreach (var gr in group.GetComponentsInChildren<Graphic>())
+            {
+                if (!gr.isActiveAndEnabled) continue;
+                var b = gr is Text t ? TextBounds(t) : Corners(gr.rectTransform);
+                if (b.width <= 0f && b.height <= 0f) continue;
+                r = any ? UnityEngine.Rect.MinMaxRect(Mathf.Min(r.xMin, b.xMin), Mathf.Min(r.yMin, b.yMin), Mathf.Max(r.xMax, b.xMax), Mathf.Max(r.yMax, b.yMax)) : b;
+                any = true;
+            }
+            return r;
+        }
+
+        static UnityEngine.Rect Corners(RectTransform rt)
+        {
+            var c = new Vector3[4];
+            rt.GetWorldCorners(c); // overlay: dunia = piksel layar
+            return UnityEngine.Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y);
+        }
+
+        static UnityEngine.Rect TextBounds(Text t)
+        {
+            if (string.IsNullOrEmpty(t.text)) return new UnityEngine.Rect();
+            var box = Corners(t.rectTransform);
+            float scale = box.width / Mathf.Max(1f, t.rectTransform.rect.width);
+            float w = t.preferredWidth * scale, h = t.preferredHeight * scale;
+            int a = (int)t.alignment;
+            float ax = (a % 3) / 2f, ay = 1f - (a / 3) / 2f; // TextAnchor: Upper/Middle/Lower x Left/Center/Right
+            float x = box.xMin + (box.width - w) * ax, y = box.yMin + (box.height - h) * ay;
+            return new UnityEngine.Rect(x, y, w, h);
         }
 
         IEnumerator BannerRoutine()
@@ -257,8 +454,10 @@ namespace Runecrypt.Game
         // ---------- efek ambil (spec Pickup §5.5), semua dengan waktu tak berskala ----------
         public void ShowItemBanner(string title, string body, Color color, float seconds)
         {
+            itemTitleRaw = title;
             itemBanner.color = color;
-            itemBanner.text = string.IsNullOrEmpty(body) ? title : $"{title}\n<size=8><color=#D9D1BD>{body}</color></size>";
+            itemBanner.text = title.ToUpperInvariant(); // Batu hanya punya huruf kapital
+            itemBody.text = body ?? "";
             if (itemRoutine != null) StopCoroutine(itemRoutine);
             itemRoutine = StartCoroutine(Fade(itemGroup, seconds, 0.3f));
         }
@@ -269,7 +468,7 @@ namespace Runecrypt.Game
             if (index < 0 || index >= heartImages.Count || index >= pulses.Length) return;
             if (pulses[index] != null) StopCoroutine(pulses[index]);
             pulses[index] = StartCoroutine(Pulse(heartImages[index].rectTransform, 1.3f, 0.15f));
-            plusOne.rectTransform.anchoredPosition = new Vector2(heartImages.Count * 17f + 4f, -8f);
+            plusOne.rectTransform.anchoredPosition = new Vector2(heartImages.Count * 17f, -4f);
             if (plusRoutine != null) StopCoroutine(plusRoutine);
             plusRoutine = StartCoroutine(Fade(plusGroup, 0.4f, 0.4f));
         }
@@ -330,9 +529,21 @@ namespace Runecrypt.Game
         // Peta Lentera (spec 2026-12-08 §5.4, 2026-12-09): minimap kanan atas, tanpa pelat supaya musuh di belakangnya tetap terlihat.
         void BuildMinimap(FloorLayout layout)
         {
-            Minimap = FloorMapView.Create(root, "Minimap", layout, new Vector2Int(12, 7), 3, MapSprites(mapSealSmall));
+            Minimap = FloorMapView.Create(topRight, "Minimap", layout, new Vector2Int(12, 7), 3, MapSprites(mapSealSmall));
             Minimap.Rect.anchorMin = Minimap.Rect.anchorMax = Minimap.Rect.pivot = new Vector2(1f, 1f);
-            Minimap.Rect.anchoredPosition = new Vector2(-4f, -4f);
+            Minimap.Rect.anchoredPosition = new Vector2(-7f, -6f);
+            var size = Minimap.Rect.sizeDelta;
+            // sudut tulang di kotak minimap + 4 px (spec §6)
+            brackets = Rect("Brackets", topRight, new Vector2(1f, 1f), Vector2.zero, Vector2.zero);
+            float left = -7f - size.x - 4f, right = -3f, top = -2f, bottom = -6f - size.y - 4f;
+            foreach (var (x, y, sx, sy) in new[] { (left + 3f, top - 3f, 1f, 1f), (right - 3f, top - 3f, -1f, 1f),
+                                                   (left + 3f, bottom + 3f, 1f, -1f), (right - 3f, bottom + 3f, -1f, -1f) })
+            {
+                var img = Image("Bracket", brackets, new Vector2(1f, 1f), new Vector2(x, y), new Vector2(6f, 6f), bracket);
+                img.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                img.rectTransform.localScale = new Vector3(sx, sy, 1f);
+            }
+            roomLabel.rectTransform.anchoredPosition = new Vector2(-7f - Mathf.Floor(size.x / 2f), bottom - 2f);
         }
 
         // Peta penuh (spec 2026-12-08 §5.5, 2026-12-09): overlay tengah selama Tab/View ditahan, tanpa menggelapkan layar.
@@ -345,12 +556,9 @@ namespace Runecrypt.Game
             FullMap = FloorMapView.Create(full, "Map", layout, new Vector2Int(24, 15), 8, MapSprites(mapSealLarge));
             FullMap.Rect.anchorMin = FullMap.Rect.anchorMax = FullMap.Rect.pivot = new Vector2(0.5f, 0.5f);
             FullMap.Rect.anchoredPosition = new Vector2(0f, 8f);
-            fullMapInfo = Label("Info", full, new Vector2(0.5f, 0.5f), new Vector2(0f, -FullMap.Rect.sizeDelta.y / 2f - 4f), 8, TextAnchor.UpperCenter);
+            fullMapInfo = Label("Info", full, new Vector2(0.5f, 0.5f), new Vector2(0f, -FullMap.Rect.sizeDelta.y / 2f - 4f), PixelFonts.Lilin, TextAnchor.UpperCenter);
             fullMapInfo.rectTransform.sizeDelta = new Vector2(240f, 14f);
             fullMapInfo.color = Bone;
-            var shadow = fullMapInfo.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = Hex("#07060B");
-            shadow.effectDistance = new Vector2(1f, -1f);
             fullMapRoot.SetActive(false);
         }
 
@@ -362,8 +570,9 @@ namespace Runecrypt.Game
             bool open = (mapHeldByTest || map.IsPressed()) && !GamePause.IsPaused && !director.Transitioning;
             if (fullMapRoot.activeSelf != open) fullMapRoot.SetActive(open);
             Minimap.gameObject.SetActive(!open);
+            brackets.gameObject.SetActive(!open);
             if (!open) return;
-            fullMapInfo.text = $"Ruang {director.Progress.RoomNumber}/{director.Progress.EnemyRooms} · lepas {(mapFromGamepad ? "View" : "Tab")} untuk menutup";
+            fullMapInfo.text = $"ROOM {director.Progress.RoomNumber}/{director.Progress.EnemyRooms} · RELEASE {(mapFromGamepad ? "VIEW" : "TAB")} TO CLOSE";
             if (player != null && director.CurrentInstance != null)
                 FullMap.SetPlayer(director.Current, player.transform.position, director.CurrentInstance.WorldRect);
         }
@@ -381,12 +590,18 @@ namespace Runecrypt.Game
             if (minimap == null) return;
             minimap.Enter(room);
             RefreshMap();
+            if (!carded.Add(room)) return; // kartu hanya saat pertama masuk (spec §11.3)
+            var card = RoomCardText.For(room.Kind, director.Progress.RoomNumber, director.RoomTitleOf(room), director.IsArena(room));
+            if (card == null) return;
+            roomCard = card.Value;
+            centerQueue.Push(CenterKind.Room);
         }
 
         void OnRoomCleared(FloorRoom room)
         {
             minimap.MarkCleared(room);
             RefreshMap();
+            centerQueue.Push(CenterKind.Cleared);
         }
 
         // ---------- pembuat elemen UI ----------
@@ -409,11 +624,10 @@ namespace Runecrypt.Game
             return img;
         }
 
-        Text Label(string name, Transform parent, Vector2 anchor, Vector2 pos, int size, TextAnchor align)
+        static Text Label(string name, Transform parent, Vector2 anchor, Vector2 pos, Font font, TextAnchor align)
         {
             var t = Rect(name, parent, anchor, pos, new Vector2(160f, 30f)).gameObject.AddComponent<Text>();
-            t.font = font;
-            t.fontSize = size;
+            PixelFonts.Use(t, font);
             t.alignment = align;
             t.color = Color.white;
             t.raycastTarget = false;
