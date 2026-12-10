@@ -34,7 +34,19 @@ namespace Runecrypt.EditorTools
             SlotChooser.Open(pickup, p);
         }
 
-        [MenuItem(Root + "Taruh Skill dan Relic", true), MenuItem(Root + "Buka Panel Slot", true)]
+        // M4b-2a: langsung beri relic 13–15 untuk memeriksa jejak dash, rantai Terbakar, dan tengkorak.
+        [MenuItem(Root + "Beri Relic Perilaku")]
+        static void GiveBehaviourRelics()
+        {
+            var p = PlayerController.Instance;
+            foreach (var file in new[] { "SayapJelaga", "RantaiNyala", "TengkorakPijar" })
+            {
+                var r = AssetDatabase.LoadAssetAtPath<RelicDefinition>("Assets/Runecrypt/Data/Relics/" + file + ".asset");
+                if (r != null && !System.Linq.Enumerable.Contains(p.Relics, r)) p.AddRelic(r);
+            }
+        }
+
+        [MenuItem(Root + "Taruh Skill dan Relic", true), MenuItem(Root + "Buka Panel Slot", true), MenuItem(Root + "Beri Relic Perilaku", true)]
         static bool CanUse() => Application.isPlaying && PlayerController.Instance != null;
 
         static SkillDefinition Skill(string file) => AssetDatabase.LoadAssetAtPath<SkillDefinition>(Skills + file + ".asset");

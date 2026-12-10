@@ -22,3 +22,4 @@ MonoBehaviour:
   healFull: 0
   heal: 0
   rarity: 1
+  behaviour: {fileID: 0}

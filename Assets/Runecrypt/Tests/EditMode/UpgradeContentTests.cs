@@ -70,5 +70,40 @@ namespace Runecrypt.Tests
             Assert.AreEqual(10, pool.arraySize);
             for (int i = 0; i < pool.arraySize; i++) Assert.IsNotNull(pool.GetArrayElementAtIndex(i).objectReferenceValue);
         }
+
+        // M4b-2a (spec §5, §6): 15 relic di pool lantai, 6 Langka, relic 13–15 membawa prefab perilaku.
+        [Test]
+        public void FloorRelicPool_HasFifteenWithRarity()
+        {
+            var relics = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/ChestReward.prefab");
+            var pool = new SerializedObject(relics.GetComponent<ChestReward>()).FindProperty("relicPool");
+            var all = Enumerable.Range(0, pool.arraySize)
+                .Select(i => (RelicDefinition)pool.GetArrayElementAtIndex(i).objectReferenceValue).ToArray();
+            Assert.AreEqual(15, all.Distinct().Count(r => r != null));
+            var rare = all.Where(r => r.rarity == RelicRarity.Rare).Select(r => r.name).OrderBy(n => n).ToArray();
+            CollectionAssert.AreEqual(new[] { "BaraKembar", "CerminRetak", "JantungTungku", "MataNgengat", "RantaiNyala", "TengkorakPijar" }, rare);
+        }
+
+        [TestCase("SayapJelaga", typeof(DashTrail))]
+        [TestCase("RantaiNyala", typeof(BurnChain))]
+        [TestCase("TengkorakPijar", typeof(OrbitSkull))]
+        public void BehaviourRelic_HasBehaviourPrefab(string file, System.Type component)
+        {
+            var r = AssetDatabase.LoadAssetAtPath<RelicDefinition>("Assets/Runecrypt/Data/Relics/" + file + ".asset");
+            Assert.IsNotNull(r, file);
+            Assert.IsNotNull(r.behaviour, file);
+            Assert.IsNotNull(r.behaviour.GetComponent(component), file);
+        }
+
+        [Test]
+        public void SootWings_CutsDashCooldown()
+        {
+            var r = AssetDatabase.LoadAssetAtPath<RelicDefinition>("Assets/Runecrypt/Data/Relics/SayapJelaga.asset");
+            Assert.IsNotNull(r);
+            Assert.AreEqual(Stat.DashCooldown, r.mods[0].stat);
+            Assert.AreEqual(-0.3f, r.mods[0].value, 1e-5f);
+            var trail = r.behaviour.GetComponent<DashTrail>();
+            Assert.IsNotNull(new SerializedObject(trail).FindProperty("patchPrefab").objectReferenceValue, "petak api terpasang");
+        }
     }
 }

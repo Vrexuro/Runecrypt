@@ -38,7 +38,14 @@ namespace Runecrypt.EditorTools
         }
 
         // GDD §5.2 relic 1–12. Relic 13–15 butuh perilaku baru di luar stat, menyusul di M4.
-        static List<RelicDefinition> BuildRelics() => new List<RelicDefinition>
+        static List<RelicDefinition> BuildRelics()
+        {
+            var relics = BuildStatRelics();
+            relics.AddRange(M4bProgressBuilder.BuildBehaviourRelics()); // M4b-2a: relic 13–15
+            return relics;
+        }
+
+        static List<RelicDefinition> BuildStatRelics() => new List<RelicDefinition>
         {
             Relic("BaraKembar", "Twin Embers", "Each shot fires 2 fireballs spread 10 degrees apart.", false,
                 M(Stat.ProjectileCount, StatOp.Add, 1f)),
@@ -71,9 +78,10 @@ namespace Runecrypt.EditorTools
 
         static StatMod M(Stat s, StatOp op, float v) => new StatMod { stat = s, op = op, value = v };
 
-        static readonly HashSet<string> RareRelics = new HashSet<string> { "BaraKembar", "CerminRetak", "MataNgengat", "JantungTungku" };
+        static readonly HashSet<string> RareRelics = new HashSet<string>
+            { "BaraKembar", "CerminRetak", "MataNgengat", "JantungTungku", "RantaiNyala", "TengkorakPijar" };
 
-        static RelicDefinition Relic(string file, string name, string desc, bool healFull, params StatMod[] mods)
+        internal static RelicDefinition Relic(string file, string name, string desc, bool healFull, params StatMod[] mods)
         {
             var relic = M1ActorBuilder.LoadOrCreate<RelicDefinition>(RelicDir + file + ".asset", r =>
             {
@@ -164,7 +172,7 @@ namespace Runecrypt.EditorTools
             return prefab;
         }
 
-        static Sprite Sprite(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(JuiceArt + name + ".png");
+        internal static Sprite Sprite(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(JuiceArt + name + ".png");
         static Material Mat(string path) => AssetDatabase.LoadAssetAtPath<Material>(path);
     }
 }

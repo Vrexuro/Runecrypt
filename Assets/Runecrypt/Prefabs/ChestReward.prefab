@@ -57,4 +57,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: fd2204be02adb964f9d0d720f2c9225c, type: 2}
   - {fileID: 11400000, guid: d83763ae1ea102a46999fd648d1097fe, type: 2}
   - {fileID: 11400000, guid: 018b6460c27a7c24bae27336be2ef081, type: 2}
+  - {fileID: 11400000, guid: f1b62d0d4d08ea14fb529ce10c4ad2e8, type: 2}
+  - {fileID: 11400000, guid: aa317c559ae5b8d44ab792295ca05536, type: 2}
+  - {fileID: 11400000, guid: 13b05413b590b6a4f847a57d1a5b0173, type: 2}
   pickupPrefab: {fileID: 5478664243413194656, guid: c10bee7bd4f7a454aad295d8fd879a13, type: 3}
