@@ -200,5 +200,31 @@ namespace Runecrypt.Tests
             Assert.IsTrue(dead, "tick Terbakar membunuh");
             Assert.IsTrue(burns);
         }
+
+        // ---------- Task 5: Tengkorak Pijar ----------
+        [UnityTest]
+        public IEnumerator OrbitSkull_HitsEnemyOncePerCooldown()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 0f));
+            var skullGo = new GameObject("OrbitSkull");
+            skullGo.SetActive(false);
+            var skull = skullGo.AddComponent<OrbitSkull>();
+            var so = new UnityEditor.SerializedObject(skull);
+            so.FindProperty("period").floatValue = 10000f; // praktis diam di kanan pemain
+            so.ApplyModifiedPropertiesWithoutUndo();
+            skullGo.transform.SetParent(player.transform, false);
+            skullGo.SetActive(true);
+            var enemy = E(new Vector2(X + 1.5f, 0f));
+            int hits = 0;
+            enemy.Damaged += _ => hits++;
+            float t0 = Time.time, giveUp = Time.realtimeSinceStartup + 5f;
+            while (Time.time < t0 + 1.1f && Time.realtimeSinceStartup < giveUp) yield return null;
+            float hp = enemy.CurrentHp;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(3, hits, "kena pada 0; 0,5; 1,0 detik");
+            Assert.Less(hp, 100f);
+            Assert.GreaterOrEqual(hp, 100f - 3 * 3f * 1.25f - 1e-3f, "3 damage per sentuhan (+25% kalau terang)");
+        }
     }
 }
