@@ -23,6 +23,7 @@ namespace Runecrypt.EditorTools
             BuildActors();
             M4cMiniBossBuilder.BuildPemadam(); // M5a: boss akhir, sebelum scene lantai memasangnya
             M4aFloorBuilder.BuildScene(); // M4a: scene lantai disalin dari arena yang baru dibangun
+            M5aTitleBuilder.BuildScene(); // M5a: judul jadi scene pertama, lantai kedua
         }
 
         [MenuItem("Runecrypt/M1/2 Build Actors")]

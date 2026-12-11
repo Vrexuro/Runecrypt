@@ -104,7 +104,7 @@ namespace Runecrypt.Game
             for (int i = 0; i < Items.Length; i++)
             {
                 bool on = i == cursor.Index;
-                labels[i].text = on ? "> " + Items[i] + " <" : Items[i];
+                labels[i].text = Items[i]; // Batu tanpa glyph > <: pilihan ditandai warna emas
                 labels[i].color = on ? MenuKit.Gold : MenuKit.Bone;
             }
         }

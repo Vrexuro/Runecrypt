@@ -67,6 +67,7 @@ namespace Runecrypt.Tests
         public IEnumerator TypingNameAndConfirm_SavesEntryAndSetsHighlight()
         {
             yield return new EnterPlayMode();
+            string oldName = PlayerPrefs.GetString("lastName", null); // jangan mengubah nama terakhir di laptop ini
             string path = TempBoard();
             int done = 0;
             var (s, e) = Make(path, () => done++);
@@ -78,6 +79,7 @@ namespace Runecrypt.Tests
             var board = Leaderboard.Load(path);
             int rank = RunResult.HighlightRank;
             File.Delete(path);
+            if (oldName == null) PlayerPrefs.DeleteKey("lastName"); else PlayerPrefs.SetString("lastName", oldName);
             yield return new ExitPlayMode();
             Assert.AreEqual(1, board.Entries.Count);
             Assert.AreEqual("XYZ", board.Entries[0].name);
@@ -95,8 +97,10 @@ namespace Runecrypt.Tests
             yield return null;
             s.Finish(false);
             yield return Realtime(1.3f);
+            string oldName = PlayerPrefs.GetString("lastName", null);
             e.Submit();
             e.Submit();
+            if (oldName == null) PlayerPrefs.DeleteKey("lastName"); else PlayerPrefs.SetString("lastName", oldName);
             int n = Leaderboard.Load(path).Entries.Count;
             File.Delete(path);
             yield return new ExitPlayMode();
