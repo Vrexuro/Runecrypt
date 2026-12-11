@@ -25,7 +25,7 @@ namespace Runecrypt.Tests
             Assert.AreEqual(2f, boss.Definition.introSeconds, 1e-4f);
             Assert.AreEqual(360f, enemy.Definition.maxHp, 1e-4f);
             Assert.AreEqual(2f, enemy.Definition.contactDamage, 1e-4f);
-            Assert.AreEqual(0f, enemy.Definition.controlCooldown, 1e-4f, "stun Ledakan Cahaya tidak ditolak");
+            Assert.AreEqual(5f, enemy.Definition.controlCooldown, 1e-4f, "buta dibatasi seperti mini boss; stun lolos lewat PemadamBrain");
             Assert.IsNull(new SerializedObject(boss).FindProperty("heartPrefab").objectReferenceValue, "tanpa hati jatuhan");
         }
 

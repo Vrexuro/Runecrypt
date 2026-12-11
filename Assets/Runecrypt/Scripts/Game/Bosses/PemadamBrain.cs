@@ -36,6 +36,7 @@ namespace Runecrypt.Game
         {
             boss = GetComponent<MiniBoss>();
             enemy = GetComponent<Enemy>();
+            enemy.StunIgnoresControlCooldown = true;
             boss.PhaseEntered += OnPhase;
             boss.Dying += _ => End();
         }

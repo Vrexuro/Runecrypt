@@ -300,8 +300,8 @@ namespace Runecrypt.Game
         {
             if (PlayerDead || FloorDone)
             {
-                // Debug: R/Start sebelum layar akhir muncul (huruf R milik input nama setelahnya).
-                if (!EndScreen.IsOpen && controls.Gameplay.Restart.WasPressedThisFrame()) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+                // Debug (Editor/development build saja): R sebelum layar akhir muncul; huruf R milik input nama setelahnya.
+                if ((Application.isEditor || Debug.isDebugBuild) && !EndScreen.IsOpen && controls.Gameplay.Restart.WasPressedThisFrame()) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
                 return;
             }
             if (!inCombat || Transitioning) return;

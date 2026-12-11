@@ -107,6 +107,38 @@ namespace Runecrypt.Tests
             Assert.AreEqual(1, n);
         }
 
+        // Review akhir M5a: tombol dash/tembak yang masih ditekan saat panel muncul tidak langsung menyimpan nama.
+        [UnityTest]
+        public IEnumerator Input_IgnoredBrieflyAfterShow()
+        {
+            yield return new EnterPlayMode();
+            var (s, e) = Make(TempBoard());
+            yield return null;
+            s.Finish(false);
+            yield return EndScreenWait(e);
+            bool readyAtShow = e.InputReady;
+            yield return Realtime(0.7f);
+            bool readyLater = e.InputReady;
+            yield return new ExitPlayMode();
+            Assert.IsFalse(readyAtShow);
+            Assert.IsTrue(readyLater);
+        }
+
+        static IEnumerator EndScreenWait(EndScreen e)
+        {
+            float end = Time.realtimeSinceStartup + 3f;
+            while (!e.Shown && Time.realtimeSinceStartup < end) yield return null;
+        }
+
+        // Start gamepad milik Jeda; Restart debug hanya R keyboard (tidak me-restart run pengunjung di booth).
+        [Test]
+        public void Restart_HasNoGamepadBinding()
+        {
+            var c = new RunecryptControls();
+            foreach (var b in c.Gameplay.Restart.bindings) StringAssert.DoesNotContain("Gamepad", b.path);
+            Object.DestroyImmediate(c.asset); // Dispose memanggil Destroy, tidak boleh di Edit mode
+        }
+
         [Test]
         public void NoOnGuiPromptRemains()
         {

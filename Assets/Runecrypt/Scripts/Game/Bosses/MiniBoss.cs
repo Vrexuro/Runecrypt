@@ -92,6 +92,7 @@ namespace Runecrypt.Game
                     if (player != null && Vector2.Distance(pos, player.transform.position) < PlayerGap) continue;
                     var s = Instantiate(prefab, pos, Quaternion.identity, transform.parent);
                     s.gameObject.SetActive(true);
+                    s.IsSummon = true;
                     summoned.Add(s);
                     StartCoroutine(FadeIn(s));
                     made++;

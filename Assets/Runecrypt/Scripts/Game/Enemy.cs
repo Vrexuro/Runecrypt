@@ -210,7 +210,11 @@ namespace Runecrypt.Game
 
         public void Blind(float until) { if (TakeControl()) blindUntil = Mathf.Max(blindUntil, until); }
         // Stun (GDD §5.4): diam sesaat dan tidak menyerang. Knockback tetap berlaku. Dipakai Ledakan Cahaya (M3).
-        public void Stun(float until) { if (TakeControl()) stunUntil = Mathf.Max(stunUntil, until); }
+        public void Stun(float until) { if (StunIgnoresControlCooldown || TakeControl()) stunUntil = Mathf.Max(stunUntil, until); }
+        // Sang Pemadam: stun Ledakan Cahaya selalu masuk, buta tetap dibatasi controlCooldown (spec M5a §4).
+        public bool StunIgnoresControlCooldown { get; set; }
+        // Musuh panggilan boss: tidak dihitung di skor run.
+        public bool IsSummon { get; internal set; }
 
         float controlReadyAt;
         // Mini boss: stun/buta hanya kena sekali tiap controlCooldown detik; panggilan berulang selama efek berjalan ditolak.

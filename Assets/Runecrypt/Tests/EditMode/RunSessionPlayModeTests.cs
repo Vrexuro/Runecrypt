@@ -37,6 +37,24 @@ namespace Runecrypt.Tests
             Assert.AreEqual(at, paused, 1e-4f, "jam berhenti selama jeda");
         }
 
+        // Review akhir M5a: panggilan boss tidak dihitung, supaya skor tidak bisa di-farm dengan menunda boss.
+        [UnityTest]
+        public IEnumerator Kills_IgnoreSummons()
+        {
+            yield return new EnterPlayMode();
+            CryptKitPlayModeTests.MakePlayer(new Vector2(470f, 20f));
+            var s = Session();
+            var (boss, _) = PemadamPlayModeTests.MakeBoss(new Vector2(450f, 0f), summonEvery: 0.2f);
+            yield return Realtime(0.4f);
+            int summoned = boss.Summoned.Count;
+            foreach (var e in new System.Collections.Generic.List<Enemy>(boss.Summoned)) FloorDirectorPlayModeTests.Kill(e);
+            yield return null;
+            int kills = s.Kills;
+            yield return new ExitPlayMode();
+            Assert.Greater(summoned, 0);
+            Assert.AreEqual(0, kills);
+        }
+
         [UnityTest]
         public IEnumerator Kills_CountsEveryEnemyDeath()
         {

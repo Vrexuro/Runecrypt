@@ -21,10 +21,10 @@ namespace Runecrypt.Tests
 
         static void Hit(Enemy e, float dmg) => e.TakeHit(new HitInfo(dmg, Element.None, false, (Vector2)e.transform.position + Vector2.left));
 
-        internal static (MiniBoss boss, PemadamBrain brain) MakeBoss(Vector2 pos, float summonEvery = 10f, float hp = 100f)
+        internal static (MiniBoss boss, PemadamBrain brain) MakeBoss(Vector2 pos, float summonEvery = 10f, float hp = 100f, float controlCooldown = 0f)
         {
             var def = ScriptableObject.CreateInstance<EnemyDefinition>();
-            def.maxHp = hp; def.moveSpeed = 0f; def.ignoresKnockback = true; def.controlCooldown = 0f;
+            def.maxHp = hp; def.moveSpeed = 0f; def.ignoresKnockback = true; def.controlCooldown = controlCooldown;
             var mb = ScriptableObject.CreateInstance<MiniBossDefinition>();
             mb.displayName = "Test Boss"; mb.phaseThresholds = new[] { 0.66f, 0.33f }; mb.phaseInvulnerable = 0f; mb.introSeconds = 0f;
             var pelita = ProjectilePlayModeTests.MakeEnemy(new Vector2(-900f, -900f), 5f);
@@ -193,6 +193,28 @@ namespace Runecrypt.Tests
             Assert.IsTrue(during, "Kelaparan mulai di fase 3");
             Assert.IsFalse(hunger, "Kelaparan selesai saat mati");
             Assert.AreEqual(1f, scale, 1e-4f, "cahaya pemain pulih");
+        }
+
+        // Review akhir M5a: hanya stun yang lolos dari jeda kebal kontrol; buta tetap dibatasi (spec §4).
+        [UnityTest]
+        public IEnumerator Stun_IgnoresControlCooldown_BlindDoesNot()
+        {
+            yield return new EnterPlayMode();
+            CryptKitPlayModeTests.MakePlayer(new Vector2(X + 20f, 20f));
+            var (boss, _) = MakeBoss(new Vector2(X, 0f), controlCooldown: 5f);
+            yield return null;
+            var e = boss.Enemy;
+            e.Blind(Time.time + 0.1f);
+            yield return Realtime(0.25f);
+            e.Blind(Time.time + 5f);
+            bool blindAgain = e.IsStunnedOrBlind;
+            e.Stun(Time.time + 0.1f);
+            yield return Realtime(0.25f);
+            e.Stun(Time.time + 5f);
+            bool stunAgain = e.IsStunned;
+            yield return new ExitPlayMode();
+            Assert.IsFalse(blindAgain, "buta kedua ditolak selama jeda kebal");
+            Assert.IsTrue(stunAgain, "stun selalu masuk");
         }
 
         [UnityTest]

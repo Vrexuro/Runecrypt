@@ -42,7 +42,8 @@ namespace Runecrypt.Game
         void OnDisable() => Enemy.AnyDied -= OnEnemyDied;
         void OnDestroy() { if (Current == this) Current = null; }
 
-        void OnEnemyDied(Enemy e) { if (!IsOver) Kills++; }
+        // Panggilan boss tidak dihitung: menunda boss tidak boleh menaikkan skor.
+        void OnEnemyDied(Enemy e) { if (!IsOver && !e.IsSummon) Kills++; }
 
         // Waktu nyata selama permainan berjalan: hit-stop tidak memotong jam, jeda dan panel beku menghentikannya.
         void Update()

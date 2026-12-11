@@ -322,17 +322,6 @@
                 },
                 {
                     "name": "",
-                    "id": "3e124e9b-92c4-4459-99bc-d083dc03e645",
-                    "path": "<Gamepad>/start",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Gamepad",
-                    "action": "Restart",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "346676fc-334d-4189-a271-edfca4be87c9",
                     "path": "<Mouse>/rightButton",
                     "interactions": "",

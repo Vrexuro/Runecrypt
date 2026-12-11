@@ -24,10 +24,12 @@ namespace Runecrypt.Game
         internal bool Shown => root != null && root.activeSelf;
         internal string TitleText => title != null ? title.text : "";
         internal NameEntry Name { get; private set; }
+        internal bool InputReady => Shown && Time.unscaledTime >= inputFrom;
 
         RunSession session;
         RunResultData result;
-        float showAt = -1f;
+        float showAt = -1f, inputFrom;
+        const float InputGuard = 0.6f; // tombol dash/tembak yang masih ditekan saat panel muncul diabaikan
         bool submitted;
         GameObject root;
         Text title, stats, hint;
@@ -67,7 +69,7 @@ namespace Runecrypt.Game
         {
             if (showAt >= 0f && Time.unscaledTime >= showAt) { showAt = -1f; Show(); }
             if (!Shown || submitted) return;
-            ReadInput();
+            if (InputReady) ReadInput();
             Paint();
         }
 
@@ -77,6 +79,7 @@ namespace Runecrypt.Game
             GamePause.IsPaused = true;
             Time.timeScale = 0f;
             IsOpen = true;
+            inputFrom = Time.unscaledTime + InputGuard;
             Name = new NameEntry(PlayerPrefs.GetString(NameKey, "AAA"));
             title.text = result.won ? "VICTORY" : "FALLEN";
             title.color = result.won ? MenuKit.Gold : MenuKit.Red;
@@ -102,7 +105,16 @@ namespace Runecrypt.Game
             if (h < 0) Name.Left();
             if (h > 0) Name.Right();
             if (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame) Name.Back();
-            if (MenuInput.Confirm()) Submit();
+            if (NameConfirm()) Submit();
+        }
+
+        // Enter atau A saja: Spasi milik Dash, jadi tidak ikut menyimpan nama.
+        static bool NameConfirm()
+        {
+            var kb = Keyboard.current;
+            var pad = Gamepad.current;
+            return (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))
+                || (pad != null && pad.buttonSouth.wasPressedThisFrame);
         }
 
         internal void Submit()

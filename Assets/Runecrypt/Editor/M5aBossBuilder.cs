@@ -20,7 +20,7 @@ namespace Runecrypt.EditorTools
 
             var def = EnemyDef("SangPemadam", "The Extinguisher", 360f, 1.2f, jubah);
             def.contactDamage = 2f;
-            def.controlCooldown = 0f; // stun Ledakan Cahaya selalu masuk (bonus fase 3)
+            def.controlCooldown = ControlCooldown; // buta dibatasi seperti mini boss; stun lolos lewat PemadamBrain
             def.deathEffect = DeathFx("DeathPemadam", "pemadam_death_", 4, 8f);
             def.remains = null;
             EditorUtility.SetDirty(def);
