@@ -164,6 +164,10 @@ namespace Runecrypt.EditorTools
             fso.FindProperty("chestPrefab").objectReferenceValue = Load("BossChest")?.GetComponent<BossChest>();
             fso.FindProperty("gatePrefab").objectReferenceValue = Load("SealedGate")?.GetComponent<SealedGate>();
             fso.FindProperty("furnacePrefab").objectReferenceValue = Load("Furnace")?.GetComponent<Furnace>();
+            fso.FindProperty("guruDarkPrefab").objectReferenceValue = Load("GuruDark");
+            fso.FindProperty("smokePrefab").objectReferenceValue = Load("PemadamSmoke");
+            fso.FindProperty("guruFreePrefab").objectReferenceValue = Load("GuruFree");
+            SetRefs(fso, "fxPrefabs", System.Array.ConvertAll(new[] { "BoneAbsorb", "WickAbsorb", "DarkBurst", "EmberHandover" }, n => (Object)Load("Fx/" + n)));
             fso.ApplyModifiedPropertiesWithoutUndo();
 
             var hud = new GameObject("HUD").AddComponent<HudView>();

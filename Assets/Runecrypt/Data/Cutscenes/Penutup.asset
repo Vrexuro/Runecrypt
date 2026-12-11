@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ab4315b266f47a4f81254e07dc27bbb, type: 3}
+  m_Name: Penutup
+  m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.CutsceneDefinition
+  id: ending
+  steps:
+  - rid: 3767616500268007569
+  - rid: 3767616500268007570
+  - rid: 3767616500268007571
+  - rid: 3767616500268007572
+  - rid: 3767616500268007573
+  - rid: 3767616500268007574
+  - rid: 3767616500268007575
+  - rid: 3767616500268007576
+  - rid: 3767616500268007577
+  - rid: 3767616500268007578
+  - rid: 3767616500268007579
+  - rid: 3767616500268007580
+  - rid: 3767616500268007581
+  - rid: 3767616500268007582
+  - rid: 3767616500268007583
+  - rid: 3767616500268007584
+  - rid: 3767616500268007585
+  - rid: 3767616500268007586
+  - rid: 3767616500268007587
+  shortSteps: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3767616500268007569
+      type: {class: LetterboxStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        show: 1
+        seconds: 0.4
+    - rid: 3767616500268007570
+      type: {class: FlashStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        seconds: 0.2
+    - rid: 3767616500268007571
+      type: {class: ShakeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        trauma: 0.5
+    - rid: 3767616500268007572
+      type: {class: ParticlesStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        prefab: DarkBurst
+        from: guru
+        to: 
+        seconds: 1.5
+    - rid: 3767616500268007573
+      type: {class: InvokeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        key: free_guru
+    - rid: 3767616500268007574
+      type: {class: CameraPanStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        anchor: guru
+        seconds: 1.2
+    - rid: 3767616500268007575
+      type: {class: WaitStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        seconds: 1.5
+    - rid: 3767616500268007576
+      type: {class: ShowLineStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        speaker: Guru
+        text: Kau datang sejauh ini... Api ini milikmu sekarang.
+        holdSeconds: 3.5
+    - rid: 3767616500268007577
+      type: {class: ShowLineStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        speaker: Guru
+        text: Jaga ia. Bukan untuk membakar, tapi untuk menjaga.
+        holdSeconds: 3.5
+    - rid: 3767616500268007578
+      type: {class: ParticlesStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        prefab: EmberHandover
+        from: guru
+        to: player
+        seconds: 2
+    - rid: 3767616500268007579
+      type: {class: InvokeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        key: player_glow
+    - rid: 3767616500268007580
+      type: {class: WaitStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        seconds: 1.5
+    - rid: 3767616500268007581
+      type: {class: CameraPanStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        anchor: furnace
+        seconds: 1.5
+    - rid: 3767616500268007582
+      type: {class: MoveActorStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: player
+        anchor: furnace_front
+        seconds: 2
+    - rid: 3767616500268007583
+      type: {class: InvokeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        key: light_furnace
+    - rid: 3767616500268007584
+      type: {class: WaitStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        seconds: 1
+    - rid: 3767616500268007585
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: global
+        intensity: 1.1
+        color: {r: 1, g: 0.88, b: 0.72, a: 1}
+        seconds: 4
+    - rid: 3767616500268007586
+      type: {class: WaitStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        seconds: 2
+    - rid: 3767616500268007587
+      type: {class: FadeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        toAlpha: 1
+        seconds: 1

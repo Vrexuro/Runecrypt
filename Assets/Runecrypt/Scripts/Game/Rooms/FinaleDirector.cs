@@ -3,6 +3,7 @@ using System.Collections;
 using System.Linq;
 using Runecrypt.Core;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace Runecrypt.Game
 {
@@ -16,10 +17,16 @@ namespace Runecrypt.Game
         [SerializeField] SealedGate gatePrefab;
         [SerializeField] Furnace furnacePrefab;
         [SerializeField] float fadeSeconds = 0.4f;
+        [Header("Cutscene (M5bCutsceneBuilder)")]
+        [Tooltip("Aktor: sang guru sebelum dirasuki, asap Sang Pemadam, sang guru bebas berlutut.")]
+        [SerializeField] GameObject guruDarkPrefab, smokePrefab, guruFreePrefab;
+        [Tooltip("Efek partikel cutscene, dipanggil dengan nama prefab (BoneAbsorb, WickAbsorb, DarkBurst, EmberHandover).")]
+        [SerializeField] GameObject[] fxPrefabs = new GameObject[0];
 
         // Sel peta 30x17 (keputusan Claude, spec §5–§7: posisi diserahkan ke builder).
         static readonly Vector2Int ArenaFurnaceCell = new Vector2Int(14, 8), ChestCell = new Vector2Int(11, 11), GateCell = new Vector2Int(14, 14);
         static readonly Vector2Int LastFurnaceCell = new Vector2Int(14, 14), GuruCell = new Vector2Int(14, 10), EntryCell = new Vector2Int(14, 2);
+        static readonly Vector2Int LeftCell = new Vector2Int(3, 8), RightCell = new Vector2Int(26, 8), SmokeCell = new Vector2Int(2, 15), FrontCell = new Vector2Int(14, 12);
 
         public event Action GuruDefeated;
         internal RoomInstance Deepest { get; private set; }
@@ -33,6 +40,11 @@ namespace Runecrypt.Game
         RoomInstance bossRoom;
         CutscenePlayer cutscenes;
         bool entering;
+
+        internal void ConfigureArt(GameObject guruDark, GameObject smoke, GameObject guruFree, GameObject[] fx)
+        {
+            guruDarkPrefab = guruDark; smokePrefab = smoke; guruFreePrefab = guruFree; fxPrefabs = fx;
+        }
 
         internal void Configure(CutsceneDefinition fusion, CutsceneDefinition ending, MiniBoss guru, BossChest chest, SealedGate gate, Furnace furnace)
         {
@@ -79,6 +91,8 @@ namespace Runecrypt.Game
             if (floor.PlayerDead) yield break;
             yield return Play(fusion);
             if (floor.PlayerDead || Guru == null) yield break;
+            Hide("guru_dark");
+            Hide("pemadam_smoke");
             Guru.gameObject.SetActive(true);
             Guru.BeginIntro(Time.time);
             Guru.Defeated += OnGuruDefeated;
@@ -106,6 +120,7 @@ namespace Runecrypt.Game
             }
             var cam = FindFirstObjectByType<CameraFollow>();
             if (cam != null) cam.SetRoom(Deepest.WorldRect, snap: true);
+            Context = BuildContext();
             if (HudView.Instance != null) HudView.Instance.ShowRoomCard(RoomKind.Deepest);
         }
 
@@ -117,18 +132,87 @@ namespace Runecrypt.Game
                 cutscenes = new GameObject("Cutscene").AddComponent<CutscenePlayer>();
                 cutscenes.transform.SetParent(transform, false);
             }
-            Context = BuildContext();
+            Context ??= BuildContext();
             yield return cutscenes.Run(def, Context);
         }
 
+        // Nama anchor, aktor, lampu, dan event dipakai aset Penyatuan/Penutup (spec §10).
         CutsceneContext BuildContext()
         {
             var ctx = new CutsceneContext { Camera = FindFirstObjectByType<CameraFollow>(), Shake = FindFirstObjectByType<CameraShake>() };
-            if (LastFurnace != null) ctx.Anchors["furnace"] = LastFurnace.transform;
-            if (Guru != null) { ctx.Anchors["guru"] = Guru.transform; ctx.Actors["guru"] = Guru.gameObject; }
-            if (PlayerController.Instance != null) ctx.Anchors["player"] = PlayerController.Instance.transform;
-            ctx.Invoked += key => { if (key == "light_furnace" && LastFurnace != null) LastFurnace.Light(false); };
+            foreach (var (key, cell) in new[] { ("entry", EntryCell), ("guru", GuruCell), ("left", LeftCell), ("right", RightCell), ("furnace_front", FrontCell) })
+                ctx.Anchors[key] = Anchor(key, Deepest.CellCenter(cell) + new Vector2(0.5f, 0f));
+            if (LastFurnace != null)
+            {
+                ctx.Anchors["furnace"] = LastFurnace.transform;
+                var glow = LastFurnace.GetComponentInChildren<Light2D>(true);
+                if (glow != null) ctx.Lights["furnace"] = glow;
+            }
+            var player = PlayerController.Instance;
+            if (player != null) { ctx.Anchors["player"] = player.transform; ctx.Actors["player"] = player.gameObject; }
+            var global = FindObjectsByType<Light2D>(FindObjectsSortMode.None).FirstOrDefault(l => l.lightType == Light2D.LightType.Global);
+            if (global != null) ctx.Lights["global"] = global;
+            var dark = Actor(ctx, "guru_dark", guruDarkPrefab, ctx.Anchors["guru"].position, true);
+            if (dark != null)
+            {
+                var eyes = dark.transform.Find("Eyes");
+                if (eyes != null) ctx.Actors["guru_eyes"] = eyes.gameObject;
+                var light = dark.GetComponentInChildren<Light2D>(true);
+                if (light != null) ctx.Lights["guru"] = light;
+            }
+            Actor(ctx, "pemadam_smoke", smokePrefab, Deepest.CellCenter(SmokeCell), true);
+            Actor(ctx, "guru_free", guruFreePrefab, ctx.Anchors["guru"].position, false);
+            foreach (var fx in fxPrefabs) if (fx != null) ctx.Prefabs[fx.name] = fx;
+            ctx.Invoked += OnCue;
             return ctx;
+        }
+
+        Transform Anchor(string key, Vector2 at)
+        {
+            var t = new GameObject("Anchor_" + key).transform;
+            t.SetParent(Deepest.transform, false);
+            t.position = at;
+            return t;
+        }
+
+        GameObject Actor(CutsceneContext ctx, string key, GameObject prefab, Vector2 at, bool active)
+        {
+            if (prefab == null) return null;
+            var go = Instantiate(prefab, at, Quaternion.identity, Deepest.transform);
+            go.SetActive(active);
+            ctx.Actors[key] = go;
+            return go;
+        }
+
+        void Hide(string actor)
+        {
+            if (Context != null && Context.Actors.TryGetValue(actor, out var go) && go != null) go.SetActive(false);
+        }
+
+        void OnCue(string key)
+        {
+            switch (key)
+            {
+                case "spawn_guru": // siluet menyala seperti sang guru asli; yang asli aktif setelah cutscene
+                    if (Context.Actors.TryGetValue("guru_dark", out var dark) && dark != null && Guru != null
+                        && dark.TryGetComponent<SpriteRenderer>(out var sr) && Guru.TryGetComponent<SpriteRenderer>(out var real))
+                        sr.sprite = real.sprite;
+                    break;
+                case "free_guru":
+                    if (Context.Actors.TryGetValue("guru_free", out var free) && free != null)
+                    {
+                        if (Guru != null) free.transform.position = Guru.transform.position;
+                        free.SetActive(true);
+                    }
+                    if (Guru != null) Guru.gameObject.SetActive(false); // efek mati sudah dimunculkan Enemy
+                    break;
+                case "player_glow":
+                    if (PlayerController.Instance != null) PlayerController.Instance.WidenLight(1.6f, 1.5f);
+                    break;
+                case "light_furnace":
+                    if (LastFurnace != null) LastFurnace.Light(false);
+                    break;
+            }
         }
 
         void OnGuruDefeated(MiniBoss boss)

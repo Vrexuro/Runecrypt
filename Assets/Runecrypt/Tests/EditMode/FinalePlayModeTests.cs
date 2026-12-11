@@ -193,6 +193,45 @@ namespace Runecrypt.Tests
             Assert.AreEqual(atEnding, final, 0.05f, "jam berhenti saat guru kalah");
         }
 
+        // Kedua cutscene asli tanpa skip, dengan anchor dan lampu nyata: VICTORY, tungku menyala, cahaya global naik.
+        [UnityTest]
+        public IEnumerator FullFinale_Watched_EndsInVictory()
+        {
+            yield return new EnterPlayMode();
+            var global = new GameObject("Global Light 2D").AddComponent<UnityEngine.Rendering.Universal.Light2D>();
+            global.lightType = UnityEngine.Rendering.Universal.Light2D.LightType.Global;
+            global.intensity = 0.3f;
+            FinaleDirector f = null;
+            var d = Make(configure: fd =>
+            {
+                fd.ConfigureFinalBoss(MiniTemplate());
+                f = fd.gameObject.AddComponent<FinaleDirector>();
+                var chest = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/BossChest.prefab").GetComponent<BossChest>();
+                f.Configure(CutsceneContentTests.Load("Penyatuan"), CutsceneContentTests.Load("Penutup"), MiniTemplate(), chest,
+                    Template<SealedGate>("GateTemplate"), AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/Furnace.prefab").GetComponent<Furnace>());
+                GameObject P(string n) => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/" + n + ".prefab");
+                f.ConfigureArt(P("GuruDark"), P("PemadamSmoke"), P("GuruFree"),
+                    new[] { P("Fx/BoneAbsorb"), P("Fx/WickAbsorb"), P("Fx/DarkBurst"), P("Fx/EmberHandover") });
+            });
+            yield return null;
+            yield return BeatPemadam(d);
+            Gate().Interact(PlayerController.Instance);
+            yield return Until(() => f.Guru != null && f.Guru.gameObject.activeSelf && !f.Guru.InIntro, 35f); // penyatuan ±21 dtk
+            bool guruUp = f.Guru != null && f.Guru.gameObject.activeSelf;
+            if (guruUp) Kill(f.Guru.Enemy);
+            yield return Until(() => RunSession.Current.IsOver, 45f);
+            bool won = RunSession.Current.IsOver && RunSession.Current.Result.won;
+            bool lit = f.LastFurnace != null && f.LastFurnace.Lit;
+            float light = global.intensity;
+            bool free = f.Context != null && f.Context.Actors.TryGetValue("guru_free", out var g) && g != null && g.activeSelf;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(guruUp, "guru aktif setelah penyatuan");
+            Assert.IsTrue(won, "VICTORY");
+            Assert.IsTrue(lit, "tungku terakhir menyala");
+            Assert.Greater(light, 0.3f, "cahaya global naik");
+            Assert.IsTrue(free, "sang guru bebas berlutut");
+        }
+
         [Test]
         public void DeepestLayout_ParsesAsDeepest_WithFourBraziers()
         {
