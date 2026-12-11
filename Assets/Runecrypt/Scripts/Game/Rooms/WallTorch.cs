@@ -14,6 +14,15 @@ namespace Runecrypt.Game
         [SerializeField] FeedbackProfile igniteProfile;
 
         public bool Lit { get; private set; }
+        public bool Suppressed { get; private set; }
+
+        // M5b: dipadamkan sementara oleh aura pintu boss; Lit tetap, nyala kembali saat dilepas.
+        public void Suppress(bool on)
+        {
+            Suppressed = on;
+            if (flame != null) flame.enabled = Lit && !on;
+            if (torchLight != null) torchLight.enabled = Lit && !on;
+        }
 
         public void Ignite()
         {

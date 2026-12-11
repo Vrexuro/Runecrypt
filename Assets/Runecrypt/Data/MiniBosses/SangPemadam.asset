@@ -18,3 +18,4 @@ MonoBehaviour:
   - 0.33
   phaseInvulnerable: 1
   introSeconds: 2
+  doorPrefab: {fileID: 7542950492231541402, guid: 180d30ee45a20b247a4484dc741eb0be, type: 3}

@@ -22,6 +22,7 @@ namespace Runecrypt.Tests
             var wall = ScriptableObject.CreateInstance<Tile>();
             wall.colliderType = Tile.ColliderType.Grid; // tile uji tanpa sprite: collider dari sel grid
             p.wallTile = wall;
+            p.treasureDoorFrame = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), Vector2.one * 0.5f, 4f); // M5b: bingkai emas
             return p;
         }
 

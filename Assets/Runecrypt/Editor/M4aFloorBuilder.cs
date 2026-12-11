@@ -40,6 +40,7 @@ namespace Runecrypt.EditorTools
             var wall = AssetDatabase.LoadAssetAtPath<Tile>(TilesDir + "Wall.asset");
             p.wallTile = wall;
             p.doorBarsSprite = wall != null ? wall.sprite : null; // shortcut: jeruji sementara = ubin tembok; pintu bergaya di M5
+            p.treasureDoorFrame = M5bContentBuilder.S("door_gold"); // M5b §12
             p.tombstone = Load("Tombstone");
             p.sarcophagus = Load("Sarcophagus");
             p.brazier = Load("Brazier");

@@ -15,6 +15,8 @@ namespace Runecrypt.Game
         [Tooltip("Ubin pilar dan tembok dalam (kosong = pakai wallTile).")]
         public TileBase pillarTile;
         public Sprite doorBarsSprite;
+        [Tooltip("M5b: bingkai emas pintu menuju ruang harta.")]
+        public Sprite treasureDoorFrame;
 
         public GameObject tombstone, sarcophagus, brazier, urn, frostPuddle, iceCrystal, lightningPillar;
 

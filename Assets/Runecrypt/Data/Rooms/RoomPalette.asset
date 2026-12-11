@@ -22,6 +22,7 @@ MonoBehaviour:
   wallTile: {fileID: 11400000, guid: 459d012b03fbeb3439208d032691b2f0, type: 2}
   pillarTile: {fileID: 0}
   doorBarsSprite: {fileID: 21300000, guid: bedd27088dfc15446af17a975f556219, type: 3}
+  treasureDoorFrame: {fileID: 21300000, guid: d5b1cb331ba71f048a24b705906eb6f6, type: 3}
   tombstone: {fileID: 2084358442912177000, guid: 047cfa9d3c262cb41ae005efebe90ac9, type: 3}
   sarcophagus: {fileID: 4252957661868320492, guid: e8fb054233fc89948b477901ac1d043d, type: 3}
   brazier: {fileID: 7080688376617773692, guid: f3936f9a9961ed946abf06e6e30b3b90, type: 3}

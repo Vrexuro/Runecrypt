@@ -11,5 +11,7 @@ namespace Runecrypt.Core
         public float[] phaseThresholds = { 0.5f };
         public float phaseInvulnerable = 1f;
         public float introSeconds = 1.5f;
+        [Tooltip("M5b: hiasan pintu menuju ruangan boss ini (tirai Sang Pemadam), dipasang di pintu ruang tetangga.")]
+        public GameObject doorPrefab;
     }
 }

@@ -19,6 +19,23 @@ namespace Runecrypt.EditorTools
             BuildChestAndCurse();
             BuildGate();
             BuildFurnace();
+            BuildBossDoor();
+        }
+
+        // Tirai jubah bermata merah di pintu ruang boss (spec §12), dipasang lewat MiniBossDefinition.doorPrefab Sang Pemadam.
+        static void BuildBossDoor()
+        {
+            var go = new GameObject("BossDoorVeil");
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = S("door_veil_0");
+            sr.sortingOrder = 1;
+            Flipbook(go, "door_veil_", 2, 3f, true);
+            go.AddComponent<BossDoorAura>();
+            var veil = Save(go, "BossDoorVeil");
+            var def = AssetDatabase.LoadAssetAtPath<MiniBossDefinition>("Assets/Runecrypt/Data/MiniBosses/SangPemadam.asset");
+            if (def == null) return;
+            def.doorPrefab = veil;
+            EditorUtility.SetDirty(def);
         }
 
         static void BuildChestAndCurse()

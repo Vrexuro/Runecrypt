@@ -186,7 +186,7 @@ namespace Runecrypt.Game
             var open = Layout.Exits(room).Select(e => e.side).ToList();
             var origin = new Vector2Int(room.Cell.x * RoomMap.Width, room.Cell.y * RoomMap.Height);
             var inst = RoomStamper.Stamp(map, palette, origin, transform, $"Room_{room.Cell.x}_{room.Cell.y}_{room.Kind}", open);
-            foreach (var g in inst.Gates) g.PlayerExited += OnGateExited;
+            foreach (var g in inst.Gates) { g.PlayerExited += OnGateExited; DressGate(room, g); }
             // Sebelum SetLive(false): obor dan lampu ruangan ikut nonaktif bersama ruangannya.
             if (room.Kind == RoomKind.Enemy && torchPrefab != null && emberPrefab != null)
                 illuminations[room] = RoomIllumination.Attach(inst, torchPrefab, emberPrefab, TorchSlots.Pick(map), roomLitProfile);
@@ -196,6 +196,29 @@ namespace Runecrypt.Game
         }
 
         // Ruang slot mini boss dicetak ulang dengan arena berceleh lebar (spec arena 2026-12-06) supaya boss besar tidak tersangkut.
+        // M5b §12: pintu ke ruang harta berbingkai emas; pintu ke ruang boss memakai hiasan dari MiniBossDefinition boss akhir.
+        void DressGate(FloorRoom room, DoorGate gate)
+        {
+            var next = Layout.At(room.Cell + FloorLayout.Step(gate.Side));
+            if (next == null) return;
+            var size = gate.Side == DoorSide.Up || gate.Side == DoorSide.Down ? new Vector3(2f, 1f, 1f) : new Vector3(1f, 3f, 1f);
+            if (next.Kind == RoomKind.Treasure && palette.treasureDoorFrame != null)
+            {
+                var frame = new GameObject("GoldFrame").AddComponent<SpriteRenderer>();
+                frame.sprite = palette.treasureDoorFrame;
+                frame.sortingOrder = 1;
+                frame.transform.SetParent(gate.transform, false);
+                frame.transform.localScale = size; // sprite 1 petak direntangkan selebar celah, seperti jeruji
+            }
+            var door = next.Kind == RoomKind.Boss && finalBoss != null ? finalBoss.Definition.doorPrefab : null;
+            if (door != null)
+            {
+                var d = Instantiate(door, gate.transform, false);
+                d.transform.localScale = size;
+                d.SetActive(true);
+            }
+        }
+
         static readonly Vector2Int DeepestOrigin = new Vector2Int(-10 * RoomMap.Width, -10 * RoomMap.Height);
 
         void SwapToArenaIfMiniBossSlot(FloorRoom room)

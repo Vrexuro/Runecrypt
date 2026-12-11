@@ -43,5 +43,15 @@ namespace Runecrypt.Tests
             Assert.IsNotNull(so.FindProperty("glow").objectReferenceValue);
             Assert.IsFalse(furnace.GetComponent<SpriteFlipbook>().enabled, "mati sampai dinyalakan");
         }
+
+        [Test]
+        public void PemadamDoor_IsVeilWithAura()
+        {
+            var def = AssetDatabase.LoadAssetAtPath<MiniBossDefinition>("Assets/Runecrypt/Data/MiniBosses/SangPemadam.asset");
+            Assert.IsNotNull(def.doorPrefab);
+            Assert.IsNotNull(def.doorPrefab.GetComponent<BossDoorAura>());
+            var palette = AssetDatabase.LoadAssetAtPath<RoomPalette>("Assets/Runecrypt/Data/Rooms/RoomPalette.asset");
+            Assert.IsNotNull(palette.treasureDoorFrame, "bingkai emas");
+        }
     }
 }

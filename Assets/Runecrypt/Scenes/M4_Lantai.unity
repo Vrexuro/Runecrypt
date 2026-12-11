@@ -176,7 +176,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4f7be14377e0f7849a9f3b9dab3ca571, type: 3}
---- !u!1 &1396545619
+--- !u!1 &431101209
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -184,55 +184,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1396545621}
-  - component: {fileID: 1396545620}
-  m_Layer: 0
-  m_Name: LightFieldHost
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1396545620
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1396545619}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1489ac6f25957e247b513c03b5ea39d6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.LightFieldHost
-  wallMask:
-    serializedVersion: 2
-    m_Bits: 256
---- !u!4 &1396545621
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1396545619}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1411538299
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1411538301}
-  - component: {fileID: 1411538300}
+  - component: {fileID: 431101211}
+  - component: {fileID: 431101210}
   m_Layer: 0
   m_Name: HUD
   m_TagString: Untagged
@@ -240,13 +193,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1411538300
+--- !u!114 &431101210
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1411538299}
+  m_GameObject: {fileID: 431101209}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4f1161e17318704b9ad24593d9ce38c, type: 3}
@@ -279,13 +232,13 @@ MonoBehaviour:
   upgradeDenied: {fileID: 11400000, guid: ec2b07f0664d45a4e8442280d5d21ef1, type: 2}
   bannerSeconds: 1.5
   bannerFade: 0.5
---- !u!4 &1411538301
+--- !u!4 &431101211
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1411538299}
+  m_GameObject: {fileID: 431101209}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -294,7 +247,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1510163220
+--- !u!1 &734909020
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -302,9 +255,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1510163223}
-  - component: {fileID: 1510163222}
-  - component: {fileID: 1510163221}
+  - component: {fileID: 734909023}
+  - component: {fileID: 734909022}
+  - component: {fileID: 734909021}
   m_Layer: 0
   m_Name: FloorDirector
   m_TagString: Untagged
@@ -312,13 +265,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1510163221
+--- !u!114 &734909021
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1510163220}
+  m_GameObject: {fileID: 734909020}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4b9b5602fce36d94997b049e61f53a73, type: 3}
@@ -339,13 +292,13 @@ MonoBehaviour:
   - {fileID: 2826382604405542199, guid: afed1d898ce35704aa60a5fc4a5ace1a, type: 3}
   - {fileID: 4274016032399411148, guid: 3d3ef2ad5f5151a429b217977885f0e6, type: 3}
   - {fileID: 5631428514840718632, guid: b52bd6245719d514dbbfd6fad3f67663, type: 3}
---- !u!114 &1510163222
+--- !u!114 &734909022
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1510163220}
+  m_GameObject: {fileID: 734909020}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f8329608af29fcb439dfbd4482791232, type: 3}
@@ -424,13 +377,60 @@ MonoBehaviour:
   - {fileID: 2122912693146053981, guid: a1510a29d143f25428419963dd941fae, type: 3}
   - {fileID: 1300044686819412805, guid: baec612347a0e994d99dfdc03c423055, type: 3}
   debugSeed: 
---- !u!4 &1510163223
+--- !u!4 &734909023
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1510163220}
+  m_GameObject: {fileID: 734909020}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1396545619
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1396545621}
+  - component: {fileID: 1396545620}
+  m_Layer: 0
+  m_Name: LightFieldHost
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1396545620
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1396545619}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1489ac6f25957e247b513c03b5ea39d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.LightFieldHost
+  wallMask:
+    serializedVersion: 2
+    m_Bits: 256
+--- !u!4 &1396545621
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1396545619}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -906,5 +906,5 @@ SceneRoots:
   - {fileID: 175547757}
   - {fileID: 1565086106}
   - {fileID: 1605878499}
-  - {fileID: 1510163223}
-  - {fileID: 1411538301}
+  - {fileID: 734909023}
+  - {fileID: 431101211}
