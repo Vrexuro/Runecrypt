@@ -176,7 +176,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4f7be14377e0f7849a9f3b9dab3ca571, type: 3}
---- !u!1 &830356800
+--- !u!1 &937101313
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -184,79 +184,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 830356802}
-  - component: {fileID: 830356801}
-  m_Layer: 0
-  m_Name: HUD
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &830356801
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 830356800}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c4f1161e17318704b9ad24593d9ce38c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.HudView
-  heartFull: {fileID: 21300000, guid: bd2b104360f262a4283712defe6f600b, type: 3}
-  heartHalf: {fileID: 21300000, guid: 4deaafed613568046bf133270119bd1d, type: 3}
-  heartEmpty: {fileID: 21300000, guid: fd38c23eb2b177f4fac93ebafa4d13a3, type: 3}
-  slotFrame: {fileID: 21300000, guid: c393247d5716628428cfbe6307080ee9, type: 3}
-  pixel: {fileID: 21300000, guid: d6aa98cde9f9332468c80a5ed0ebaf02, type: 3}
-  mapChest: {fileID: 21300000, guid: feb31ee1edf7e9b48bfcd9c4558a9218, type: 3}
-  mapSkull: {fileID: 21300000, guid: a878d0def18ff474292f7572d5f312d6, type: 3}
-  mapCrown: {fileID: 21300000, guid: 9bb06d2b7344d3b4dacdc9617651cd45, type: 3}
-  mapSealSmall: {fileID: 21300000, guid: 7aa8aecdc2a4a154f9ab458191235214, type: 3}
-  mapSealLarge: {fileID: 21300000, guid: d75704c788ef35d42bc47ac34ddac272, type: 3}
-  mapFrame: {fileID: 21300000, guid: cd7075454f9a18944833be666f2e2275, type: 3}
-  lantern:
-  - {fileID: 21300000, guid: 9a55d2077f9eb5942b05b218a0ba28c6, type: 3}
-  - {fileID: 21300000, guid: 1a8029bb0778fcd46a1b879c466b8846, type: 3}
-  candle:
-  - {fileID: 21300000, guid: 71081f92113464c44812defbd1c09323, type: 3}
-  - {fileID: 21300000, guid: 16d46e40bc30a80488d0f5e7b4aaa65a, type: 3}
-  - {fileID: 21300000, guid: af48697df636dad47b5155e3e2e0693c, type: 3}
-  bracket: {fileID: 21300000, guid: 29b7d8ccce813f3478e8f7b8cdf27f55, type: 3}
-  skullLit: {fileID: 21300000, guid: 72c890eeb789fc243a40f2c4f83333f4, type: 3}
-  skullDim: {fileID: 21300000, guid: 77959ba8fc5a8854caeed429e1409413, type: 3}
-  flourish: {fileID: 21300000, guid: 86239d6a1216edc4ead5f983a0d57cde, type: 3}
-  xpEmpty: {fileID: 21300000, guid: e2849aaa3d37f354286e606983d377b2, type: 3}
-  xpLit: {fileID: 21300000, guid: 260f0d0d588240747b64572af23454b3, type: 3}
-  upgradeDenied: {fileID: 11400000, guid: ec2b07f0664d45a4e8442280d5d21ef1, type: 2}
-  bannerSeconds: 1.5
-  bannerFade: 0.5
---- !u!4 &830356802
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 830356800}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &903841798
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 903841800}
-  - component: {fileID: 903841799}
+  - component: {fileID: 937101315}
+  - component: {fileID: 937101314}
   m_Layer: 0
   m_Name: FloorDirector
   m_TagString: Untagged
@@ -264,13 +193,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &903841799
+--- !u!114 &937101314
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 903841798}
+  m_GameObject: {fileID: 937101313}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f8329608af29fcb439dfbd4482791232, type: 3}
@@ -343,17 +272,89 @@ MonoBehaviour:
   nextWaveAtAlive: 4
   maxAlive: 12
   bossWaveBudget: 12
+  finalBoss: {fileID: 2576431958859322168, guid: 625517acebf412046a3ddbf5b8533355, type: 3}
   miniBosses:
   - {fileID: 2122912693146053981, guid: a1510a29d143f25428419963dd941fae, type: 3}
   - {fileID: 1300044686819412805, guid: baec612347a0e994d99dfdc03c423055, type: 3}
   debugSeed: 
---- !u!4 &903841800
+--- !u!4 &937101315
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 903841798}
+  m_GameObject: {fileID: 937101313}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1325627806
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1325627808}
+  - component: {fileID: 1325627807}
+  m_Layer: 0
+  m_Name: HUD
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1325627807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1325627806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4f1161e17318704b9ad24593d9ce38c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.HudView
+  heartFull: {fileID: 21300000, guid: bd2b104360f262a4283712defe6f600b, type: 3}
+  heartHalf: {fileID: 21300000, guid: 4deaafed613568046bf133270119bd1d, type: 3}
+  heartEmpty: {fileID: 21300000, guid: fd38c23eb2b177f4fac93ebafa4d13a3, type: 3}
+  slotFrame: {fileID: 21300000, guid: c393247d5716628428cfbe6307080ee9, type: 3}
+  pixel: {fileID: 21300000, guid: d6aa98cde9f9332468c80a5ed0ebaf02, type: 3}
+  mapChest: {fileID: 21300000, guid: feb31ee1edf7e9b48bfcd9c4558a9218, type: 3}
+  mapSkull: {fileID: 21300000, guid: a878d0def18ff474292f7572d5f312d6, type: 3}
+  mapCrown: {fileID: 21300000, guid: 9bb06d2b7344d3b4dacdc9617651cd45, type: 3}
+  mapSealSmall: {fileID: 21300000, guid: 7aa8aecdc2a4a154f9ab458191235214, type: 3}
+  mapSealLarge: {fileID: 21300000, guid: d75704c788ef35d42bc47ac34ddac272, type: 3}
+  mapFrame: {fileID: 21300000, guid: cd7075454f9a18944833be666f2e2275, type: 3}
+  lantern:
+  - {fileID: 21300000, guid: 9a55d2077f9eb5942b05b218a0ba28c6, type: 3}
+  - {fileID: 21300000, guid: 1a8029bb0778fcd46a1b879c466b8846, type: 3}
+  candle:
+  - {fileID: 21300000, guid: 71081f92113464c44812defbd1c09323, type: 3}
+  - {fileID: 21300000, guid: 16d46e40bc30a80488d0f5e7b4aaa65a, type: 3}
+  - {fileID: 21300000, guid: af48697df636dad47b5155e3e2e0693c, type: 3}
+  bracket: {fileID: 21300000, guid: 29b7d8ccce813f3478e8f7b8cdf27f55, type: 3}
+  skullLit: {fileID: 21300000, guid: 72c890eeb789fc243a40f2c4f83333f4, type: 3}
+  skullDim: {fileID: 21300000, guid: 77959ba8fc5a8854caeed429e1409413, type: 3}
+  flourish: {fileID: 21300000, guid: 86239d6a1216edc4ead5f983a0d57cde, type: 3}
+  xpEmpty: {fileID: 21300000, guid: e2849aaa3d37f354286e606983d377b2, type: 3}
+  xpLit: {fileID: 21300000, guid: 260f0d0d588240747b64572af23454b3, type: 3}
+  upgradeDenied: {fileID: 11400000, guid: ec2b07f0664d45a4e8442280d5d21ef1, type: 2}
+  bannerSeconds: 1.5
+  bannerFade: 0.5
+--- !u!4 &1325627808
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1325627806}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -876,5 +877,5 @@ SceneRoots:
   - {fileID: 175547757}
   - {fileID: 1565086106}
   - {fileID: 1605878499}
-  - {fileID: 903841800}
-  - {fileID: 830356802}
+  - {fileID: 937101315}
+  - {fileID: 1325627808}

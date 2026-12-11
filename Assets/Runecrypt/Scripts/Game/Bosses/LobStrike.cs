@@ -8,6 +8,8 @@ namespace Runecrypt.Game
     public class LobStrike : BossAttack
     {
         [SerializeField] float radius = 1.5f;
+        [Tooltip("Lingkaran di sekitar boss sendiri, bukan di posisi pemain (Hantaman Besar).")]
+        [SerializeField] bool aroundSelf;
         [SerializeField] GameObject telegraphPrefab;
         [SerializeField] GameObject blastPrefab;
         [Tooltip("Saat meledak: getar dan kilat (suara sudah ada di blastPrefab).")]
@@ -19,7 +21,7 @@ namespace Runecrypt.Game
         {
             var player = LivePlayer();
             if (player == null) yield break;
-            Vector2 target = player.transform.position;
+            Vector2 target = aroundSelf ? (Vector2)transform.position : (Vector2)player.transform.position;
             if (telegraphPrefab != null)
             {
                 marker = Instantiate(telegraphPrefab, target, Quaternion.identity);

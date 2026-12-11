@@ -398,6 +398,47 @@ namespace Runecrypt.Tests
 
         internal static void Kill(Enemy e) => e.TakeHit(new HitInfo(999f, Element.None, false, e.transform.position));
 
+        // M5a Task 5: ruang boss memunculkan Sang Pemadam lewat jalur mini boss; kalah → lantai selesai dan run menang.
+        [UnityTest]
+        public IEnumerator BossRoom_SpawnsFinalBoss_AndClearCompletesFloor()
+        {
+            yield return new EnterPlayMode();
+            var d = Make(configure: f => f.ConfigureFinalBoss(MiniTemplate()));
+            yield return null;
+            int waves = 0;
+            d.WaveStarted += (_, __) => waves++;
+            d.EnterRoom(d.Layout.Boss, DoorSide.Up);
+            yield return Until(() => d.ActiveMiniBoss != null && !d.ActiveMiniBoss.InIntro, 6f);
+            var boss = d.ActiveMiniBoss;
+            bool sameRoom = boss != null && d.CurrentInstance.WorldRect.Contains(boss.transform.position);
+            if (boss != null) Kill(boss.Enemy);
+            yield return Until(() => d.FloorDone, 3f);
+            bool done = d.FloorDone;
+            bool won = RunSession.Current != null && RunSession.Current.IsOver && RunSession.Current.Result.won;
+            yield return new ExitPlayMode();
+            Assert.IsNotNull(boss, "boss akhir muncul");
+            Assert.IsTrue(sameRoom);
+            Assert.AreEqual(0, waves, "tanpa gelombang");
+            Assert.IsTrue(done, "lantai selesai");
+            Assert.IsTrue(won, "run menang");
+        }
+
+        [UnityTest]
+        public IEnumerator BossRoom_WithoutFinalBoss_KeepsOldWave()
+        {
+            yield return new EnterPlayMode();
+            var d = Make();
+            yield return null;
+            int waves = 0;
+            d.WaveStarted += (_, __) => waves++;
+            d.EnterRoom(d.Layout.Boss, DoorSide.Up);
+            yield return Until(() => waves > 0, 5f);
+            bool noBoss = d.ActiveMiniBoss == null;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1, waves);
+            Assert.IsTrue(noBoss);
+        }
+
         [UnityTest]
         public IEnumerator MiniBossSlot_SpawnsBoss_NoWaves()
         {

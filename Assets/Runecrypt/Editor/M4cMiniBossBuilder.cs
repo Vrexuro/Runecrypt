@@ -9,7 +9,7 @@ namespace Runecrypt.EditorTools
     // M4c (Docs/plans/2026-12-03-m4c-mini-boss.md Task 8–9): prefab mini boss. Sprite dari codeart2d
     // (ArtSource/scripts/codeart_m4c.py lalu export_codeart.py). Juice dan LightRules dipinjam dari Tulang Penjaga,
     // jadi menu ini bisa dijalankan sendiri tanpa Build All. Angka di sini = spec M4c §5.2–5.4 (disetel saat playtest).
-    public static class M4cMiniBossBuilder
+    public static partial class M4cMiniBossBuilder
     {
         const string Art = "Assets/Runecrypt/Art/Bosses/";
         const string EnemyArt = "Assets/Runecrypt/Art/Enemies/";

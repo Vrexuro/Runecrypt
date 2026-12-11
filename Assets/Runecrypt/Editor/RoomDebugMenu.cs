@@ -35,6 +35,13 @@ namespace Runecrypt.EditorTools
             GoToEnemyRoom();
         }
 
+        [MenuItem(Root + "Ke Ruang Boss")]
+        static void GoToBoss()
+        {
+            var d = Object.FindFirstObjectByType<FloorDirector>();
+            d.EnterRoom(d.Layout.Boss, DoorSide.Up);
+        }
+
         // Peta Lentera: buka/tutup peta penuh seolah Tab ditahan, untuk screenshot tanpa keyboard.
         static bool mapHeld;
         [MenuItem(Root + "Tahan atau Lepas Peta Penuh")]
@@ -54,7 +61,8 @@ namespace Runecrypt.EditorTools
         }
 
         [MenuItem(Root + "Ke Ruang Musuh Terdekat", true), MenuItem(Root + "Kalahkan Musuh Hidup", true),
-         MenuItem(Root + "Ke Ruang Mini Boss 5", true), MenuItem(Root + "Ke Ruang Mini Boss 10", true)]
+         MenuItem(Root + "Ke Ruang Mini Boss 5", true), MenuItem(Root + "Ke Ruang Mini Boss 10", true),
+         MenuItem(Root + "Ke Ruang Boss", true)]
         static bool CanUse() => Application.isPlaying && Object.FindFirstObjectByType<FloorDirector>() != null;
     }
 }

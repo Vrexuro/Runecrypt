@@ -21,6 +21,7 @@ namespace Runecrypt.EditorTools
         {
             M1Builder.BuildRoom();
             BuildActors();
+            M4cMiniBossBuilder.BuildPemadam(); // M5a: boss akhir, sebelum scene lantai memasangnya
             M4aFloorBuilder.BuildScene(); // M4a: scene lantai disalin dari arena yang baru dibangun
         }
 

@@ -37,6 +37,8 @@ namespace Runecrypt.Game
         [SerializeField] int maxAlive = 12;
         [Tooltip("Ruang boss sementara (sebelum Sang Pemadam di M5): satu gelombang penutup dengan budget ini.")]
         [SerializeField] int bossWaveBudget = 12;
+        [Tooltip("Boss akhir di ruang boss (Sang Pemadam). Kosong = satu gelombang bossWaveBudget seperti dulu.")]
+        [SerializeField] MiniBoss finalBoss;
         [Tooltip("Mini boss per slot (spec M4c §5.5): indeks 0 = ruang bersih ke-5, 1 = ke-10. Kosong = gelombang ×1,5.")]
         [SerializeField] List<MiniBoss> miniBosses = new List<MiniBoss>();
         [Tooltip("Kosong = seed acak tiap run. Isi kode seperti K7Q2-9XMA untuk mengulang run yang sama (debug).")]
@@ -110,6 +112,7 @@ namespace Runecrypt.Game
         }
 
         internal void ConfigureMiniBosses(List<MiniBoss> list) => miniBosses = list;
+        internal void ConfigureFinalBoss(MiniBoss boss) => finalBoss = boss;
 
         void Awake()
         {
@@ -268,9 +271,10 @@ namespace Runecrypt.Game
         void BeginCombat(FloorRoom room)
         {
             inCombat = true;
-            plan = room.Kind == RoomKind.Boss ? new RoomPlan(1, false, _ => bossWaveBudget) : Progress.PlanNext();
+            bool final = room.Kind == RoomKind.Boss && finalBoss != null;
+            plan = room.Kind == RoomKind.Boss ? new RoomPlan(1, final, _ => final ? 0 : bossWaveBudget) : Progress.PlanNext();
             int slot = Progress.Cleared / 5;
-            pendingMiniBoss = plan.MiniBossSlot && slot < miniBosses.Count ? miniBosses[slot] : null;
+            pendingMiniBoss = final ? finalBoss : plan.MiniBossSlot && slot < miniBosses.Count ? miniBosses[slot] : null;
             schedule = new WaveSchedule(plan.Waves, nextWaveAtAlive, maxAlive, maxPerWave, plan.WaveSize);
             alive = 0;
             pending.Clear();
@@ -369,6 +373,7 @@ namespace Runecrypt.Game
             var boss = Instantiate(pendingMiniBoss, inst.CellCenter(cell), Quaternion.identity, inst.transform);
             pendingMiniBoss = null;
             boss.gameObject.SetActive(true);
+            if (boss.TryGetComponent<PemadamBrain>(out var pemadam)) pemadam.SetArena(inst.WorldRect.center);
             boss.BeginIntro(Time.time);
             boss.Defeated += OnMiniBossDefeated;
             ActiveMiniBoss = boss;

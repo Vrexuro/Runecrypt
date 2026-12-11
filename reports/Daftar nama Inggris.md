@@ -115,3 +115,7 @@ Deskripsi relic dan skill (17 buah) saya terjemahkan setelah nama-namanya disetu
 | Kilat Mentari (M4b-2a) | Solar Flash | damage Ledakan Cahaya | |
 | Langkah Ringan (M4b-2a) | Light Step | kecepatan gerak | |
 | Nyala Hidup (M4b-2a) | Living Flame | pulihkan HP | |
+| Sang Pemadam (M5a) | The Extinguisher | boss akhir lantai 1 | |
+| Cincin Kelam (M5a) | Dark Ring | serangan boss | |
+| Hantaman (M5a) | Slam | serangan boss | |
+| Hantaman Besar (M5a) | Great Slam | serangan boss | |
