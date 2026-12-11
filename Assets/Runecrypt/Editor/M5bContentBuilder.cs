@@ -13,8 +13,15 @@ namespace Runecrypt.EditorTools
         const string PrefabDir = "Assets/Runecrypt/Prefabs/";
         const string CurseDir = "Assets/Runecrypt/Data/Curses/";
 
-        [MenuItem("Runecrypt/M5b/Build Peti dan Kutukan")]
-        public static void BuildChestAndCurse()
+        [MenuItem("Runecrypt/M5b/Build Properti Akhir Run")]
+        public static void BuildProps()
+        {
+            BuildChestAndCurse();
+            BuildGate();
+            BuildFurnace();
+        }
+
+        static void BuildChestAndCurse()
         {
             var curse = BuildCurse();
             var go = new GameObject("BossChest") { layer = LayerMask.NameToLayer("Props") };
@@ -38,6 +45,61 @@ namespace Runecrypt.EditorTools
             so.FindProperty("curse").objectReferenceValue = curse;
             so.ApplyModifiedPropertiesWithoutUndo();
             Save(go, "BossChest");
+        }
+
+        // Gerbang Segel 32x32 (2x2 petak): rune api berdenyut dan Light2D jingga (spec §6).
+        static void BuildGate()
+        {
+            var go = new GameObject("SealedGate") { layer = LayerMask.NameToLayer("Props") };
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = S("sealed_gate_0");
+            sr.sortingOrder = 3;
+            Flipbook(go, "sealed_gate_", 2, 2f, true);
+            go.AddComponent<BoxCollider2D>().size = new Vector2(1.6f, 0.8f);
+            Glow(go, new Color(1f, 0.55f, 0.25f), 1f, 3f);
+            go.AddComponent<SealedGate>();
+            Save(go, "SealedGate");
+        }
+
+        // Tungku 24x24: mati sampai Light (flipbook api nonaktif, Light2D 0).
+        static void BuildFurnace()
+        {
+            var go = new GameObject("Furnace") { layer = LayerMask.NameToLayer("Props") };
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = S("furnace_off");
+            sr.sortingOrder = 3;
+            Flipbook(go, "furnace_on_", 2, 6f, false);
+            var light = Glow(go, new Color(1f, 0.6f, 0.3f), 0f, 5f);
+            var furnace = go.AddComponent<Furnace>();
+            var so = new SerializedObject(furnace);
+            so.FindProperty("offSprite").objectReferenceValue = S("furnace_off");
+            so.FindProperty("glow").objectReferenceValue = light;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Save(go, "Furnace");
+        }
+
+        static Light2D Glow(GameObject go, Color color, float intensity, float radius)
+        {
+            var child = new GameObject("Glow");
+            child.transform.SetParent(go.transform, false);
+            var light = child.AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Point;
+            light.color = color;
+            light.intensity = intensity;
+            light.pointLightOuterRadius = radius;
+            return light;
+        }
+
+        static void Flipbook(GameObject go, string prefix, int count, float fps, bool enabled)
+        {
+            var fb = go.AddComponent<SpriteFlipbook>();
+            var so = new SerializedObject(fb);
+            var arr = so.FindProperty("frames");
+            arr.arraySize = count;
+            for (int i = 0; i < count; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = S(prefix + i);
+            so.FindProperty("fps").floatValue = fps;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            fb.enabled = enabled;
         }
 
         static CurseDefinition BuildCurse()

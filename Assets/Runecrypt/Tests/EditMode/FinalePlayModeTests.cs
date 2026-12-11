@@ -1,0 +1,209 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using Runecrypt.Core;
+using Runecrypt.Game;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+using static Runecrypt.Tests.FloorDirectorPlayModeTests;
+
+namespace Runecrypt.Tests
+{
+    // M5b Task 6: akhir arena boss, Gerbang Segel, Ruang Terdalam, sang guru (spec M5b §1, §6, §7).
+    public class FinalePlayModeTests
+    {
+        static CutsceneDefinition Scene(string id, float seconds)
+        {
+            var d = ScriptableObject.CreateInstance<CutsceneDefinition>();
+            d.id = id;
+            d.steps = new List<CutsceneStep> { new WaitStep { seconds = seconds } };
+            return d;
+        }
+
+        static T Template<T>(string name) where T : Component
+        {
+            var go = new GameObject(name);
+            go.SetActive(false);
+            go.transform.position = new Vector2(-990f, 0f);
+            return go.AddComponent<T>();
+        }
+
+        static (FloorDirector d, FinaleDirector f) MakeFinale(float fusion = 0.2f, float ending = 0.2f)
+        {
+            FinaleDirector finale = null;
+            var d = Make(configure: f =>
+            {
+                f.ConfigureFinalBoss(MiniTemplate());
+                finale = f.gameObject.AddComponent<FinaleDirector>();
+                var chest = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/BossChest.prefab").GetComponent<BossChest>();
+                finale.Configure(Scene("fusion", fusion), Scene("ending", ending), MiniTemplate(), chest,
+                    Template<SealedGate>("GateTemplate"), Template<Furnace>("FurnaceTemplate"));
+            });
+            return (d, finale);
+        }
+
+        static IEnumerator BeatPemadam(FloorDirector d)
+        {
+            d.EnterRoom(d.Layout.Boss, DoorSide.Up);
+            yield return Until(() => d.ActiveMiniBoss != null && !d.ActiveMiniBoss.InIntro, 6f);
+            if (d.ActiveMiniBoss != null) Kill(d.ActiveMiniBoss.Enemy);
+            yield return Until(() => RunSession.Current.PemadamDown, 3f);
+        }
+
+        static SealedGate Gate() => Object.FindObjectsByType<SealedGate>(FindObjectsSortMode.None).FirstOrDefault(g => g.name != "GateTemplate");
+
+        static IEnumerator Descend(FinaleDirector f)
+        {
+            Gate().Interact(PlayerController.Instance);
+            yield return Until(() => f.Guru != null && f.Guru.gameObject.activeSelf && !f.Guru.InIntro, 8f); // kebal selama intro
+        }
+
+        [UnityTest]
+        public IEnumerator PemadamDown_DoesNotEndRun_SpawnsChestAndGate()
+        {
+            yield return new EnterPlayMode();
+            var (d, f) = MakeFinale();
+            yield return null;
+            yield return BeatPemadam(d);
+            yield return null;
+            bool over = RunSession.Current.IsOver;
+            int chests = Object.FindObjectsByType<BossChest>(FindObjectsSortMode.None).Length;
+            int gates = Object.FindObjectsByType<SealedGate>(FindObjectsSortMode.None).Count(g => g.name != "GateTemplate");
+            bool lit = f.ArenaFurnace != null && f.ArenaFurnace.Lit;
+            bool done = d.FloorDone;
+            yield return new ExitPlayMode();
+            Assert.IsFalse(over, "run belum selesai");
+            Assert.IsFalse(done);
+            Assert.AreEqual(1, chests);
+            Assert.AreEqual(1, gates);
+            Assert.IsTrue(lit, "tungku arena menyala");
+        }
+
+        [UnityTest]
+        public IEnumerator Gate_MovesPlayerToDeepest_AndPlaysFusion()
+        {
+            yield return new EnterPlayMode();
+            var (d, f) = MakeFinale(fusion: 1f);
+            yield return null;
+            yield return BeatPemadam(d);
+            Gate().Interact(PlayerController.Instance);
+            yield return Until(() => CutscenePlayer.IsPlaying, 4f);
+            bool playing = CutscenePlayer.IsPlaying;
+            bool inside = f.Deepest.WorldRect.Contains(PlayerController.Instance.transform.position);
+            bool guruWaits = f.Guru == null || !f.Guru.gameObject.activeSelf;
+            yield return Until(() => f.Guru != null && f.Guru.gameObject.activeSelf, 6f);
+            bool guruActive = f.Guru != null && f.Guru.gameObject.activeSelf;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(playing, "cutscene penyatuan");
+            Assert.IsTrue(inside, "pemain di Ruang Terdalam");
+            Assert.IsTrue(guruWaits, "guru belum bertarung selama cutscene");
+            Assert.IsTrue(guruActive, "guru aktif setelah cutscene");
+        }
+
+        [UnityTest]
+        public IEnumerator Gate_RemovesLeftoverEnemies_WithoutKills()
+        {
+            yield return new EnterPlayMode();
+            var (d, f) = MakeFinale();
+            yield return null;
+            yield return BeatPemadam(d);
+            var arena = d.CurrentInstance.WorldRect;
+            var mimic = ProjectilePlayModeTests.MakeEnemy(arena.center + Vector2.left * 3f, hp: 50f);
+            yield return null;
+            int kills = RunSession.Current.Kills;
+            yield return Descend(f);
+            bool gone = mimic == null;
+            int left = Object.FindObjectsByType<Enemy>(FindObjectsSortMode.None).Count(e => arena.Contains(e.transform.position));
+            int after = RunSession.Current.Kills;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(gone, "Mimik dihapus");
+            Assert.AreEqual(0, left);
+            Assert.AreEqual(kills, after, "tidak dihitung kill");
+        }
+
+        [UnityTest]
+        public IEnumerator GuruDefeated_PlaysEnding_ThenWins()
+        {
+            yield return new EnterPlayMode();
+            var (d, f) = MakeFinale(ending: 5f);
+            yield return null;
+            yield return BeatPemadam(d);
+            yield return Descend(f);
+            Kill(f.Guru.Enemy);
+            yield return Until(() => CutscenePlayer.IsPlaying, 4f);
+            CutscenePlayer.SkipHeldOverride = false;
+            yield return null;
+            CutscenePlayer.SkipHeldOverride = true;
+            yield return Until(() => RunSession.Current.IsOver, 4f);
+            CutscenePlayer.SkipHeldOverride = null;
+            var r = RunSession.Current.Result;
+            bool over = RunSession.Current.IsOver;
+            bool lit = f.LastFurnace != null && f.LastFurnace.Lit;
+            bool done = d.FloorDone;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(over);
+            Assert.IsTrue(r.won);
+            Assert.AreEqual("CLEAR", r.result);
+            Assert.IsTrue(lit, "tungku terakhir menyala");
+            Assert.IsTrue(done, "FloorCompleted setelah guru kalah");
+        }
+
+        [UnityTest]
+        public IEnumerator DeathDuringFusion_SingleFallen()
+        {
+            yield return new EnterPlayMode();
+            var (d, f) = MakeFinale(fusion: 5f);
+            yield return null;
+            yield return BeatPemadam(d);
+            int ended = 0;
+            RunSession.Current.Ended += _ => ended++;
+            Gate().Interact(PlayerController.Instance);
+            yield return Until(() => CutscenePlayer.IsPlaying, 4f);
+            PlayerController.Instance.Health.TakeDamage(999f);
+            yield return Until(() => !CutscenePlayer.IsPlaying, 2f);
+            yield return null;
+            var r = RunSession.Current.Result;
+            bool playing = CutscenePlayer.IsPlaying;
+            bool guruIdle = f.Guru == null || !f.Guru.gameObject.activeSelf;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1, ended);
+            Assert.IsFalse(r.won);
+            Assert.AreEqual("BOSS", r.result);
+            Assert.IsFalse(playing, "cutscene berhenti");
+            Assert.IsTrue(guruIdle);
+        }
+
+        [UnityTest]
+        public IEnumerator Clock_StopsAfterGuruDefeated()
+        {
+            yield return new EnterPlayMode();
+            var (d, f) = MakeFinale(ending: 1f);
+            yield return null;
+            yield return BeatPemadam(d);
+            yield return Descend(f);
+            Kill(f.Guru.Enemy);
+            yield return Until(() => CutscenePlayer.IsPlaying, 4f);
+            float atEnding = RunSession.Current.Seconds;
+            yield return Until(() => RunSession.Current.IsOver, 4f);
+            float final = RunSession.Current.Result.seconds;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(atEnding, final, 0.05f, "jam berhenti saat guru kalah");
+        }
+
+        [Test]
+        public void DeepestLayout_ParsesAsDeepest_WithFourBraziers()
+        {
+            Assert.AreEqual(RoomKind.Deepest, RoomLayoutDefinition.KindFromName("khusus_terdalam"));
+            var map = RoomMap.Parse(File.ReadAllText(Path.Combine(Application.dataPath, "Runecrypt/Data/Rooms/Maps/khusus_terdalam.txt")));
+            int braziers = 0;
+            for (int y = 0; y < RoomMap.Height; y++)
+                for (int x = 0; x < RoomMap.Width; x++)
+                    if (map[x, y] == RoomCell.Brazier) braziers++;
+            Assert.AreEqual(4, braziers);
+            Assert.GreaterOrEqual(RoomClearance.MinGap(map), RoomClearance.Required);
+        }
+    }
+}

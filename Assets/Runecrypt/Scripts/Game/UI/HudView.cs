@@ -252,9 +252,24 @@ namespace Runecrypt.Game
         {
             minimap.MarkMiniBoss(director.Current);
             RefreshMap();
+            TrackBoss(b);
+        }
+
+        // Bar HP boss di luar ruang lantai (sang guru di Ruang Terdalam, M5b).
+        public void TrackBoss(MiniBoss b)
+        {
             boss = b;
             b.Defeated += _ => HideBoss();
             ShowBoss(b.Definition.displayName);
+        }
+
+        // Kartu ruangan tanpa FloorRoom (Ruang Terdalam, M5b).
+        public void ShowRoomCard(RoomKind kind)
+        {
+            var card = RoomCardText.For(kind, 0, null, false);
+            if (card == null) return;
+            roomCard = card.Value;
+            centerQueue.Push(CenterKind.Room);
         }
 
         void Start()

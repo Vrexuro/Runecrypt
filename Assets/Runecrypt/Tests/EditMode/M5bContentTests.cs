@@ -28,5 +28,20 @@ namespace Runecrypt.Tests
             foreach (var f in new[] { "closedSprite", "openSprite", "rewardPrefab", "mimicPrefab", "curse" })
                 Assert.IsNotNull(so.FindProperty(f).objectReferenceValue, f);
         }
+
+        [Test]
+        public void GateAndFurnace_PrefabsWired()
+        {
+            var gate = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/SealedGate.prefab");
+            Assert.IsNotNull(gate);
+            Assert.IsNotNull(gate.GetComponent<SealedGate>());
+            Assert.IsNotNull(gate.GetComponentInChildren<UnityEngine.Rendering.Universal.Light2D>(), "rune bercahaya");
+            var furnace = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/Furnace.prefab");
+            Assert.IsNotNull(furnace);
+            var so = new SerializedObject(furnace.GetComponent<Furnace>());
+            Assert.IsNotNull(so.FindProperty("offSprite").objectReferenceValue);
+            Assert.IsNotNull(so.FindProperty("glow").objectReferenceValue);
+            Assert.IsFalse(furnace.GetComponent<SpriteFlipbook>().enabled, "mati sampai dinyalakan");
+        }
     }
 }

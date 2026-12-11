@@ -42,6 +42,14 @@ namespace Runecrypt.EditorTools
             d.EnterRoom(d.Layout.Boss, DoorSide.Up);
         }
 
+        // M5b: langsung ke Ruang Terdalam (cutscene penyatuan lalu sang guru), tanpa mengalahkan Sang Pemadam.
+        [MenuItem(Root + "Ke Ruang Terdalam")]
+        static void GoToDeepest()
+        {
+            var f = Object.FindFirstObjectByType<FinaleDirector>();
+            if (f != null) f.StartCoroutine(f.EnterDeepest());
+        }
+
         // Peta Lentera: buka/tutup peta penuh seolah Tab ditahan, untuk screenshot tanpa keyboard.
         static bool mapHeld;
         [MenuItem(Root + "Tahan atau Lepas Peta Penuh")]
@@ -62,7 +70,7 @@ namespace Runecrypt.EditorTools
 
         [MenuItem(Root + "Ke Ruang Musuh Terdekat", true), MenuItem(Root + "Kalahkan Musuh Hidup", true),
          MenuItem(Root + "Ke Ruang Mini Boss 5", true), MenuItem(Root + "Ke Ruang Mini Boss 10", true),
-         MenuItem(Root + "Ke Ruang Boss", true)]
+         MenuItem(Root + "Ke Ruang Boss", true), MenuItem(Root + "Ke Ruang Terdalam", true)]
         static bool CanUse() => Application.isPlaying && Object.FindFirstObjectByType<FloorDirector>() != null;
     }
 }

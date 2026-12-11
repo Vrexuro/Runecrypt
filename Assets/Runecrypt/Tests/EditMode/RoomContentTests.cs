@@ -28,7 +28,7 @@ namespace Runecrypt.Tests
             {
                 string name = Path.GetFileNameWithoutExtension(file);
                 var map = RoomMap.Parse(File.ReadAllText(file));
-                bool spawns = name != "khusus_awal" && name != "khusus_harta";
+                bool spawns = name != "khusus_awal" && name != "khusus_harta" && name != "khusus_terdalam"; // Ruang Terdalam: tanpa gelombang
                 foreach (var (fx, fy) in new[] { (false, false), (true, false), (false, true), (true, true) })
                     CollectionAssert.IsEmpty(RoomRules.Validate(map.Mirror(fx, fy), spawns), $"{name} cermin {fx},{fy}");
             }

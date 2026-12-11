@@ -22,7 +22,7 @@ namespace Runecrypt.EditorTools
             M1Builder.BuildRoom();
             BuildActors();
             M4cMiniBossBuilder.BuildPemadam(); // M5a: boss akhir, sebelum scene lantai memasangnya
-            M5bContentBuilder.BuildChestAndCurse(); // M5b: peti boss dan Kutukan Redup
+            M5bContentBuilder.BuildProps(); // M5b: peti boss, Kutukan Redup, Gerbang Segel, tungku
             M4cMiniBossBuilder.BuildGuru(); // M5b: Sang Guru, sesudah Sang Pemadam (meminjam asetnya)
             M4aFloorBuilder.BuildScene(); // M4a: scene lantai disalin dari arena yang baru dibangun
             M5aTitleBuilder.BuildScene(); // M5a: judul jadi scene pertama, lantai kedua

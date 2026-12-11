@@ -11,6 +11,7 @@ namespace Runecrypt.Core
                 case RoomKind.Start: return ("THE THRESHOLD", null);
                 case RoomKind.Treasure: return ("TREASURY", null);
                 case RoomKind.Boss: return ("SEALED SANCTUM", null);
+                case RoomKind.Deepest: return ("THE DEEPEST", null);
                 case RoomKind.Enemy:
                     return ("ROOM " + Roman.Of(roomNumber), string.IsNullOrEmpty(layoutTitle) ? null : layoutTitle.ToUpperInvariant());
                 default: return null;

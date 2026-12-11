@@ -16,7 +16,7 @@ namespace Runecrypt.Core
         // Jenis dari nama file peta: khusus_awal/harta/boss, arena_* (ruang mini boss), selebihnya ruang musuh.
         public static RoomKind KindFromName(string name) =>
             name == "khusus_awal" ? RoomKind.Start : name == "khusus_harta" ? RoomKind.Treasure
-            : name == "khusus_boss" ? RoomKind.Boss : name.StartsWith("arena_") ? RoomKind.Arena : RoomKind.Enemy;
+            : name == "khusus_boss" ? RoomKind.Boss : name == "khusus_terdalam" ? RoomKind.Deepest : name.StartsWith("arena_") ? RoomKind.Arena : RoomKind.Enemy;
 
         RoomMap parsed;
         public RoomMap Map => parsed ??= RoomMap.Parse(map.text);

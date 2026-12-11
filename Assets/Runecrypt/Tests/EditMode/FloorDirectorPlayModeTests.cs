@@ -38,6 +38,7 @@ namespace Runecrypt.Tests
                     Def("khusus_awal", RoomKind.Start), Def("khusus_harta", RoomKind.Treasure), Def("khusus_boss", RoomKind.Boss),
                     Def("mudah_kapel_empat_pilar", RoomKind.Enemy), Def("mudah_galeri_nisan", RoomKind.Enemy),
                     Def("sedang_ruang_terbelah", RoomKind.Enemy, RoomTier.Medium),
+                    Def("khusus_terdalam", RoomKind.Deepest), // hanya di-stamp bila ada FinaleDirector
                 }.Concat(arena ? new[] { Def("arena_pelataran_anglo", RoomKind.Arena) } : new RoomLayoutDefinition[0]).ToArray(),
                 RoomStamperPlayModeTests.TestPalette(), new List<Enemy> { template },
                 AssetDatabase.FindAssets("t:RelicDefinition").Select(g => AssetDatabase.LoadAssetAtPath<RelicDefinition>(AssetDatabase.GUIDToAssetPath(g))).ToList(),

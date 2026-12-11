@@ -51,7 +51,7 @@ namespace Runecrypt.Tests
         {
             var arenas = Directory.GetFiles(Dir, "arena_*.txt");
             Assert.GreaterOrEqual(arenas.Length, 3);
-            foreach (var file in arenas.Append(Path.Combine(Dir, "khusus_boss.txt")))
+            foreach (var file in arenas.Append(Path.Combine(Dir, "khusus_boss.txt")).Append(Path.Combine(Dir, "khusus_terdalam.txt")))
                 Assert.GreaterOrEqual(RoomClearance.MinGap(RoomMap.Parse(File.ReadAllText(file))), RoomClearance.Required, file);
         }
 

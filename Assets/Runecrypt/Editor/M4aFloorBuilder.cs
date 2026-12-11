@@ -90,7 +90,7 @@ namespace Runecrypt.EditorTools
         // Nama tampil bahasa Inggris (reports/Daftar nama Inggris.md, disetujui user 10 Des 2026).
         static readonly System.Collections.Generic.Dictionary<string, string> RoomTitles = new System.Collections.Generic.Dictionary<string, string>
         {
-            ["awal"] = "The Threshold", ["harta"] = "Treasury", ["boss"] = "Sealed Sanctum",
+            ["awal"] = "The Threshold", ["harta"] = "Treasury", ["boss"] = "Sealed Sanctum", ["terdalam"] = "The Deepest",
             ["galeri_nisan"] = "Gallery of Graves", ["galeri_petir"] = "Storm Gallery", ["kapel_empat_pilar"] = "Four-Pillar Chapel",
             ["kolam_beku"] = "Frozen Pool", ["ladang_kristal"] = "Crystal Field", ["lingkar_tiang"] = "Pylon Ring",
             ["makam_tengah"] = "Central Tomb", ["pelataran_anglo"] = "Brazier Court", ["pulau_terang"] = "Isle of Light",
@@ -155,6 +155,16 @@ namespace Runecrypt.EditorTools
             so.FindProperty("finalBoss").objectReferenceValue = Load("SangPemadam")?.GetComponent<MiniBoss>();
             SetRefs(so, "miniBosses", System.Array.ConvertAll(new[] { "Ossuarium", "Pemungut" }, n => (Object)Load(n).GetComponent<MiniBoss>()));
             so.ApplyModifiedPropertiesWithoutUndo();
+            // M5b: akhir run (jalankan Runecrypt/M5b/... lebih dulu; cutscene dari Task 7, boleh kosong).
+            var finale = floor.gameObject.AddComponent<FinaleDirector>();
+            var fso = new SerializedObject(finale);
+            fso.FindProperty("fusion").objectReferenceValue = AssetDatabase.LoadAssetAtPath<CutsceneDefinition>("Assets/Runecrypt/Data/Cutscenes/Penyatuan.asset");
+            fso.FindProperty("ending").objectReferenceValue = AssetDatabase.LoadAssetAtPath<CutsceneDefinition>("Assets/Runecrypt/Data/Cutscenes/Penutup.asset");
+            fso.FindProperty("guruPrefab").objectReferenceValue = Load("SangGuru")?.GetComponent<MiniBoss>();
+            fso.FindProperty("chestPrefab").objectReferenceValue = Load("BossChest")?.GetComponent<BossChest>();
+            fso.FindProperty("gatePrefab").objectReferenceValue = Load("SealedGate")?.GetComponent<SealedGate>();
+            fso.FindProperty("furnacePrefab").objectReferenceValue = Load("Furnace")?.GetComponent<Furnace>();
+            fso.ApplyModifiedPropertiesWithoutUndo();
 
             var hud = new GameObject("HUD").AddComponent<HudView>();
             var hso = new SerializedObject(hud);

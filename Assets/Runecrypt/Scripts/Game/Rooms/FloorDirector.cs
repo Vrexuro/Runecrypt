@@ -66,6 +66,7 @@ namespace Runecrypt.Game
         float nextWaveAt;
         bool inCombat;
         RunSession session;
+        FinaleDirector finale;
         MiniBoss pendingMiniBoss; // prefab slot ruangan ini, muncul setelah firstWaveDelay
 
         public FloorLayout Layout { get; private set; }
@@ -171,6 +172,13 @@ namespace Runecrypt.Game
                 }
                 StampRoom(room, map);
             }
+            // M5b: Ruang Terdalam jauh dari grid, tanpa pintu dan tanpa minimap (spec §7).
+            finale = GetComponent<FinaleDirector>();
+            var deepest = layouts.FirstOrDefault(l => l.kind == RoomKind.Deepest);
+            if (finale == null || deepest == null) return;
+            var inst = RoomStamper.Stamp(deepest.Map, palette, DeepestOrigin, transform, "Room_Deepest", new DoorSide[0]);
+            inst.SetLive(false);
+            finale.Init(this, instances[Layout.Boss], inst);
         }
 
         RoomInstance StampRoom(FloorRoom room, RoomMap map)
@@ -188,6 +196,8 @@ namespace Runecrypt.Game
         }
 
         // Ruang slot mini boss dicetak ulang dengan arena berceleh lebar (spec arena 2026-12-06) supaya boss besar tidak tersangkut.
+        static readonly Vector2Int DeepestOrigin = new Vector2Int(-10 * RoomMap.Width, -10 * RoomMap.Height);
+
         void SwapToArenaIfMiniBossSlot(FloorRoom room)
         {
             if (room.Kind != RoomKind.Enemy || cleared.Contains(room) || arenaRooms.Contains(room)) return;
@@ -243,6 +253,7 @@ namespace Runecrypt.Game
             PlacePlayer(inst, via);
             if (cameraFollow != null) cameraFollow.SetRoom(inst.WorldRect, snap: true);
             bool firstVisit = visited.Add(target);
+            if (target.Kind == RoomKind.Boss) session.ReachedBoss = true;
 
             if ((target.Kind == RoomKind.Enemy || target.Kind == RoomKind.Boss) && !cleared.Contains(target))
                 BeginCombat(target);
@@ -403,12 +414,21 @@ namespace Runecrypt.Game
         {
             inCombat = false;
             cleared.Add(Current);
-            if (Current.Kind == RoomKind.Enemy) Progress.MarkCleared();
+            if (Current.Kind == RoomKind.Enemy) { Progress.MarkCleared(); session.RoomsCleared = Progress.Cleared; }
             RoomCleared?.Invoke(Current); // setelah MarkCleared supaya BossUnlocked sudah benar
             if (Current.Kind == RoomKind.Enemy && illuminations.TryGetValue(Current, out var glow))
                 glow.Begin(fallen.ToArray(), depth == 1 && wallScript != null ? wallScript.Line(Progress.Cleared) : null);
             RefreshGates();
             if (Current.Kind != RoomKind.Boss) return;
+            session.PemadamDown = true;
+            // M5b: run berlanjut ke Ruang Terdalam; tanpa FinaleDirector (lantai uji lama) lantai langsung selesai.
+            if (finale != null) finale.BeginAfterPemadam(CurrentInstance);
+            else CompleteFloor();
+        }
+
+        internal void CompleteFloor()
+        {
+            if (FloorDone) return;
             FloorDone = true;
             session.Finish(true);
             FloorCompleted?.Invoke();

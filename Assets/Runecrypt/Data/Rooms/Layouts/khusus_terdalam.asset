@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a61f5306df7eb3742a6cc7a42b35f556, type: 3}
+  m_Name: khusus_terdalam
+  m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.RoomLayoutDefinition
+  map: {fileID: 4900000, guid: ad71ef8b08a8beb4baefa93f0ce9f927, type: 3}
+  tier: 0
+  kind: 5
+  displayName: terdalam
+  title: The Deepest
