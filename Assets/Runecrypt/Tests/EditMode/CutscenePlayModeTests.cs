@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
+using Runecrypt.Core;
 using Runecrypt.Game;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -54,6 +55,23 @@ namespace Runecrypt.Tests
         }
 
         static CutscenePlayer Player() => new GameObject("Cutscene").AddComponent<CutscenePlayer>();
+
+        // Review akhir M5b: tembakan yang masih terbang tidak boleh membunuh pemain yang terkunci cutscene (penutup → FALLEN).
+        [UnityTest]
+        public IEnumerator Player_IgnoresHits_DuringCutscene()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(700f, 0f));
+            var p = Player();
+            yield return null;
+            p.StartCoroutine(p.Run(Def("hit", new RecordStep("A", 3f)), new CutsceneContext()));
+            yield return null;
+            float before = player.Health.Current;
+            player.TakeHit(new HitInfo(1f, Element.None, false, player.transform.position));
+            float during = player.Health.Current;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(before, during, "kebal selama cutscene");
+        }
 
         [SetUp] public void SetUp() { RecordStep.Log.Clear(); CutscenePlayer.ResetStatics(); }
 

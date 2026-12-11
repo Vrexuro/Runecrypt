@@ -286,7 +286,8 @@ namespace Runecrypt.Game
 
         public void TakeHit(HitInfo hit)
         {
-            if (Health.IsDead || Time.time < invulnerableUntil) return;
+            // Terkunci cutscene berarti kebal: tembakan yang masih terbang tidak mengubah VICTORY menjadi FALLEN.
+            if (Health.IsDead || Time.time < invulnerableUntil || CutscenePlayer.IsPlaying) return;
             Health.TakeDamage(hit.Damage);
             // Kebal sesaat setelah kena, supaya dikerubungi tidak berarti mati dalam 2 detik.
             invulnerableUntil = Time.time + hitInvulnerability;

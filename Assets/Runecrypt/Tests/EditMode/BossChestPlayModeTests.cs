@@ -70,6 +70,26 @@ namespace Runecrypt.Tests
             Assert.IsTrue(chestGone, "peti berubah menjadi Mimik");
         }
 
+        // Spec M5b §5: peti Mimik bergetar pelan sebelum dibuka; peti lain diam.
+        [UnityTest]
+        public IEnumerator MimicChest_Shivers_OthersStill()
+        {
+            yield return new EnterPlayMode();
+            var mimicChest = Chest(ChestOutcome.Mimic);
+            var reward = Chest(ChestOutcome.Reward);
+            float maxMimic = 0f, maxReward = 0f;
+            float end = Time.realtimeSinceStartup + 1.5f;
+            while (Time.realtimeSinceStartup < end)
+            {
+                maxMimic = Mathf.Max(maxMimic, Mathf.Abs(Mathf.DeltaAngle(0f, mimicChest.transform.eulerAngles.z)));
+                maxReward = Mathf.Max(maxReward, Mathf.Abs(Mathf.DeltaAngle(0f, reward.transform.eulerAngles.z)));
+                yield return null;
+            }
+            yield return new ExitPlayMode();
+            Assert.Greater(maxMimic, 1f, "peti Mimik bergetar");
+            Assert.AreEqual(0f, maxReward, 1e-4f, "peti hadiah diam");
+        }
+
         [UnityTest]
         public IEnumerator Curse_DimsAndShowsIcon()
         {

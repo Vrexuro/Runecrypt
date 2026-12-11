@@ -22,6 +22,13 @@ namespace Runecrypt.Game
 
         public override bool CanInteract => !opened;
 
+        // Tanda Mimik (spec M5b §5, GDD §6.4): peti yang berisi Mimik bergetar pelan sampai dibuka.
+        void Update()
+        {
+            if (opened || Outcome != ChestOutcome.Mimic) return;
+            transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 9f) * Mathf.Max(0f, Mathf.Sin(Time.time * 1.3f)) * 4f);
+        }
+
         public void Init(ChestOutcome outcome, GameObject reward = null, Enemy mimic = null, CurseDefinition curseDef = null)
         {
             Outcome = outcome;
