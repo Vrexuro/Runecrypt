@@ -185,7 +185,7 @@ namespace Runecrypt.Game
 
         void Update()
         {
-            if (SlotChooser.IsOpen || PauseMenu.IsOpen) return; // waktu berhenti; Q/E milik panel pilih slot (spec Pickup §5.4)
+            if (SlotChooser.IsOpen || PauseMenu.IsOpen || CutscenePlayer.IsPlaying) return; // waktu berhenti / cutscene; Q/E milik panel pilih slot (spec Pickup §5.4)
             var g = controls.Gameplay;
             if (poseUntil > 0f && !InPose) EndPose(); // pose selesai dengan sendirinya: tangan turun
             if (InPose)
@@ -279,7 +279,7 @@ namespace Runecrypt.Game
                 // Dipindah lewat pintu di tengah dash: jalurnya melintasi dua ruangan, jadi tidak dikirim.
                 if ((body.position - dashStart).magnitude <= dashDistance + 0.1f) Dashed?.Invoke(dashStart, body.position);
             }
-            body.linearVelocity = InPose ? Vector2.zero : Time.time < dashUntil
+            body.linearVelocity = InPose || CutscenePlayer.IsPlaying ? Vector2.zero : Time.time < dashUntil
                 ? dashVelocity
                 : Vector2.ClampMagnitude(controls.Gameplay.Move.ReadValue<Vector2>(), 1f) * speed * MoveMultiplier;
         }

@@ -1,0 +1,225 @@
+using System.Collections;
+using System.Collections.Generic;
+using NUnit.Framework;
+using Runecrypt.Game;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.TestTools;
+
+namespace Runecrypt.Tests
+{
+    // Langkah uji: mencatat Play dan Complete, menunggu sejumlah detik nyata.
+    [System.Serializable]
+    public class RecordStep : CutsceneStep
+    {
+        public string name;
+        public float seconds;
+        public static readonly List<string> Log = new List<string>();
+
+        public RecordStep(string name, float seconds = 0f) { this.name = name; this.seconds = seconds; }
+
+        public override IEnumerator Play(CutsceneContext c)
+        {
+            Log.Add("play:" + name);
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime) yield return null;
+            Log.Add("done:" + name);
+        }
+
+        public override void Complete(CutsceneContext c) => Log.Add("complete:" + name);
+    }
+
+    // M5b Task 3: pemutar cutscene berbasis data (spec M5b §9).
+    public class CutscenePlayModeTests
+    {
+        static IEnumerator Realtime(float seconds)
+        {
+            float end = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < end) yield return null;
+        }
+
+        static CutsceneDefinition Def(string id, params CutsceneStep[] steps)
+        {
+            var d = ScriptableObject.CreateInstance<CutsceneDefinition>();
+            d.id = id;
+            d.steps = new List<CutsceneStep>(steps);
+            return d;
+        }
+
+        // Runner EditMode tidak menunggu Coroutine yang di-yield: tunggu sampai pemutar selesai.
+        static IEnumerator RunToEnd(CutscenePlayer p, CutsceneDefinition d, CutsceneContext c)
+        {
+            p.StartCoroutine(p.Run(d, c));
+            float end = Time.realtimeSinceStartup + 5f;
+            while (CutscenePlayer.IsPlaying && Time.realtimeSinceStartup < end) yield return null;
+        }
+
+        static CutscenePlayer Player() => new GameObject("Cutscene").AddComponent<CutscenePlayer>();
+
+        [SetUp] public void SetUp() { RecordStep.Log.Clear(); CutscenePlayer.ResetStatics(); }
+
+        [UnityTest]
+        public IEnumerator Runs_StepsInOrder()
+        {
+            yield return new EnterPlayMode();
+            var p = Player();
+            yield return RunToEnd(p, Def("a", new RecordStep("A"), new RecordStep("B", 0.1f), new RecordStep("C")), new CutsceneContext());
+            var log = string.Join(",", RecordStep.Log);
+            bool playing = CutscenePlayer.IsPlaying;
+            yield return new ExitPlayMode();
+            Assert.AreEqual("play:A,done:A,play:B,done:B,play:C,done:C", log);
+            Assert.IsFalse(playing);
+        }
+
+        [UnityTest]
+        public IEnumerator Skip_CompletesRemaining()
+        {
+            yield return new EnterPlayMode();
+            var p = Player();
+            p.StartCoroutine(p.Run(Def("b", new RecordStep("A"), new RecordStep("B", 10f), new RecordStep("C")), new CutsceneContext()));
+            yield return Realtime(CutscenePlayer.SkipGuard + 0.1f);
+            CutscenePlayer.SkipHeldOverride = true;
+            yield return Realtime(CutscenePlayer.HoldToSkip + 0.2f);
+            CutscenePlayer.SkipHeldOverride = null;
+            var log = string.Join(",", RecordStep.Log);
+            bool playing = CutscenePlayer.IsPlaying;
+            yield return new ExitPlayMode();
+            Assert.AreEqual("play:A,done:A,play:B,complete:B,complete:C", log);
+            Assert.IsFalse(playing);
+        }
+
+        // Review Focus 5: tombol yang ditahan sejak awal tidak langsung melewati cutscene.
+        [UnityTest]
+        public IEnumerator Skip_IgnoredDuringGuard()
+        {
+            yield return new EnterPlayMode();
+            var p = Player();
+            CutscenePlayer.SkipHeldOverride = true;
+            p.StartCoroutine(p.Run(Def("c", new RecordStep("A", 3f)), new CutsceneContext()));
+            yield return Realtime(CutscenePlayer.SkipGuard - 0.1f);
+            CutscenePlayer.SkipHeldOverride = null;
+            yield return Realtime(0.8f);
+            bool playing = CutscenePlayer.IsPlaying;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(playing);
+        }
+
+        [UnityTest]
+        public IEnumerator Pause_HoldsPlayback()
+        {
+            yield return new EnterPlayMode();
+            var menu = new GameObject("PauseMenu").AddComponent<PauseMenu>();
+            var p = Player();
+            p.StartCoroutine(p.Run(Def("d", new RecordStep("A", 0.3f)), new CutsceneContext()));
+            yield return null;
+            menu.Open();
+            yield return Realtime(0.6f);
+            bool doneWhilePaused = RecordStep.Log.Contains("done:A");
+            menu.Close();
+            yield return Realtime(0.5f);
+            bool doneAfter = RecordStep.Log.Contains("done:A");
+            yield return new ExitPlayMode();
+            Assert.IsFalse(doneWhilePaused);
+            Assert.IsTrue(doneAfter);
+        }
+
+        [UnityTest]
+        public IEnumerator Watched_PlaysShortSteps()
+        {
+            yield return new EnterPlayMode();
+            var p = Player();
+            var def = Def("e", new RecordStep("Long"));
+            def.shortSteps = new List<CutsceneStep> { new RecordStep("Short") };
+            yield return RunToEnd(p, def, new CutsceneContext());
+            RecordStep.Log.Clear();
+            yield return RunToEnd(p, def, new CutsceneContext());
+            var log = string.Join(",", RecordStep.Log);
+            yield return new ExitPlayMode();
+            Assert.AreEqual("play:Short,done:Short", log);
+        }
+
+        [UnityTest]
+        public IEnumerator Clock_HeldWhilePlaying()
+        {
+            yield return new EnterPlayMode();
+            var s = new GameObject("RunSession").AddComponent<RunSession>();
+            var p = Player();
+            p.StartCoroutine(p.Run(Def("f", new RecordStep("A", 0.3f)), new CutsceneContext()));
+            yield return null;
+            bool held = s.ClockHeld;
+            yield return Realtime(0.5f);
+            bool after = s.ClockHeld;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(held);
+            Assert.IsFalse(after);
+        }
+
+        // Review Focus 1: pemain tumbang di tengah cutscene → pemutar berhenti dan melepas semuanya.
+        [UnityTest]
+        public IEnumerator PlayerDeath_StopsAndReleases()
+        {
+            yield return new EnterPlayMode();
+            var s = new GameObject("RunSession").AddComponent<RunSession>();
+            var p = Player();
+            p.StartCoroutine(p.Run(Def("g", new LetterboxStep { show = true, seconds = 0.1f }, new RecordStep("A", 5f), new RecordStep("B")), new CutsceneContext()));
+            yield return Realtime(0.3f);
+            bool shownBefore = p.LetterboxShown;
+            s.Finish(false);
+            yield return Realtime(0.2f);
+            bool playing = CutscenePlayer.IsPlaying;
+            bool shown = p.LetterboxShown;
+            bool ranB = RecordStep.Log.Contains("play:B") || RecordStep.Log.Contains("complete:B");
+            yield return new ExitPlayMode();
+            Assert.IsTrue(shownBefore);
+            Assert.IsFalse(playing);
+            Assert.IsFalse(shown);
+            Assert.IsFalse(ranB);
+        }
+
+        // Review Focus 5: skip di tengah tween cahaya meninggalkan nilai akhir.
+        [UnityTest]
+        public IEnumerator LightTween_SkipLeavesFinalValue()
+        {
+            yield return new EnterPlayMode();
+            var light = new GameObject("L").AddComponent<Light2D>();
+            light.intensity = 0.1f;
+            var ctx = new CutsceneContext();
+            ctx.Lights["global"] = light;
+            var p = Player();
+            p.StartCoroutine(p.Run(Def("h", new LightTweenStep { light = "global", intensity = 1.2f, color = Color.white, seconds = 10f }), ctx));
+            yield return Realtime(CutscenePlayer.SkipGuard + 0.1f);
+            CutscenePlayer.SkipHeldOverride = true;
+            yield return Realtime(CutscenePlayer.HoldToSkip + 0.2f);
+            CutscenePlayer.SkipHeldOverride = null;
+            float v = light.intensity;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1.2f, v, 1e-4f);
+        }
+
+        [UnityTest]
+        public IEnumerator Invoke_FiresEvenWhenSkipped()
+        {
+            yield return new EnterPlayMode();
+            var ctx = new CutsceneContext();
+            int fired = 0;
+            ctx.Invoked += k => { if (k == "spawn") fired++; };
+            var p = Player();
+            p.StartCoroutine(p.Run(Def("i", new RecordStep("A", 10f), new InvokeStep { key = "spawn" }), ctx));
+            yield return Realtime(CutscenePlayer.SkipGuard + 0.1f);
+            CutscenePlayer.SkipHeldOverride = true;
+            yield return Realtime(CutscenePlayer.HoldToSkip + 0.2f);
+            CutscenePlayer.SkipHeldOverride = null;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1, fired);
+        }
+
+        // Review Focus 2.
+        [Test]
+        public void ResetStatics_ClearsWatched()
+        {
+            CutscenePlayer.MarkWatched("x");
+            CutscenePlayer.ResetStatics();
+            Assert.IsFalse(CutscenePlayer.Watched("x"));
+            Assert.IsFalse(CutscenePlayer.IsPlaying);
+        }
+    }
+}

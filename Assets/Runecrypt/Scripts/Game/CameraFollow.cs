@@ -14,6 +14,8 @@ namespace Runecrypt.Game
 
         const int Ppu = 16;
         Vector2 pos, velocity;
+        Vector2? focus; // cutscene (spec M5b §9): kamera menuju titik ini, tetap dibatasi ruangan
+        float focusSmooth = -1f;
         Camera cam;
 
         // Area tampil sebenarnya: Pixel Perfect Camera tanpa crop menulis orthographicSize sesuai layar,
@@ -40,6 +42,17 @@ namespace Runecrypt.Game
             Apply();
         }
 
+        public void FocusOn(Vector2 point, float seconds) { focus = point; focusSmooth = seconds / 4f; if (seconds <= 0f) Snap(); }
+        public void ReleaseFocus(float seconds) { focus = null; focusSmooth = seconds > 0f ? seconds / 4f : -1f; if (seconds <= 0f) Snap(); }
+
+        void Snap()
+        {
+            Vector2 at = focus ?? (target != null ? (Vector2)target.position : pos);
+            pos = CameraBounds.Clamp(at, room, HalfView());
+            velocity = Vector2.zero;
+            Apply();
+        }
+
         void LateUpdate()
         {
             if (target == null)
@@ -47,8 +60,10 @@ namespace Runecrypt.Game
                 if (PlayerController.Instance == null) return;
                 target = PlayerController.Instance.transform;
             }
-            Vector2 goal = CameraBounds.Clamp(target.position, room, HalfView());
-            pos = smoothTime > 0f ? Vector2.SmoothDamp(pos, goal, ref velocity, smoothTime, Mathf.Infinity, Time.unscaledDeltaTime) : goal;
+            Vector2 goal = CameraBounds.Clamp(focus ?? (Vector2)target.position, room, HalfView());
+            float smooth = focusSmooth > 0f ? focusSmooth : smoothTime;
+            if (focus == null && focusSmooth > 0f && (goal - pos).sqrMagnitude < 0.0001f) focusSmooth = -1f;
+            pos = smooth > 0f ? Vector2.SmoothDamp(pos, goal, ref velocity, smooth, Mathf.Infinity, Time.unscaledDeltaTime) : goal;
             Apply();
         }
 

@@ -19,6 +19,7 @@ namespace Runecrypt.Game
             Time.timeScale = 1f;
             GamePause.IsPaused = false;
             PauseMenu.ResetStatics();
+            CutscenePlayer.ResetStatics();
         }
     }
 }
