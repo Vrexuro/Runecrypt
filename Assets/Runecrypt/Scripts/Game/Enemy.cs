@@ -44,6 +44,8 @@ namespace Runecrypt.Game
         public float HpRatio => health.Current / health.Max;
         // Kebal sementara (intro dan pergantian fase mini boss, spec M4c §5.2).
         public bool IsInvulnerable => Time.time < invulnerableUntil;
+        public float DamageTakenScale { get; set; } = 1f;
+        public bool IsStunned => Time.time < stunUntil;
         // Setelah damage diterapkan, termasuk tick bakar (dipakai pelacak fase mini boss).
         public event Action<Enemy> Damaged;
         internal bool Collapsed { get; private set; }
@@ -90,7 +92,7 @@ namespace Runecrypt.Game
             float burnDamage = burn.Tick(now);
             if (burnDamage > 0f && !IsInvulnerable)
             {
-                float applied = lightRules.ApplyDamage(burnDamage, IsLitNow);
+                float applied = lightRules.ApplyDamage(burnDamage, IsLitNow) * DamageTakenScale;
                 DamageNumbers.Show(applied, HitKind.Burn, body.position);
                 burnTicking = true;
                 ApplyDamage(applied);
@@ -147,7 +149,8 @@ namespace Runecrypt.Game
             }
             bool lit = IsLitNow;
             var p = PlayerController.Instance;
-            float applied = lightRules.ApplyDamage(hit.Damage, lit, p != null ? p.Stats.Get(Stat.ExposedDamage, 0f) : 0f);
+            // Pengali boss (fase Kelaparan, stun) setelah bonus Tersingkap, untuk semua sumber (spec M5a §4).
+            float applied = lightRules.ApplyDamage(hit.Damage, lit, p != null ? p.Stats.Get(Stat.ExposedDamage, 0f) : 0f) * DamageTakenScale;
             Vector2 pos = body.position;
             lastHitPoint = hit.Point;
             if (hit.Element == Element.Fire)

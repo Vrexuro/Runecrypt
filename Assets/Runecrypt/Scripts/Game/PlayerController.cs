@@ -23,6 +23,13 @@ namespace Runecrypt.Game
         [SerializeField] Fireball fireballPrefab;
         [SerializeField] LightSourceBehaviour lightSource;
         [SerializeField] float baseLightRadius = 3f;
+        float lightRadiusScale = 1f;
+        // Sang Pemadam fase 2 memadamkan cahaya pemain (spec M5a §4); stat cahaya tetap dihitung seperti biasa.
+        public float LightRadiusScale
+        {
+            get => lightRadiusScale;
+            set { lightRadiusScale = value; Recalculate(); }
+        }
 
         [Header("Kobaran (GDD §4.1)")]
         [SerializeField] BlazeRing blazePrefab;
@@ -157,7 +164,7 @@ namespace Runecrypt.Game
             blaze.Seconds = Mathf.Max(blazeCooldown * 0.5f, Stats.Get(Stat.BlazeCooldown, blazeCooldown)); // batas bawah 50% (spec M4b-1 §7)
             speed = Stats.Get(Stat.MoveSpeed, moveSpeed);
             Health.SetMax(Stats.Get(Stat.MaxHp, maxHp));
-            if (lightSource != null) lightSource.Radius = Stats.Get(Stat.LightRadius, baseLightRadius);
+            if (lightSource != null) lightSource.Radius = Stats.Get(Stat.LightRadius, baseLightRadius) * LightRadiusScale;
         }
 
         void OnEnable()
