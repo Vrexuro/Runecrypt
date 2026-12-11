@@ -57,8 +57,8 @@ namespace Runecrypt.Tests
             yield return new EnterPlayMode();
             string path = TempBoard();
             var board = Leaderboard.Load(path);
-            board.Add(new LeaderboardEntry { name = "AAA", score = 900, depth = 1, seconds = 100f });
-            board.Add(new LeaderboardEntry { name = "BBB", score = 500, depth = 1, seconds = 100f });
+            board.Add(new LeaderboardEntry { name = "AAA", score = 900, result = "CLEAR", seconds = 100f });
+            board.Add(new LeaderboardEntry { name = "BBB", score = 500, result = "ROOM 3", seconds = 100f });
             board.Save(path);
             RunResult.Last = new RunResultData { score = 500 };
             RunResult.HighlightRank = 1;

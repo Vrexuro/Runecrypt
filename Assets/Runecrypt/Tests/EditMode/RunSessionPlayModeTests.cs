@@ -86,6 +86,34 @@ namespace Runecrypt.Tests
             Assert.IsTrue(won);
         }
 
+        // M5b §9: jam run berhenti selama cutscene.
+        [UnityTest]
+        public IEnumerator Clock_HeldDoesNotAdvance()
+        {
+            yield return new EnterPlayMode();
+            var s = Session();
+            s.ClockHeld = true;
+            yield return Realtime(0.3f);
+            float held = s.Seconds;
+            yield return new ExitPlayMode();
+            Assert.Less(held, 0.05f);
+        }
+
+        [UnityTest]
+        public IEnumerator Result_UsesProgressFields()
+        {
+            yield return new EnterPlayMode();
+            var s = Session();
+            s.RoomsCleared = 10; s.ReachedBoss = true; s.PemadamDown = true;
+            yield return null;
+            s.Finish(false);
+            var r = s.Result;
+            yield return new ExitPlayMode();
+            Assert.AreEqual("BOSS", r.result);
+            Assert.AreEqual(10, r.roomsCleared);
+            Assert.IsTrue(r.pemadamDown);
+        }
+
         [UnityTest]
         public IEnumerator Result_ScoreUsesRunScore()
         {
@@ -96,8 +124,8 @@ namespace Runecrypt.Tests
             var r = s.Result;
             bool carried = RunResult.Last.HasValue && RunResult.Last.Value.score == r.score;
             yield return new ExitPlayMode();
-            Assert.AreEqual(RunScore.Compute(r.depth, r.kills, r.seconds, r.won), r.score);
-            Assert.AreEqual(1, r.depth);
+            Assert.AreEqual(RunScore.Compute(r.roomsCleared, r.pemadamDown, r.kills, r.seconds, r.won), r.score);
+            Assert.AreEqual("ROOM 1", r.result);
             Assert.IsFalse(string.IsNullOrEmpty(r.seed));
             Assert.IsTrue(carried, "hasil dibawa ke scene judul");
         }

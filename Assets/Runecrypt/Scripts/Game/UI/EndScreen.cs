@@ -23,6 +23,7 @@ namespace Runecrypt.Game
         internal Action OnDone { get; set; } = SceneFlow.LoadTitle;
         internal bool Shown => root != null && root.activeSelf;
         internal string TitleText => title != null ? title.text : "";
+        internal string StatsText => stats != null ? stats.text : "";
         internal NameEntry Name { get; private set; }
         internal bool InputReady => Shown && Time.unscaledTime >= inputFrom;
 
@@ -84,7 +85,7 @@ namespace Runecrypt.Game
             title.text = result.won ? "VICTORY" : "FALLEN";
             title.color = result.won ? MenuKit.Gold : MenuKit.Red;
             int s = Mathf.FloorToInt(result.seconds);
-            stats.text = $"DEPTH {result.depth}\nTIME {s / 60:00}:{s % 60:00}\nFOES {result.kills}\nRELICS {result.relics}\nSEED {result.seed}\nSCORE {result.score}";
+            stats.text = $"RESULT {result.result}\nTIME {s / 60:00}:{s % 60:00}\nFOES {result.kills}\nRELICS {result.relics}\nSEED {result.seed}\nSCORE {result.score}";
             root.SetActive(true);
             Paint();
         }
@@ -124,7 +125,7 @@ namespace Runecrypt.Game
             var board = Leaderboard.Load(LeaderboardPath);
             int rank = board.Add(new LeaderboardEntry
             {
-                name = Name.Name, score = result.score, depth = result.depth, seconds = result.seconds, kills = result.kills,
+                name = Name.Name, score = result.score, result = result.result, seconds = result.seconds, kills = result.kills,
                 won = result.won, seed = result.seed, date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
             });
             try { board.Save(LeaderboardPath); }

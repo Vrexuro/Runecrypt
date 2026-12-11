@@ -30,6 +30,21 @@ namespace Runecrypt.Tests
             return (s, e);
         }
 
+        // M5b §11: baris DEPTH diganti RESULT.
+        [UnityTest]
+        public IEnumerator Stats_ShowResultNotDepth()
+        {
+            yield return new EnterPlayMode();
+            var (s, e) = Make(TempBoard());
+            yield return null;
+            s.Finish(false);
+            yield return Realtime(1.3f);
+            string stats = e.StatsText;
+            yield return new ExitPlayMode();
+            StringAssert.Contains("RESULT ROOM 1", stats);
+            StringAssert.DoesNotContain("DEPTH", stats);
+        }
+
         [UnityTest]
         public IEnumerator PlayerDies_ShowsFallen()
         {

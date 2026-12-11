@@ -123,7 +123,6 @@ namespace Runecrypt.Game
             Run.BeginNext();
             session = GetComponent<RunSession>();
             if (session == null) session = gameObject.AddComponent<RunSession>();
-            session.Depth = depth;
             controls = new RunecryptControls();
             fade = GetComponent<ScreenFade>();
             if (fade == null) fade = gameObject.AddComponent<ScreenFade>();

@@ -6,10 +6,10 @@ using UnityEngine.UI;
 
 namespace Runecrypt.Game
 {
-    // Panel 10 besar (spec M5a §5, §7): RANK NAME SCORE DEPTH TIME; baris pemain baru berkedip; kosong → NO RECORDS YET.
+    // Panel 10 besar (spec M5a §5, §7): RANK NAME SCORE RESULT TIME; baris pemain baru berkedip; kosong → NO RECORDS YET.
     public class LeaderboardView : MonoBehaviour
     {
-        static readonly string[] Headers = { "RANK", "NAME", "SCORE", "DEPTH", "TIME" };
+        static readonly string[] Headers = { "RANK", "NAME", "SCORE", "RESULT", "TIME" };
         static readonly float[] ColumnX = { -96f, -54f, -6f, 42f, 86f };
         const float RowGap = 11f;
 
@@ -50,7 +50,7 @@ namespace Runecrypt.Game
         static string[] Row(int rank, LeaderboardEntry e)
         {
             int s = Mathf.FloorToInt(e.seconds);
-            return new[] { (rank + 1).ToString(), e.name, e.score.ToString(), e.depth.ToString(), $"{s / 60:00}:{s % 60:00}" };
+            return new[] { (rank + 1).ToString(), e.name, e.score.ToString(), e.result ?? "", $"{s / 60:00}:{s % 60:00}" };
         }
 
         void Update()

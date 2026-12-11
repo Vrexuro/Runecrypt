@@ -10,7 +10,7 @@ namespace Runecrypt.Core
     {
         public string name;
         public int score;
-        public int depth;
+        public string result; // CLEAR / BOSS / ROOM n (spec M5b §11)
         public float seconds;
         public int kills;
         public bool won;
@@ -23,7 +23,8 @@ namespace Runecrypt.Core
     {
         public const int Max = 10;
 
-        [Serializable] class Data { public List<LeaderboardEntry> entries = new List<LeaderboardEntry>(); }
+        public const int Version = 2; // M5b: RESULT menggantikan DEPTH
+        [Serializable] class Data { public int version; public List<LeaderboardEntry> entries = new List<LeaderboardEntry>(); }
 
         readonly List<LeaderboardEntry> entries = new List<LeaderboardEntry>();
         public IReadOnlyList<LeaderboardEntry> Entries => entries;
@@ -43,7 +44,7 @@ namespace Runecrypt.Core
         static bool Before(LeaderboardEntry a, LeaderboardEntry b) =>
             a.score > b.score || (a.score == b.score && a.seconds <= b.seconds);
 
-        // File hilang → kosong. File rusak → kosong dan dipindah ke .bak supaya booth tetap jalan.
+        // File hilang → kosong. File rusak atau skema lain → kosong dan dipindah ke .bak supaya booth tetap jalan.
         public static Leaderboard Load(string path)
         {
             var board = new Leaderboard();
@@ -52,6 +53,7 @@ namespace Runecrypt.Core
             {
                 var data = JsonUtility.FromJson<Data>(File.ReadAllText(path));
                 if (data?.entries == null) throw new FormatException("tanpa entries");
+                if (data.version != Version) throw new FormatException("skema lama");
                 foreach (var e in data.entries) if (e != null) board.Add(e);
             }
             catch (Exception)
@@ -68,7 +70,7 @@ namespace Runecrypt.Core
         public void Save(string path)
         {
             string tmp = path + ".tmp";
-            File.WriteAllText(tmp, JsonUtility.ToJson(new Data { entries = new List<LeaderboardEntry>(entries) }, true));
+            File.WriteAllText(tmp, JsonUtility.ToJson(new Data { version = Version, entries = new List<LeaderboardEntry>(entries) }, true));
             if (File.Exists(path)) File.Replace(tmp, path, null);
             else File.Move(tmp, path);
         }

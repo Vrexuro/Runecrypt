@@ -7,7 +7,9 @@ namespace Runecrypt.Game
     public struct RunResultData
     {
         public bool won;
-        public int depth;
+        public int roomsCleared;
+        public bool pemadamDown;
+        public string result;
         public float seconds;
         public int kills;
         public int relics;
@@ -32,7 +34,12 @@ namespace Runecrypt.Game
 
         public float Seconds { get; private set; }
         public int Kills { get; private set; }
-        public int Depth { get; set; } = 1;
+        // Diisi FloorDirector (spec M5b §11).
+        public int RoomsCleared { get; set; }
+        public bool ReachedBoss { get; set; }
+        public bool PemadamDown { get; set; }
+        // Cutscene menahan jam supaya menonton tidak menurunkan skor (spec M5b §9).
+        public bool ClockHeld { get; set; }
         public bool IsOver { get; private set; }
         public RunResultData Result { get; private set; }
         public event Action<RunResultData> Ended;
@@ -48,7 +55,7 @@ namespace Runecrypt.Game
         // Waktu nyata selama permainan berjalan: hit-stop tidak memotong jam, jeda dan panel beku menghentikannya.
         void Update()
         {
-            if (!IsOver && !GamePause.IsPaused && Time.timeScale > 0f) Seconds += Time.unscaledDeltaTime;
+            if (!IsOver && !ClockHeld && !GamePause.IsPaused && Time.timeScale > 0f) Seconds += Time.unscaledDeltaTime;
         }
 
         // Yang pertama menang: boss kalah lalu pemain tumbang di frame yang sama tetap dihitung menang.
@@ -59,10 +66,11 @@ namespace Runecrypt.Game
             var p = PlayerController.Instance;
             var r = new RunResultData
             {
-                won = won, depth = Depth, seconds = Seconds, kills = Kills,
+                won = won, roomsCleared = RoomsCleared, pemadamDown = PemadamDown, seconds = Seconds, kills = Kills,
                 relics = p != null ? p.Relics.Count : 0, seed = Run.Seed.ToString(),
             };
-            r.score = RunScore.Compute(r.depth, r.kills, r.seconds, r.won);
+            r.result = RunOutcome.Text(won, ReachedBoss, RoomsCleared);
+            r.score = RunScore.Compute(r.roomsCleared, r.pemadamDown, r.kills, r.seconds, r.won);
             Result = r;
             RunResult.Last = r;
             Ended?.Invoke(r);

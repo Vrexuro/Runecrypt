@@ -20,11 +20,46 @@ namespace Runecrypt.Tests
         [TearDown] public void TearDown() { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
 
         static LeaderboardEntry E(string name, int score, float seconds = 100f) =>
-            new LeaderboardEntry { name = name, score = score, seconds = seconds, depth = 1 };
+            new LeaderboardEntry { name = name, score = score, seconds = seconds, result = "ROOM 1" };
 
-        [Test] public void Score_WinnerGetsTimeBonus() => Assert.AreEqual(1800, RunScore.Compute(1, 50, 1200f, true));
-        [Test] public void Score_LoserNoTimeBonus() => Assert.AreEqual(1500, RunScore.Compute(1, 50, 1200f, false));
-        [Test] public void Score_SlowWinClampsToZero() => Assert.AreEqual(1500, RunScore.Compute(1, 50, 2000f, true));
+        // M5b §11: 100 per ruang bersih (maks 10), +500 Sang Pemadam, +1000 menang, 10 per musuh, bonus waktu saat menang.
+        [Test] public void Score_Lost_RoomsAndKills() => Assert.AreEqual(4 * 100 + 7 * 10, RunScore.Compute(4, false, 7, 900f, false));
+        [Test] public void Score_PemadamDownLost() => Assert.AreEqual(1000 + 500, RunScore.Compute(10, true, 0, 2000f, false));
+        [Test] public void Score_Won() => Assert.AreEqual(1000 + 500 + 1000 + 300 + 50, RunScore.Compute(10, true, 5, 1200.4f, true));
+        [Test] public void Score_SlowWinClampsToZero() => Assert.AreEqual(1000 + 500 + 1000, RunScore.Compute(10, true, 0, 2000f, true));
+        [Test] public void Score_RoomsCapped() => Assert.AreEqual(1000, RunScore.Compute(12, false, 0, 0f, false));
+
+        [Test]
+        public void Outcome_Texts()
+        {
+            Assert.AreEqual("CLEAR", RunOutcome.Text(true, true, 10));
+            Assert.AreEqual("BOSS", RunOutcome.Text(false, true, 10));
+            Assert.AreEqual("ROOM 4", RunOutcome.Text(false, false, 3));
+            Assert.AreEqual("ROOM 10", RunOutcome.Text(false, false, 10));
+        }
+
+        [Test]
+        public void Leaderboard_OldSchema_MovesToBak()
+        {
+            string path = Path.Combine(dir, "lb_old.json");
+            File.WriteAllText(path, "{\"entries\":[{\"name\":\"ABC\",\"score\":5,\"depth\":1}]}");
+            var b = Leaderboard.Load(path);
+            Assert.AreEqual(0, b.Entries.Count);
+            Assert.IsTrue(File.Exists(path + ".bak"));
+        }
+
+        [Test]
+        public void Leaderboard_SaveLoad_KeepsResult()
+        {
+            string path = Path.Combine(dir, "lb_v2.json");
+            var b = new Leaderboard();
+            b.Add(new LeaderboardEntry { name = "ABC", score = 10, seconds = 5f, result = "CLEAR" });
+            b.Save(path);
+            var c = Leaderboard.Load(path);
+            Assert.AreEqual(1, c.Entries.Count);
+            Assert.AreEqual("CLEAR", c.Entries[0].result);
+            Assert.IsFalse(File.Exists(path + ".bak"));
+        }
 
         [Test]
         public void Leaderboard_SortsByScoreThenTime()
