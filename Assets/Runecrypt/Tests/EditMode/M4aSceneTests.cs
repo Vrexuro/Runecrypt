@@ -73,9 +73,10 @@ namespace Runecrypt.Tests
         }
 
         [Test]
-        public void Scene_IsFirstInBuild()
+        // M5a: Judul pertama, lantai kedua (TitlePlayModeTests.BuildSettings_TitleFirstFloorSecond).
+        public void Scene_IsSecondInBuild_AfterTitle()
         {
-            Assert.AreEqual(ScenePath, EditorBuildSettings.scenes.First().path);
+            Assert.AreEqual(ScenePath, EditorBuildSettings.scenes[1].path);
         }
 
         [Test]

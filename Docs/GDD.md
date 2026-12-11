@@ -95,7 +95,7 @@ Naskah lengkap ada di `Docs/specs/2026-11-18-peti-pintu-cerita-design.md` §8–
 - **Seed:** kode 8 karakter (misalnya `K7Q2-9XMA`) yang menentukan isi satu run: susunan lantai, urutan titik spawn, tawaran relic, isi peti, dan jatuhan. Setiap run mendapat seed acak baru. Run dengan seed yang sama berisi hal yang sama, tetapi jalannya pertarungan tetap ditentukan pemain. Rinciannya di bagian 9.1.
 - **Menang:** Sang Pemadam kalah di kedalaman 1.
 - **Kalah:** HP pemain mencapai 0.
-- **Skor:** `kedalaman × 1000 + musuh dikalahkan × 10 + bonus waktu`. Bonus waktu = maks(0, 600 − detik sampai boss pertama kalah) × 2 *(batas 600 detik dibuat saat run 6–8 menit; perlu disetel ulang untuk run 20 menit di M5)*. Memilih *Keluar Makam* setelah boss kalah memberi bonus **+1500**, lebih besar dari nilai satu kedalaman. Jadi lanjut ke bawah benar-benar soal risiko: bisa dapat skor lebih tinggi, tapi bonus keluar hilang kalau mati. *Angka ini awal dan disetel saat playtest. (keputusan Claude)*
+- **Skor:** `kedalaman × 1000 + musuh dikalahkan × 10 + bonus waktu`. Bonus waktu = maks(0, 1500 − detik sampai boss pertama kalah), 0 bila tidak menang *(batas 1500 detik = 25 menit untuk run ±20 menit; disetel ulang di M5a, keputusan Claude)*. Jam run tidak berjalan selama jeda atau panel yang menghentikan waktu. Memilih *Keluar Makam* setelah boss kalah memberi bonus **+1500**, lebih besar dari nilai satu kedalaman. Jadi lanjut ke bawah benar-benar soal risiko: bisa dapat skor lebih tinggi, tapi bonus keluar hilang kalau mati. *Angka ini awal dan disetel saat playtest. (keputusan Claude)*
 
 ### 3.3 Game Flowchart
 
@@ -323,7 +323,15 @@ Makhluk berjubah raksasa berukuran 48x48 piksel. Wajahnya hanya lubang gelap den
 
 **Ruang boss** mengikuti aturan celah 3 petak dari bagian 9.1 (6 Des 2026): empat blok pilar 3x3 digeser satu petak ke dalam, sehingga tubuh boss yang besar tidak tersangkut.
 
-Total HP boss dan durasi tiap fase disetel saat playtest. Target pertarungan boss sekitar 90–120 detik.
+**Angka M5a (11 Des 2026, keputusan Claude, disetel saat playtest):** HP 360, damage sentuh 2, intro kebal 2 detik, fase berganti di 66% dan 33% sisa HP, menjaga jarak 3–6 tile dari pemain. Serangan:
+- **Cincin Kelam:** 16 proyektil gelap bertepi ungu, 2 gelombang berselang 0,4 detik, berputar 11°, charge 0,6 detik.
+- **Hantaman:** lingkaran telegraph terang 0,9 detik di posisi pemain, radius 1,8. Di fase 2 dipukulkan 3 kali beruntun dengan jeda 0,5 detik.
+- **Hantaman Besar** (fase 2 dan 3): lingkaran radius 3 di sekitar boss, telegraph 1,2 detik, damage 2.
+- **Fase 1:** Cincin Kelam dan Hantaman bergantian. Setiap 10 detik memanggil 2 Pelita Sesat, paling banyak 4 hidup.
+- **Fase 2:** cahaya pemain ×0,7 sampai boss mati, lalu muncul 2 Kristal Es dan 2 Tiang Petir di titik tetap di antara pilar. Pemanggilan berhenti.
+- **Fase 3:** jeda antar-serangan ×0,65, damage diterima ×0,5 (×1,5 saat stun). Pengali ini berlaku untuk semua damage setelah bonus Tersingkap. Stun Ledakan Cahaya selalu masuk dan ditahan 1,5 detik. Stun adalah bonus, bukan syarat (keputusan user 11 Des 2026): boss tidak sengaja mendekati tiang.
+
+Boss akhir tidak menjatuhkan hati. Mengalahkannya langsung menyelesaikan run, dan layar akhir muncul. Turun ke lapisan lebih dalam baru ada di M5b. Target pertarungan boss sekitar 90–120 detik.
 
 
 ### 6.4 Pintu dan Peti Boss
@@ -442,6 +450,10 @@ Dokumen ini memakai nama Indonesia sebagai nama kerja. Di layar game, semua nama
 | Ossuarium Hidup (mini boss 5) | Living Ossuary |
 | Pemungut Sumbu (mini boss 10) | Wick Gatherer |
 | Sang Pemadam (boss, M5) | The Extinguisher |
+| Cincin Kelam (serangan boss) | Dark Ring |
+| Hantaman / Hantaman Besar | Slam / Great Slam |
+| Layar akhir | VICTORY / FALLEN |
+| Menu judul dan jeda | START, LEADERBOARD, SETTINGS, QUIT, RESUME, QUIT TO TITLE, PAUSED |
 | Uap | Steam |
 | Shatter | Shatter |
 | Ledakan Cahaya | Light Burst |
@@ -510,7 +522,7 @@ Dokumen ini memakai nama Indonesia sebagai nama kerja. Di layar game, semua nama
 | Pilih upgrade | Choose an upgrade |
 
 ### 8.2 Layar
-- **Layar Judul:** Mulai, Leaderboard, Pengaturan, Keluar. Attract mode setelah 60 detik tanpa input.
+- **Layar Judul (M5a, scene `Judul`):** logo RUNECRYPT dengan font Batu ukuran besar yang berdenyut emas, di atas latar dinding makam yang diterangi obor berkedip (Light2D). Menu START, LEADERBOARD, SETTINGS (redup, aktif di M5c), dan QUIT. Pilihan ditandai warna emas. Navigasi memakai mouse, panah/WASD + Enter/Spasi, atau D-pad/stik + A, dan Esc/B untuk kembali. Setelah run selesai, judul langsung membuka leaderboard dengan baris pemain baru berkedip. Attract mode setelah 60 detik tanpa input belum dibuat.
 - **HUD Relikui Makam (10 Des 2026, menggantikan HUD dasar M4a; spec `Docs/specs/2026-12-10-hud-inggris-design.md`, mockup `reports/img/hud-relikui-makam.png`):** semua teks layar berbahasa Inggris dengan dua font piksel buatan sendiri, **Batu** (judul, kapital besar) dan **Lilin** (teks kecil). Kiri atas: lentera berkedip lalu hati. Kanan atas: minimap Peta Lentera dengan empat siku sudut, lalu "ROOM n/10" di tengah bawahnya. Kiri bawah: dua slot skill dengan berlian tombol Q/E dan nama skill kapital di bawahnya. Seed redup di kanan bawah. Tengah atas memakai antrean satu elemen: **kartu ruangan** saat pertama kali masuk (THE THRESHOLD, ROOM I–X dengan nama ruangan di bawahnya, TREASURY, SEALED SANCTUM; tidak tampil di arena mini boss), **WAVE n** dengan tengkorak sebanyak jumlah gelombang (yang sudah dimulai menyala), dan **CLEARED** dengan dua lilin yang menyala. Elemen baru memotong elemen lama setelah paling sedikit 0,6 detik. Grup HUD memudar ke 40% saat pemain atau musuh berada di belakangnya. Teks dunia (kartu pickup, panel pilih slot) memakai Lilin; tulisan dinding Guru dan komik tetap berbahasa Indonesia.
 - **HUD dasar (M4a, mockup opsi A disetujui user 1 Des 2026; diganti Relikui Makam 10 Des 2026):** hati kiri atas (1 hati = 2 HP), "Ruang n/10" kecil di bawahnya, banner "GELOMBANG n dari m" di tengah atas ±1,5 detik saat gelombang mulai, dua slot skill kiri bawah (ikon, tombol Q/E, nama, bayangan cooldown yang menyusut), minimap kanan atas (diganti Peta Lentera, lihat poin berikut), seed kecil kanan bawah.
 - **Peta Lentera (minimap dan peta penuh, disetujui user 8 Des 2026; spec `Docs/specs/2026-12-08-peta-lentera-design.md`):** minimap kanan atas **tanpa latar** (kotak bertepi gelap 1 px, supaya musuh di belakangnya tetap terlihat; disetujui user 9 Des 2026). Ruang bersih menyala amber (sama seperti ruangannya di dunia), ruang dikunjungi yang belum bersih gelap berbingkai bara, ruang terlihat hanya garis ungu, dan ruang saat ini berbingkai emas. Sambungan pintu digambar. **Titik merah bertepi putih tulang** menunjukkan posisi karakter dan bergerak di dalam kotak mengikuti langkahnya. Segel boss tampil redup sejak awal lantai dan berkedip saat terbuka; ruang harta berikon peti; arena mini boss tetap kejutan dan baru berikon mahkota tulang setelah dimasuki. **Peta penuh** muncul selama **Tab / View ditahan**, di tengah layar **tanpa menggelapkan layar**, **tanpa menjeda** permainan, dan tidak bisa dibuka saat layar Tumbang atau transisi ruangan.
@@ -520,9 +532,9 @@ Dokumen ini memakai nama Indonesia sebagai nama kerja. Di layar game, semua nama
 - **Banner ambil:** nama skill (1,2 dtk) atau nama dan efek relic (2 dtk) di tengah atas di bawah banner gelombang; ikon hati yang terisi berdenyut dengan teks "+1".
 - **HUD lengkap (target):** hati (kiri atas), bar XP dan level (bawah), ikon cooldown Kobaran, dash, dan dua slot skill senjata dengan ikon dan cooldown (kiri bawah; sementara di prototipe berupa teks), deretan ikon relic (atas), minimap ruangan yang sudah dikunjungi (kanan atas), kedalaman dan timer (kanan atas di bawah minimap).
 - **Popup upgrade (M4b-1):** panel kecil di tengah bawah dengan 3 kartu (jalur FIRE/LIGHT, nama dan tingkat Romawi, efek, 3 titik tingkat) dan sisa poin "(+n)". Game **tidak** berhenti. Di HUD, bar sumbu XP 48×3 px ada di bawah hati, label "LV n"/"LV MAX" di sampingnya, dan petunjuk "[C] +n" ("[Y] +n" untuk gamepad) berkedip saat ada poin.
-- **Jeda:** Lanjut, Pengaturan, Keluar ke Judul. Seed run ditampilkan kecil di pojok.
-- **Layar Akhir:** statistik run termasuk seed, input nama 3 huruf (bisa dipakai dengan gamepad), lalu leaderboard 10 besar.
-- **Leaderboard:** disimpan lokal per laptop di file JSON (`Application.persistentDataPath`). Tidak memakai jaringan.
+- **Jeda (M5a):** Esc/Start, hanya saat tidak ada panel lain. Waktu berhenti dan jam run ikut berhenti. Pilihan RESUME dan QUIT TO TITLE, ditambah seed kecil di pojok kanan bawah. Pengaturan menyusul di M5c.
+- **Layar Akhir (M5a):** muncul ±1 detik setelah boss kalah (VICTORY) atau pemain tumbang (FALLEN). Setelah itu dunia berhenti. Statistik yang ditampilkan: DEPTH, TIME, FOES, RELICS, SEED, dan SCORE. Input nama terdiri dari 3 slot huruf ala arcade: ketik huruf (termasuk WASD), Backspace untuk mundur, panah atau D-pad untuk mengganti huruf dan pindah slot, lalu Enter/A untuk menyimpan. Nama awal diambil dari nama terakhir di laptop itu. Semua run disimpan, lalu game kembali ke judul.
+- **Leaderboard:** disimpan lokal per laptop di `Application.persistentDataPath/leaderboard.json`, tanpa jaringan. Berisi 10 besar, diurutkan dari skor tertinggi lalu waktu tercepat, dengan kolom RANK NAME SCORE DEPTH TIME. Bila kosong, tampil NO RECORDS YET. File yang rusak dianggap kosong dan disimpan sebagai `.bak`. Penulisan lewat file sementara.
 
 ---
 
@@ -676,6 +688,7 @@ Usulan dari sesi M3b (1 Des 2026, belum diputuskan): musuh berperisai atau denga
 | 1.10 | 9 Des 2026 | Peta Lentera tanpa latar: pelat minimap dan penggelap peta penuh dihapus, kotak berlubang bertepi gelap 1 px |
 | 1.12 | 10 Des 2026 | M4b-1 Progres pemain: XP langsung dari musuh dengan percikan ke HUD (tanpa orb), level maks. 10, poin upgrade yang disimpan dan dipakai kapan saja lewat popup C/Y tanpa menghentikan dunia, 6 upgrade api dan cahaya bertingkat 3, bar XP dan petunjuk poin, SFX level-up sintesis; Uap Mendidih, Kilat Mentari, Langkah Ringan, Nyala Hidup dipindah ke M4b-2 |
 | 1.13 | 10 Des 2026 | M4b-2a: upgrade Uap Mendidih, Kilat Mentari, Langkah Ringan, Nyala Hidup; relic Sayap Jelaga, Rantai Nyala, Tengkorak Pijar sebagai prefab perilaku (15 relic lengkap); kelangkaan relic Biasa : Langka = 3 : 1; nisan setengah tinggi ditembus tembakan dan cahaya. Pintu dan kesulitan per lantai dipindah ke M4b-2b |
+| 1.14 | 11 Des 2026 | M5a Boss dan run lengkap: Sang Pemadam 3 fase di ruang boss (angka di §6.3), vignette Kelaparan, layar judul (scene `Judul`), jeda, layar akhir VICTORY/FALLEN dengan nama 3 huruf, leaderboard 10 besar lokal, bonus waktu skor dengan batas 1500 detik, sprite boss lewat `make_pemadam.py`, latar judul lewat `make_title.py` |
 | 1.11 | 10 Des 2026 | HUD Relikui Makam: font piksel Batu dan Lilin, kartu ruangan, WAVE dengan tengkorak, CLEARED dengan lilin, HUD memudar saat tertutup, semua teks layar berbahasa Inggris (tabel nama di 8.1a) |
 **Kredit aset:** semua sprite dibuat sendiri lewat script Python. Font piksel **Batu** dan **Lilin** juga dibuat sendiri (`ArtSource/scripts/make_fonts.py`), tanpa font pihak ketiga. Sejak 25 Nov 2026 sprite baru (petunjuk Anglo, musuh M3a dan M3b, Kristal Es, serpih es, Tiang Petir, peti Mimik, Ledakan Cahaya, kilatan, efek mati, ikon dan efek skill senjata M3s dan M3s2) digambar lewat kode dengan skill codeart2d dari [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (MIT), tanpa model gambar; spesifikasinya di `ArtSource/codeart/`. SFX memakai paket berikut, semuanya berlisensi CC0 (domain publik, dicek di halaman OpenGameArt dan Freesound 29 Nov 2026), dipotong dan dicampur lewat `ArtSource/scripts/make_sfx_cc0.py` dan `make_sfx_skills.py`. SFX ambil pickup (denting hati, bunyi pasang skill, jingle relic; 3 Des 2026) disintesis murni lewat `ArtSource/scripts/make_sfx_pickup.py` tanpa bahan luar. SFX level-up, ambil upgrade, dan "tidak bisa" (M4b-1, 10 Des 2026) juga disintesis murni lewat `ArtSource/scripts/make_sfx_progress.py`. Sprite petak api dan Tengkorak Pijar (M4b-2a) dibuat lewat `ArtSource/scripts/make_relic_m4b2.py`. Sprite dan SFX mini boss M4c (3 Des 2026) juga dibuat sendiri: sprite lewat `ArtSource/scripts/codeart_m4c.py` (codeart2d), SFX-nya sejak 6 Des 2026 dipotong dari rekaman CC0 di tabel ini lewat `ArtSource/scripts/make_sfx_miniboss_cc0.py` (versi sintesis ditolak saat playtest karena terdengar buatan); hanya gemuruh banner dan muatan seruduk lama yang masih sintesis (`make_sfx_miniboss.py`). Paket 7 Assorted Sound Effects (Joth) sudah diunduh tetapi belum dipakai:
 
