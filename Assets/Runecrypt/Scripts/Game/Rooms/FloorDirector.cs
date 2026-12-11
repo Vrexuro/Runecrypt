@@ -300,7 +300,8 @@ namespace Runecrypt.Game
         {
             if (PlayerDead || FloorDone)
             {
-                if (controls.Gameplay.Restart.WasPressedThisFrame()) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+                // Debug: R/Start sebelum layar akhir muncul (huruf R milik input nama setelahnya).
+                if (!EndScreen.IsOpen && controls.Gameplay.Restart.WasPressedThisFrame()) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
                 return;
             }
             if (!inCombat || Transitioning) return;
@@ -454,16 +455,6 @@ namespace Runecrypt.Game
                 int j = rng.Next(i + 1);
                 (list[i], list[j]) = (list[j], list[i]);
             }
-        }
-
-        // shortcut: pesan akhir sederhana sampai layar akhir di M5.
-        void OnGUI()
-        {
-            if (!PlayerDead && !FloorDone) return;
-            var big = new GUIStyle(GUI.skin.label) { fontSize = 40, alignment = TextAnchor.MiddleCenter };
-            big.normal.textColor = new Color(1f, 0.8f, 0.4f);
-            string text = PlayerDead ? "FALLEN. PRESS R TO RETRY" : "FLOOR CLEARED. PRESS R FOR A NEW RUN";
-            GUI.Label(new Rect(0, Screen.height / 2f - 40, Screen.width, 80), text, big);
         }
     }
 }

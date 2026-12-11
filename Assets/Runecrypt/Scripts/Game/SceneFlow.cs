@@ -12,6 +12,8 @@ namespace Runecrypt.Game
         public static void LoadTitle() { ResetState(); SceneManager.LoadScene(Title); }
         public static void LoadFloor() { ResetState(); SceneManager.LoadScene(Floor); }
 
+        // Setiap sesi Play mulai bersih (domain reload bisa dimatikan; layar akhir/jeda meninggalkan GamePause).
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetState()
         {
             Time.timeScale = 1f;

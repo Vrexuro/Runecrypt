@@ -261,6 +261,7 @@ namespace Runecrypt.Game
             // M5a: menu jeda dan vignette Kelaparan, masing-masing dengan kanvas akar sendiri.
             Pause = new GameObject("PauseMenu").AddComponent<PauseMenu>();
             new GameObject("HungerVignette").AddComponent<HungerVignette>();
+            new GameObject("EndScreen").AddComponent<EndScreen>();
             if (director == null) return;
             director.WaveStarted += ShowBanner;
             director.RoomEntered += OnRoomEntered;
