@@ -104,6 +104,8 @@ namespace Runecrypt.Game
         // Tujuan ikon terbang: slot skill, atau deretan hati untuk relic (belum ada daftar relic di HUD).
         internal RectTransform SlotTarget(int slot) => slotIcons[slot].rectTransform;
         internal RectTransform RelicTarget => hearts;
+        internal bool CurseShown => curseIcon != null && curseIcon.gameObject.activeSelf;
+        Image curseIcon;
         internal float BossFill => bossFill.fillAmount;
         internal bool BossShown => bossBar.activeSelf;
         internal string RoomText => roomLabel.isActiveAndEnabled ? roomLabel.text : "";
@@ -132,6 +134,10 @@ namespace Runecrypt.Game
             plusOne.color = Hex("#FFE296");
             plusGroup = plusOne.gameObject.AddComponent<CanvasGroup>();
             plusGroup.alpha = 0f;
+            // M5b §5: ikon kutukan aktif di bawah hati.
+            curseIcon = Image("Curse", topLeft, new Vector2(0f, 1f), new Vector2(20f, -16f), new Vector2(8f, 8f), pixel);
+            curseIcon.color = Hex("#9B6BD6");
+            curseIcon.gameObject.SetActive(false);
 
             // M4b-1 (spec §5.7): bar XP sumbu 48x3 di bawah hati, label LV, dan petunjuk poin.
             xpBack = Image("XpWick", topLeft, new Vector2(0f, 1f), new Vector2(20f, -21f), new Vector2(48f, 3f), xpEmpty);
@@ -277,12 +283,23 @@ namespace Runecrypt.Game
         {
             controls.Enable();
             Enemy.AnyDied += OnEnemyDied;
+            CurseState.Changed += RefreshCurse;
+            RefreshCurse();
         }
 
         void OnDisable()
         {
             controls.Disable();
             Enemy.AnyDied -= OnEnemyDied;
+            CurseState.Changed -= RefreshCurse;
+        }
+
+        void RefreshCurse()
+        {
+            if (curseIcon == null) return;
+            var c = CurseState.Active;
+            curseIcon.gameObject.SetActive(c != null);
+            if (c != null && c.icon != null) { curseIcon.sprite = c.icon; curseIcon.color = Color.white; }
         }
 
         void OnDestroy()
