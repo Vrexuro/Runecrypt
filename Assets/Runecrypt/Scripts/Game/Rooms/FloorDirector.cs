@@ -63,6 +63,7 @@ namespace Runecrypt.Game
         int alive;
         float nextWaveAt;
         bool inCombat;
+        RunSession session;
         MiniBoss pendingMiniBoss; // prefab slot ruangan ini, muncul setelah firstWaveDelay
 
         public FloorLayout Layout { get; private set; }
@@ -117,6 +118,9 @@ namespace Runecrypt.Game
             Time.timeScale = 1f;
             if (RunSeed.TryParse(debugSeed, out var forced)) Run.ForceNextSeed(forced);
             Run.BeginNext();
+            session = GetComponent<RunSession>();
+            if (session == null) session = gameObject.AddComponent<RunSession>();
+            session.Depth = depth;
             controls = new RunecryptControls();
             fade = GetComponent<ScreenFade>();
             if (fade == null) fade = gameObject.AddComponent<ScreenFade>();
@@ -401,6 +405,7 @@ namespace Runecrypt.Game
             RefreshGates();
             if (Current.Kind != RoomKind.Boss) return;
             FloorDone = true;
+            session.Finish(true);
             FloorCompleted?.Invoke();
         }
 
@@ -432,6 +437,7 @@ namespace Runecrypt.Game
         void OnPlayerDied()
         {
             PlayerDead = true;
+            session.Finish(false); // diabaikan bila boss sudah kalah lebih dulu
             GamePause.IsPaused = true; // supaya hit-stop yang sedang berjalan tidak mengembalikan timeScale ke 1
             Time.timeScale = 0f;
         }
