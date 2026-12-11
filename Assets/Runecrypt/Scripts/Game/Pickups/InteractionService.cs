@@ -1,4 +1,5 @@
 using System;
+using Runecrypt.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Utilities;
@@ -72,7 +73,7 @@ namespace Runecrypt.Game
         internal void TryInteract()
         {
             var player = PlayerController.Instance;
-            if (Focused == null || player == null || player.Health.IsDead || !Focused.CanInteract || UpgradePanel.IsOpen) return;
+            if (Focused == null || player == null || player.Health.IsDead || !Focused.CanInteract || UpgradePanel.IsOpen || GamePause.IsPaused) return;
             var target = Focused;
             Focused = null;
             target.Interact(player);

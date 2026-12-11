@@ -20,6 +20,8 @@ namespace Runecrypt.Core
 
         public void Next() => Step(1);
         public void Prev() => Step(-1);
+        // Hover mouse: item nonaktif diabaikan.
+        public void Select(int i) { if (i >= 0 && i < count && enabled(i)) Index = i; }
 
         void Step(int dir)
         {

@@ -1,0 +1,132 @@
+using Runecrypt.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Runecrypt.Game
+{
+    // Jeda (spec M5a §6): Esc/Start saat tidak ada panel lain. Waktu berhenti lewat GamePause; RESUME, QUIT TO TITLE, seed.
+    public class PauseMenu : MonoBehaviour
+    {
+        static readonly string[] Items = { "RESUME", "QUIT TO TITLE" };
+
+        public static bool IsOpen { get; private set; }
+        internal static int ClosedFrame { get; private set; } = -1;
+        public bool FullMapShown { get; set; } // diisi HudView
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        internal static void ResetStatics() { IsOpen = false; ClosedFrame = -1; }
+
+        RunecryptControls controls;
+        GameObject root;
+        readonly RectTransform[] rows = new RectTransform[Items.Length];
+        readonly Text[] labels = new Text[Items.Length];
+        Text seed;
+        MenuCursor cursor;
+        int openedFrame = -1;
+
+        void Awake()
+        {
+            controls = new RunecryptControls();
+            Build();
+        }
+
+        void OnEnable() => controls.Enable();
+        void OnDisable() => controls.Disable();
+
+        void OnDestroy()
+        {
+            controls.Dispose();
+            if (IsOpen) Close();
+        }
+
+        bool CanOpen()
+        {
+            int f = Time.frameCount;
+            var p = PlayerController.Instance;
+            var run = RunSession.Current;
+            return !IsOpen && !GamePause.IsPaused && !UpgradePanel.IsOpen && !SlotChooser.IsOpen && !FullMapShown
+                && f != UpgradePanel.ClosedFrame && f != SlotChooser.ClosedFrame // Esc yang menutup panel lain tidak ikut membuka jeda
+                && (run == null || !run.IsOver) && (p == null || !p.Health.IsDead);
+        }
+
+        public bool Open()
+        {
+            if (!CanOpen()) return false;
+            IsOpen = true;
+            openedFrame = Time.frameCount;
+            GamePause.IsPaused = true; // HitStop tidak mengembalikan timeScale selama ini aktif
+            Time.timeScale = 0f;
+            if (PlayerController.Instance != null) PlayerController.Instance.CancelHeldSkills();
+            cursor = new MenuCursor(Items.Length, _ => true);
+            seed.text = "SEED " + Run.Seed;
+            root.SetActive(true);
+            Paint();
+            return true;
+        }
+
+        public void Close()
+        {
+            if (!IsOpen) return;
+            IsOpen = false;
+            ClosedFrame = Time.frameCount;
+            GamePause.IsPaused = false;
+            Time.timeScale = 1f;
+            if (root != null) root.SetActive(false);
+        }
+
+        void Update()
+        {
+            if (controls.Gameplay.Pause.WasPressedThisFrame())
+            {
+                if (!IsOpen) Open();
+                else if (Time.frameCount != openedFrame) Close();
+                return;
+            }
+            if (!IsOpen || Time.frameCount == openedFrame) return;
+            if (MenuInput.Back()) { Close(); return; }
+            int v = MenuInput.Vertical();
+            if (v < 0) cursor.Prev();
+            if (v > 0) cursor.Next();
+            int hover = MenuInput.Hover(rows);
+            if (hover >= 0) cursor.Select(hover);
+            Paint();
+            if (MenuInput.Confirm() || (hover >= 0 && MenuInput.Clicked())) Choose(cursor.Index);
+        }
+
+        void Choose(int i)
+        {
+            if (i == 0) Close();
+            else SceneFlow.LoadTitle();
+        }
+
+        void Paint()
+        {
+            for (int i = 0; i < Items.Length; i++)
+            {
+                bool on = i == cursor.Index;
+                labels[i].text = on ? "> " + Items[i] + " <" : Items[i];
+                labels[i].color = on ? MenuKit.Gold : MenuKit.Bone;
+            }
+        }
+
+        void Build()
+        {
+            MenuKit.Canvas(gameObject, 30); // di atas HUD (10), upgrade (19), dan panel slot (20)
+            root = MenuKit.Box("Dim", transform, Vector2.zero, Vector2.zero, MenuKit.Dim, stretch: true).gameObject;
+            var edge = MenuKit.Box("Edge", root.transform, Vector2.zero, new Vector2(142f, 82f), MenuKit.Edge);
+            var panel = MenuKit.Box("Panel", edge, Vector2.zero, new Vector2(140f, 80f), MenuKit.Panel);
+            MenuKit.Label(panel, new Vector2(0f, 26f), new Vector2(130f, 12f), PixelFonts.Batu, MenuKit.Bone, TextAnchor.MiddleCenter).text = "PAUSED";
+            for (int i = 0; i < Items.Length; i++)
+            {
+                rows[i] = MenuKit.Box("Item" + i, panel, new Vector2(0f, 2f - i * 16f), new Vector2(124f, 13f), Color.clear);
+                labels[i] = MenuKit.Label(rows[i], Vector2.zero, new Vector2(124f, 12f), PixelFonts.Lilin, MenuKit.Bone, TextAnchor.MiddleCenter);
+            }
+            // seed kecil di pojok kanan bawah layar
+            seed = MenuKit.Label(root.transform, Vector2.zero, new Vector2(120f, 10f), PixelFonts.Lilin, MenuKit.Muted, TextAnchor.LowerRight);
+            var srt = seed.rectTransform;
+            srt.anchorMin = srt.anchorMax = srt.pivot = new Vector2(1f, 0f);
+            srt.anchoredPosition = new Vector2(-4f, 3f);
+            root.SetActive(false);
+        }
+    }
+}

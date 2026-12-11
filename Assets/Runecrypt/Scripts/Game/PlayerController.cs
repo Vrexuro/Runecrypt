@@ -187,7 +187,7 @@ namespace Runecrypt.Game
 
         void Update()
         {
-            if (SlotChooser.IsOpen) return; // waktu berhenti; Q/E milik panel pilih slot (spec Pickup §5.4)
+            if (SlotChooser.IsOpen || PauseMenu.IsOpen) return; // waktu berhenti; Q/E milik panel pilih slot (spec Pickup §5.4)
             var g = controls.Gameplay;
             if (poseUntil > 0f && !InPose) EndPose(); // pose selesai dengan sendirinya: tangan turun
             if (InPose)
@@ -215,7 +215,8 @@ namespace Runecrypt.Game
 
             // Popup upgrade terbuka (spec M4b-1 §5.6): hanya bergerak. Klik yang memilih kartu tidak ikut
             // menembak: Fire tetap terkunci sampai tombolnya dilepas setelah popup tertutup.
-            if (UpgradePanel.IsOpen || Time.frameCount == UpgradePanel.ClosedFrame) fireLock = true;
+            // Klik RESUME pada menu jeda juga tidak ikut menembak.
+            if (UpgradePanel.IsOpen || Time.frameCount == UpgradePanel.ClosedFrame || Time.frameCount == PauseMenu.ClosedFrame) fireLock = true;
             else if (!g.Fire.IsPressed()) fireLock = false;
             // Frame penutupan juga diblokir: A yang memilih kartu terakhir tidak ikut Dash.
             if (UpgradePanel.IsOpen || Time.frameCount == UpgradePanel.ClosedFrame) return;

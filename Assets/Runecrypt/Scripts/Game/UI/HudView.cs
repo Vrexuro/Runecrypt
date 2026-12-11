@@ -58,6 +58,7 @@ namespace Runecrypt.Game
         internal FloorMapView Minimap { get; private set; }
         internal FloorMapView FullMap { get; private set; }
         internal UpgradePanel Upgrade { get; private set; }
+        internal PauseMenu Pause { get; private set; }
         internal float XpFill => xpFill.fillAmount;
         internal string LevelText => levelLabel.text;
         internal string SlotKeyText(int i) => slotKeys[i].text;
@@ -257,6 +258,9 @@ namespace Runecrypt.Game
             // M4b-1: popup upgrade dengan kanvas akar sendiri (urutan 19; anak kanvas HUD akan jadi sub-kanvas).
             Upgrade = new GameObject("UpgradePanel").AddComponent<UpgradePanel>();
             Upgrade.DeniedProfile = upgradeDenied;
+            // M5a: menu jeda dan vignette Kelaparan, masing-masing dengan kanvas akar sendiri.
+            Pause = new GameObject("PauseMenu").AddComponent<PauseMenu>();
+            new GameObject("HungerVignette").AddComponent<HungerVignette>();
             if (director == null) return;
             director.WaveStarted += ShowBanner;
             director.RoomEntered += OnRoomEntered;
@@ -307,6 +311,7 @@ namespace Runecrypt.Game
                 Minimap.SetPlayer(director.Current, player.transform.position, director.CurrentInstance.WorldRect);
             UpdateFullMap();
             if (Upgrade != null) Upgrade.MapShown = FullMapShown;
+            if (Pause != null) Pause.FullMapShown = FullMapShown;
             bool pad = InteractionService.GamepadPrompts;
             slotKeys[0].text = pad ? "LT" : "Q";
             slotKeys[1].text = pad ? "LB" : "E";
