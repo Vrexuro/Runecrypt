@@ -90,6 +90,13 @@ Tandai kolom **OK?**: ✓ kalau setuju, atau tulis nama penggantinya.
 | Tiang Petir | Lightning Pylon | |
 | Genangan Beku | Frost Puddle | |
 | Gerbang Segel | Seal Gate | |
+| Sang Guru (boss akhir) | THE FALLEN KEEPER | M5b |
+| Sang Guru (data musuh) | The Fallen Keeper | M5b |
+| Ruang Terdalam | The Deepest | M5b |
+| Peti boss | Sealed Chest ("Reward or ruin.") | M5b |
+| Kutukan Redup | Dimming Curse | M5b |
+| Masuk Gerbang Segel | Descend ("The heart of the crypt.") | M5b |
+| Hasil run | Result: CLEAR / BOSS / ROOM n | M5b |
 | Shrine | Shrine | |
 
 ## Kata di HUD

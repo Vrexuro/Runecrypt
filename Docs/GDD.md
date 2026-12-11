@@ -47,13 +47,13 @@ Setelah 10 sampai 14 ruangan, pemain sampai di depan **Sang Pemadam**: makhluk b
 | **Opening the game application** | Layar judul dengan logo Runecrypt yang menyala di atas makam gelap. Pilihan: *Mulai*, *Leaderboard*, *Pengaturan*, *Keluar*. Kalau 60 detik tidak ada input, game masuk mode tontonan (attract mode) yang menampilkan leaderboard, lalu kembali ke layar judul. |
 | **Game options** | Volume musik, volume SFX, kecerahan (gamma) untuk ruang expo yang terang, dan tampilan kontrol keyboard atau gamepad. |
 | **Story synopsis** | Lihat bagian 2.2. |
-| **Modes** | *Run* (mode utama). Setelah boss kalah, pemain bisa memilih *Turun Lebih Dalam* (lanjut tanpa batas) atau *Keluar Makam* (selesai dengan skor). |
+| **Modes** | *Run* (mode utama). Setelah Sang Pemadam kalah, Gerbang Segel membawa pemain ke **Ruang Terdalam** untuk pertarungan terakhir melawan sang guru yang dirasuki; run berakhir di sana (M5b, 12 Des 2026). |
 | **Game elements** | Bergerak, menembak, dash, skill elemen, cahaya, reaksi elemen, relic, level-up, ruangan acak, boss. Rinciannya di bagian 4–6. |
 | **Game levels** | Satu lantai berisi 10–14 ruangan yang disusun acak dari prefab buatan tangan. Lapisan lebih dalam memakai prefab yang sama dengan tingkat kesulitan naik. Lihat bagian 9. |
 | **Player's controls** | Lihat bagian 8.1. |
 | **Winning** | Mengalahkan Sang Pemadam berarti run dianggap menang. Pemain lalu boleh lanjut untuk mengejar skor. |
 | **Losing** | HP habis. |
-| **End** | Layar akhir menampilkan kedalaman, waktu, jumlah musuh, dan relic yang dikumpulkan. Pemain memasukkan nama 3 huruf, lalu leaderboard tampil dan kembali ke layar judul. |
+| **End** | Layar akhir menampilkan hasil (CLEAR / BOSS / ROOM n), waktu, jumlah musuh, dan relic yang dikumpulkan. Pemain memasukkan nama 3 huruf, lalu leaderboard tampil dan kembali ke layar judul. |
 | **Why is all this fun?** | (1) Cahaya adalah senjata. Setiap tembakan juga mengungkap musuh dan membuatnya lebih rentan, jadi menyerang dan melihat menyatu. (2) Reaksi elemen memberi momen "wah" yang bisa dipicu pemain secara sengaja dari benda di ruangan. (3) Relic bertumpuk membuat setiap run terasa berbeda. (4) Run pendek dengan leaderboard memancing pengunjung untuk mencoba lagi. |
 
 ### 2.2 Story Synopsis
@@ -62,8 +62,8 @@ Dahulu kala, Runecrypt adalah makam tempat para penjaga api disemayamkan. Sesuat
 **Cerita per lantai.**
 - **Lantai 1:** musuh Tulang adalah para penjaga yang jatuh. Pemain mengalahkan wujud pertama Sang Pemadam. Tungku makam lalu menyala lagi, dan Sang Pemadam mundur ke bawah lewat Gerbang Segel.
 - **Ruangan yang menyala lagi (3 Des 2026, spec `Docs/specs/2026-12-03-ruangan-terang-design.md`):** setiap ruang musuh yang dibersihkan menyala kembali. Roh para penjaga yang dikalahkan, berupa bara kecil, pulang ke obor-obor padam di dinding, obor menyala satu per satu, lalu ruangan menghangat. Setelah itu muncul satu baris **tulisan dinding** dari sang guru, yang menggores pesan dengan baranya dan hanya terbaca dalam cahaya. Ruang bersih ke-n selalu memperlihatkan baris ke-n, jadi 10 ruang musuh lantai 1 menceritakan turunnya sang guru sampai ruang terdalam. Naskahnya ada di aset `Data/Rooms/WallScript_Lantai1.asset`.
-- **Lantai berikutnya:** Sang Pemadam makin kuat karena menelan lebih banyak cahaya. Tulisan di dinding memberi petunjuk tentang nasib sang guru. Di lapisan lebih dalam, ruangan bersih tetap menyala tetapi tanpa tulisan baru.
-- **Lantai 3** *(jika waktu cukup)*: sang guru muncul sebagai boss tengkorak.
+- **Ruang Terdalam (M5b, spec `Docs/specs/2026-12-11-m5b-akhir-run-design.md`):** setelah Sang Pemadam kalah, tungku arena menyala, peti boss dan Gerbang Segel muncul. Gerbang membawa pemain ke Ruang Terdalam. Di sana Sang Pemadam merasuki sang guru dan menyerap sisa Ossuarium Hidup dan Pemungut Sumbu (cutscene *Penyatuan*). Pemain melawan **THE FALLEN KEEPER**. Setelah ia kalah, kegelapan lepas, sang guru bebas dan menyerahkan baranya, tungku terakhir menyala, dan makam terang (cutscene *Penutup*). Lalu layar VICTORY.
+- *Dihapus di M5b:* lantai lebih dalam dan "Lantai 3 sang guru" diganti Ruang Terdalam di lantai yang sama.
 
 Naskah lengkap ada di `Docs/specs/2026-11-18-peti-pintu-cerita-design.md` §8–9.
 
@@ -91,11 +91,11 @@ Naskah lengkap ada di `Docs/specs/2026-11-18-peti-pintu-cerita-design.md` §8–
 - **Fokus utama:** bertahan dan membersihkan ruangan di dalam gelap dengan memanfaatkan cahaya dan reaksi elemen.
 - **Ruangan bersih:** semua musuh di ruangan mati. Jeruji pintu terbuka dan hadiah ruangan muncul.
 - **Transisi antar ruangan:** pemain berjalan melewati pintu yang terbuka. Kamera pindah ke ruangan baru (di dalam ruangan kamera mengikuti pemain) dan pintu ruangan baru (kalau ada musuh) tertutup setelah pemain masuk.
-- **Transisi lantai:** setelah boss kalah, muncul tangga ke bawah. Melewatinya membuat lantai baru di kedalaman +1.
+- **Akhir lantai (M5b):** setelah Sang Pemadam kalah, Gerbang Segel (Interact, kartu DESCEND) memindahkan pemain lewat fade ke Ruang Terdalam di scene yang sama. Tidak ada lantai baru.
 - **Seed:** kode 8 karakter (misalnya `K7Q2-9XMA`) yang menentukan isi satu run: susunan lantai, urutan titik spawn, tawaran relic, isi peti, dan jatuhan. Setiap run mendapat seed acak baru. Run dengan seed yang sama berisi hal yang sama, tetapi jalannya pertarungan tetap ditentukan pemain. Rinciannya di bagian 9.1.
-- **Menang:** Sang Pemadam kalah di kedalaman 1.
+- **Menang:** sang guru (THE FALLEN KEEPER) kalah di Ruang Terdalam dan cutscene penutup selesai.
 - **Kalah:** HP pemain mencapai 0.
-- **Skor:** `kedalaman × 1000 + musuh dikalahkan × 10 + bonus waktu`. Bonus waktu = maks(0, 1500 − detik sampai boss pertama kalah), 0 bila tidak menang *(batas 1500 detik = 25 menit untuk run ±20 menit; disetel ulang di M5a, keputusan Claude)*. Jam run tidak berjalan selama jeda atau panel yang menghentikan waktu. Memilih *Keluar Makam* setelah boss kalah memberi bonus **+1500**, lebih besar dari nilai satu kedalaman. Jadi lanjut ke bawah benar-benar soal risiko: bisa dapat skor lebih tinggi, tapi bonus keluar hilang kalau mati. *Angka ini awal dan disetel saat playtest. (keputusan Claude)*
+- **Skor (M5b):** `min(ruang bersih, 10) × 100 + 500 bila Sang Pemadam kalah + musuh × 10`, ditambah `1000 + maks(0, 1500 − detik)` bila menang. Jam run tidak berjalan selama jeda, panel yang menghentikan waktu, dan cutscene, lalu berhenti permanen saat sang guru kalah (menonton cutscene tidak menurunkan skor). *Angka awal, disetel saat playtest. (keputusan Claude)*
 
 ### 3.3 Game Flowchart
 
@@ -114,9 +114,10 @@ flowchart TD
     F --> D
     D -->|Ruang harta| T[Pilih relic] --> D
     D -->|Ruang boss| G[6. Sang Pemadam, 3 fase]
-    G -->|Boss kalah| P[Peti boss: hadiah / Mimik / kutukan] --> H{7. Gerbang Segel: turun lebih dalam?}
-    H -->|Ya, kedalaman +1| D
-    H -->|Keluar makam| I[Layar Akhir]
+    G -->|Boss kalah| P[Tungku arena menyala, peti boss: hadiah / Mimik / kutukan] --> H[7. Gerbang Segel]
+    H --> R[Ruang Terdalam: cutscene Penyatuan] --> K[THE FALLEN KEEPER, 3 fase]
+    K -->|Kalah| Z[Cutscene Penutup] --> I[Layar Akhir]
+    K -->|HP habis| I
     E -->|HP habis| I
     G -->|HP habis| I
     I --> N[Masukkan nama 3 huruf] --> L
@@ -131,7 +132,7 @@ flowchart TD
 | 4 | Generator ruangan | 9.1 |
 | 5 | Pertarungan | 4, 5, 6 |
 | 6 | Boss | 6.3 |
-| 7 | Lapisan lebih dalam | 9.3 |
+| 7 | Gerbang Segel dan Ruang Terdalam | 6.4, 9.3 |
 | 8 | Leaderboard | 8.2 |
 
 ---
@@ -334,6 +335,13 @@ Makhluk berjubah raksasa berukuran 48x48 piksel. Wajahnya hanya lubang gelap den
 Boss akhir tidak menjatuhkan hati. Mengalahkannya langsung menyelesaikan run, dan layar akhir muncul. Turun ke lapisan lebih dalam baru ada di M5b. Target pertarungan boss sekitar 90–120 detik.
 
 
+### 6.3a Boss Akhir: THE FALLEN KEEPER (M5b)
+Sang guru sang Pyromancer, dirasuki Sang Pemadam dan menyerap sisa dua mini boss. Sprite 64×64 (4×4 petak) lewat `ArtSource/scripts/make_guru.py`. HP 480, kecepatan 1,4, damage sentuh 2 HP, jeda kebal kontrol 5 detik (stun tetap lolos), tanpa intro (cutscene Penyatuan menjadi intronya), tidak memanggil musuh, tidak menjatuhkan hati. Angka awal, disetel saat playtest.
+- **Fase Tulang (100–66%):** ayunan busur bila dekat, seruduk berlajur bila jauh.
+- **Fase Sumbu (66–33%):** memadamkan Anglo di keempat sudut Ruang Terdalam dari jauh; cahaya pemain ×0,8.
+- **Fase Kelam (di bawah 33%):** Cincin Kelam dan Hantaman bergantian, jeda ×0,65; peredup fase Sumbu dicabut.
+Cutscene memakai data (`CutsceneDefinition`, 17 jenis langkah): Penyatuan ±21 detik (versi singkat ±3 detik bila sudah ditonton di sesi ini), Penutup ±30 detik. Skip dengan menahan Confirm/Interact 1 detik; 0,5 detik pertama diabaikan; Esc/Start tetap membuka jeda.
+
 ### 6.4 Pintu dan Peti Boss
 Keputusan user, 18 Nov 2026. Detail lengkap ada di `Docs/specs/2026-11-18-peti-pintu-cerita-design.md`.
 
@@ -342,15 +350,15 @@ Keputusan user, 18 Nov 2026. Detail lengkap ada di `Docs/specs/2026-11-18-peti-p
 | **Pintu ruangan** | Kayu dan besi gelap, tanpa cahaya | Terkunci sampai musuh habis |
 | **Pintu ruang harta** (opsional) | Bingkai bersisik emas | Sama dengan pintu ruangan |
 | **Pintu boss** | Mengikuti boss di dalamnya, sebagai petunjuk. Untuk Sang Pemadam: tirai jubah gelap, asap hitam merembes, dan dua mata merah. Obor di sampingnya padam saat pemain mendekat. | Disimpan di data boss, jadi boss baru membawa pintunya sendiri |
-| **Gerbang Segel** | Batu besar dengan rune api yang menyala terang | Muncul setelah boss kalah. Pemain memilih **Turun lebih dalam** atau **Keluar makam**. |
+| **Gerbang Segel** | Batu besar dengan rune api yang menyala terang | Muncul setelah boss kalah. Interact (kartu **DESCEND**) membawa pemain ke Ruang Terdalam. Tidak ada pilihan keluar (M5b). |
 
 **Peti boss** muncul bersama Gerbang Segel. Pemain boleh mengabaikannya. Isinya diundi saat peti muncul:
 - **Hadiah (bobot 70):** 1 relic yang belum dimiliki pemain, dengan bobot Biasa : Langka = 3 : 1. Kalau semua relic sudah dimiliki, diganti pemulihan HP penuh.
 - **Mimik (bobot 15):** peti hidup menyerang. Kalau dikalahkan, Mimik menjatuhkan hadiahnya: relic yang belum dimiliki dipilih dari stream seed `chest`, atau pemulihan HP penuh kalau semua sudah dimiliki. Bobot Biasa : Langka menyusul bersama kelangkaan relic di M4. *Sementara (M3b, sampai peti boss di M5):* satu peti tidur di arena yang bernapas dan berkilat merah, lalu bangun menjadi Mimik kalau pemain mendekat dalam 1,5 tile atau menembaknya dengan api. Kematian Mimik tidak dihitung sebagai musuh gelombang.
-- **Kutukan (bobot 15):** di MVP hanya *Kutukan Redup*, yaitu radius cahaya −20% sampai lantai berikutnya selesai. Dihitung setelah batas minimal 60%.
-- **Pengaman:** peti boss pertama dalam satu run selalu berisi Hadiah, dan zonk tidak pernah muncul dua kali berturut-turut.
+- **Kutukan (bobot 15):** di MVP hanya *Kutukan Redup*, yaitu cahaya pemain ×0,8 sampai akhir run, dengan ikon di bawah hati. Semua peredup cahaya (kutukan, Sang Pemadam fase 2, sang guru fase Sumbu, tirai pintu boss) dikalikan, paling rendah 0,5 (M5b).
+- **Tanpa pengaman (M5b):** hanya ada satu peti boss per run. Peti dibuka dengan Interact (kartu SEALED CHEST, "Reward or ruin.") dan tidak bangun karena didekati.
 
-**Cutscene peti** (Unity Timeline, total paling lama 2,5 detik, bisa dilewati):
+**Cutscene peti** *(belum dibuat; M5b memakai pembukaan langsung)* (Unity Timeline, total paling lama 2,5 detik, bisa dilewati):
 - Pembukanya sama untuk semua hasil: peti bergetar dan cahaya merembes dari celah tutupnya.
 - Akhirnya berbeda untuk Hadiah, Mimik, dan Kutukan.
 - Selama cutscene, pemain kebal.
@@ -504,6 +512,12 @@ Dokumen ini memakai nama Indonesia sebagai nama kerja. Di layar game, semua nama
 | Tiang Petir | Lightning Pylon |
 | Genangan Beku | Frost Puddle |
 | Gerbang Segel | Seal Gate |
+| Sang Guru (boss akhir) | THE FALLEN KEEPER |
+| Ruang Terdalam | The Deepest |
+| Peti boss | Sealed Chest ("Reward or ruin.") |
+| Kutukan Redup | Dimming Curse |
+| Masuk Gerbang Segel | Descend ("The heart of the crypt.") |
+| Hasil run | Result: CLEAR / BOSS / ROOM n |
 | Shrine | Shrine |
 | Ruang 3/10 | Room 3/10 |
 | Gelombang 2 dari 3 | Wave II, dengan tiga tengkorak penanda |
@@ -533,8 +547,8 @@ Dokumen ini memakai nama Indonesia sebagai nama kerja. Di layar game, semua nama
 - **HUD lengkap (target):** hati (kiri atas), bar XP dan level (bawah), ikon cooldown Kobaran, dash, dan dua slot skill senjata dengan ikon dan cooldown (kiri bawah; sementara di prototipe berupa teks), deretan ikon relic (atas), minimap ruangan yang sudah dikunjungi (kanan atas), kedalaman dan timer (kanan atas di bawah minimap).
 - **Popup upgrade (M4b-1):** panel kecil di tengah bawah dengan 3 kartu (jalur FIRE/LIGHT, nama dan tingkat Romawi, efek, 3 titik tingkat) dan sisa poin "(+n)". Game **tidak** berhenti. Di HUD, bar sumbu XP 48×3 px ada di bawah hati, label "LV n"/"LV MAX" di sampingnya, dan petunjuk "[C] +n" ("[Y] +n" untuk gamepad) berkedip saat ada poin.
 - **Jeda (M5a):** Esc/Start, hanya saat tidak ada panel lain. Waktu berhenti dan jam run ikut berhenti. Pilihan RESUME dan QUIT TO TITLE, ditambah seed kecil di pojok kanan bawah. Pengaturan menyusul di M5c.
-- **Layar Akhir (M5a):** muncul ±1 detik setelah boss kalah (VICTORY) atau pemain tumbang (FALLEN). Setelah itu dunia berhenti. Statistik yang ditampilkan: DEPTH, TIME, FOES, RELICS, SEED, dan SCORE. Input nama terdiri dari 3 slot huruf ala arcade: ketik huruf (termasuk WASD), Backspace untuk mundur, panah atau D-pad untuk mengganti huruf dan pindah slot, lalu Enter/A untuk menyimpan. Nama awal diambil dari nama terakhir di laptop itu. Semua run disimpan, lalu game kembali ke judul.
-- **Leaderboard:** disimpan lokal per laptop di `Application.persistentDataPath/leaderboard.json`, tanpa jaringan. Berisi 10 besar, diurutkan dari skor tertinggi lalu waktu tercepat, dengan kolom RANK NAME SCORE DEPTH TIME. Bila kosong, tampil NO RECORDS YET. File yang rusak dianggap kosong dan disimpan sebagai `.bak`. Penulisan lewat file sementara.
+- **Layar Akhir (M5a, M5b):** muncul ±1 detik setelah cutscene penutup (VICTORY) atau pemain tumbang (FALLEN). Setelah itu dunia berhenti. Statistik yang ditampilkan: RESULT (CLEAR bila menang, BOSS bila tumbang di arena Sang Pemadam atau Ruang Terdalam, ROOM n bila tumbang di ruang musuh ke-n), TIME, FOES, RELICS, SEED, dan SCORE. Input nama terdiri dari 3 slot huruf ala arcade: ketik huruf (termasuk WASD), Backspace untuk mundur, panah atau D-pad untuk mengganti huruf dan pindah slot, lalu Enter/A untuk menyimpan. Nama awal diambil dari nama terakhir di laptop itu. Semua run disimpan, lalu game kembali ke judul.
+- **Leaderboard:** disimpan lokal per laptop di `Application.persistentDataPath/leaderboard.json`, tanpa jaringan. Berisi 10 besar, diurutkan dari skor tertinggi lalu waktu tercepat, dengan kolom RANK NAME SCORE RESULT TIME. Bila kosong, tampil NO RECORDS YET. File yang rusak, atau file versi lama (sebelum M5b, versi 1), dianggap kosong dan disimpan sebagai `.bak`. Penulisan lewat file sementara.
 
 ---
 
@@ -558,8 +572,10 @@ Dokumen ini memakai nama Indonesia sebagai nama kerja. Di layar game, semua nama
 ### 9.2 Ruang Tutorial
 Kontrol terukir di lantai, dengan ikon yang menyesuaikan perangkat input yang terakhir dipakai. Isinya: 2 Pelita Sesat, 1 Genangan Beku, dan 1 Tiang Petir, supaya pemain langsung memicu kedua reaksi.
 
-### 9.3 Lapisan Lebih Dalam
-Setiap kedalaman +1: radius cahaya pemain −10% (minimal 60%), budget musuh +25%, HP musuh +15%, dan boss muncul lagi dengan HP lebih tinggi. Damage pukulan musuh naik setengah hati (1 HP) setiap 2 lantai: 1 HP di lantai 1–2, 2 HP di lantai 3–4, dan 3 HP di lantai 5–6. Damage boss naik dengan cara yang sama (2 → 3 → 4 HP). Prefab yang dipakai tetap sama.
+### 9.3 Ruang Terdalam (M5b)
+Satu ruangan buatan tangan `khusus_terdalam.txt` (30×17, celah 3 petak), di-stamp jauh dari grid lantai, tanpa pintu dan tanpa minimap, kartu THE DEEPEST. Berisi 4 Anglo di sudut, tungku terakhir di atas tengah, sang guru di depannya, dan titik masuk di bawah.
+
+*Dihapus di M5b (dulu "Lapisan Lebih Dalam"):* Setiap kedalaman +1: radius cahaya pemain −10% (minimal 60%), budget musuh +25%, HP musuh +15%, dan boss muncul lagi dengan HP lebih tinggi. Damage pukulan musuh naik setengah hati (1 HP) setiap 2 lantai: 1 HP di lantai 1–2, 2 HP di lantai 3–4, dan 3 HP di lantai 5–6. Damage boss naik dengan cara yang sama (2 → 3 → 4 HP). Prefab yang dipakai tetap sama.
 
 ### 9.4 Target Durasi
 Satu lantai sampai boss sekitar **20 menit** (keputusan user, 25 Nov 2026). Hitungan kasar: 10–14 ruangan × 60–90 detik, ditambah boss sekitar 2 menit. Ruang harta sekitar 10 detik. Lantai lebih dalam tetap opsional tanpa batas.
@@ -688,6 +704,7 @@ Usulan dari sesi M3b (1 Des 2026, belum diputuskan): musuh berperisai atau denga
 | 1.10 | 9 Des 2026 | Peta Lentera tanpa latar: pelat minimap dan penggelap peta penuh dihapus, kotak berlubang bertepi gelap 1 px |
 | 1.12 | 10 Des 2026 | M4b-1 Progres pemain: XP langsung dari musuh dengan percikan ke HUD (tanpa orb), level maks. 10, poin upgrade yang disimpan dan dipakai kapan saja lewat popup C/Y tanpa menghentikan dunia, 6 upgrade api dan cahaya bertingkat 3, bar XP dan petunjuk poin, SFX level-up sintesis; Uap Mendidih, Kilat Mentari, Langkah Ringan, Nyala Hidup dipindah ke M4b-2 |
 | 1.13 | 10 Des 2026 | M4b-2a: upgrade Uap Mendidih, Kilat Mentari, Langkah Ringan, Nyala Hidup; relic Sayap Jelaga, Rantai Nyala, Tengkorak Pijar sebagai prefab perilaku (15 relic lengkap); kelangkaan relic Biasa : Langka = 3 : 1; nisan setengah tinggi ditembus tembakan dan cahaya. Pintu dan kesulitan per lantai dipindah ke M4b-2b |
+| 1.15 | 12 Des 2026 | M5b Akhir run: peredup cahaya bertumpuk (batas 0,5), skor tanpa kedalaman dan kolom RESULT di leaderboard (file lama ke `.bak`), pemutar cutscene berbasis data, peti boss 70/15/15 tanpa pengaman dan Kutukan Redup sampai akhir run, Gerbang Segel dan Ruang Terdalam, sang guru THE FALLEN KEEPER 3 fase, cutscene Penyatuan dan Penutup, pintu ruang harta berbingkai emas, tirai pintu boss yang memadamkan obor. Lapisan lebih dalam dihapus. Referensi cutscene dari 13 game 2D: `reports/Referensi cutscene boss akhir.md` |
 | 1.14 | 11 Des 2026 | M5a Boss dan run lengkap: Sang Pemadam 3 fase di ruang boss (angka di §6.3), vignette Kelaparan, layar judul (scene `Judul`), jeda, layar akhir VICTORY/FALLEN dengan nama 3 huruf, leaderboard 10 besar lokal, bonus waktu skor dengan batas 1500 detik, sprite boss lewat `make_pemadam.py`, latar judul lewat `make_title.py` |
 | 1.11 | 10 Des 2026 | HUD Relikui Makam: font piksel Batu dan Lilin, kartu ruangan, WAVE dengan tengkorak, CLEARED dengan lilin, HUD memudar saat tertutup, semua teks layar berbahasa Inggris (tabel nama di 8.1a) |
 **Kredit aset:** semua sprite dibuat sendiri lewat script Python. Font piksel **Batu** dan **Lilin** juga dibuat sendiri (`ArtSource/scripts/make_fonts.py`), tanpa font pihak ketiga. Sejak 25 Nov 2026 sprite baru (petunjuk Anglo, musuh M3a dan M3b, Kristal Es, serpih es, Tiang Petir, peti Mimik, Ledakan Cahaya, kilatan, efek mati, ikon dan efek skill senjata M3s dan M3s2) digambar lewat kode dengan skill codeart2d dari [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (MIT), tanpa model gambar; spesifikasinya di `ArtSource/codeart/`. SFX memakai paket berikut, semuanya berlisensi CC0 (domain publik, dicek di halaman OpenGameArt dan Freesound 29 Nov 2026), dipotong dan dicampur lewat `ArtSource/scripts/make_sfx_cc0.py` dan `make_sfx_skills.py`. SFX ambil pickup (denting hati, bunyi pasang skill, jingle relic; 3 Des 2026) disintesis murni lewat `ArtSource/scripts/make_sfx_pickup.py` tanpa bahan luar. SFX level-up, ambil upgrade, dan "tidak bisa" (M4b-1, 10 Des 2026) juga disintesis murni lewat `ArtSource/scripts/make_sfx_progress.py`. Sprite petak api dan Tengkorak Pijar (M4b-2a) dibuat lewat `ArtSource/scripts/make_relic_m4b2.py`. Sprite dan SFX mini boss M4c (3 Des 2026) juga dibuat sendiri: sprite lewat `ArtSource/scripts/codeart_m4c.py` (codeart2d), SFX-nya sejak 6 Des 2026 dipotong dari rekaman CC0 di tabel ini lewat `ArtSource/scripts/make_sfx_miniboss_cc0.py` (versi sintesis ditolak saat playtest karena terdengar buatan); hanya gemuruh banner dan muatan seruduk lama yang masih sintesis (`make_sfx_miniboss.py`). Paket 7 Assorted Sound Effects (Joth) sudah diunduh tetapi belum dipakai:

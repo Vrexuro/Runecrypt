@@ -193,6 +193,24 @@ namespace Runecrypt.Tests
             Assert.AreEqual(atEnding, final, 0.05f, "jam berhenti saat guru kalah");
         }
 
+        // Jalur debug Ke Ruang Terdalam: tanpa ruang bersih dan tanpa Sang Pemadam, skor = 1000 + bonus waktu + musuh.
+        [UnityTest]
+        public IEnumerator DirectDescend_Score_HasNoRoomOrPemadamPoints()
+        {
+            yield return new EnterPlayMode();
+            var (_, f) = MakeFinale();
+            yield return null;
+            f.StartCoroutine(f.EnterDeepest());
+            yield return Until(() => f.Guru != null && f.Guru.gameObject.activeSelf && !f.Guru.InIntro, 8f);
+            Kill(f.Guru.Enemy);
+            yield return Until(() => RunSession.Current.IsOver, 6f);
+            var r = RunSession.Current.Result;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0, r.roomsCleared);
+            Assert.IsFalse(r.pemadamDown);
+            Assert.AreEqual(RunScore.Compute(0, false, r.kills, r.seconds, true), r.score);
+        }
+
         // Kedua cutscene asli tanpa skip, dengan anchor dan lampu nyata: VICTORY, tungku menyala, cahaya global naik.
         [UnityTest]
         public IEnumerator FullFinale_Watched_EndsInVictory()

@@ -40,6 +40,8 @@ Setelah memainkan M1, user merasa game ini perlu tiga hal: **alasan untuk terus 
 
 ## 4. Kenaikan kesulitan (disetujui user)
 
+> **Catatan 12 Des 2026:** sebagian bagian ini diganti oleh `Docs/specs/2026-12-11-m5b-akhir-run-design.md` (M5b). Yang berlaku adalah spec M5b.
+
 **Per ruangan.** HP dan damage musuh **tidak** naik. Yang bertambah hanya jumlah musuh, lewat budget di GDD §6.2.
 - **Batas: paling banyak 8 musuh per ruangan.** Supaya layar tetap terbaca di gelap dan pemain tidak dikerubungi dari luar layar.
 
@@ -58,6 +60,8 @@ Setelah memainkan M1, user merasa game ini perlu tiga hal: **alasan untuk terus 
 - Rumusnya ada di satu kelas Core yang murni logika, dan angkanya disimpan di aset data. Menyetel ulang angka tidak perlu mengubah kode.
 
 ## 5. Pintu
+
+> **Catatan 12 Des 2026:** sebagian bagian ini diganti oleh `Docs/specs/2026-12-11-m5b-akhir-run-design.md` (M5b). Yang berlaku adalah spec M5b.
 
 | Pintu | Tampilan | Perilaku |
 |---|---|---|
@@ -153,6 +157,8 @@ Komik ini mengisi simpul "Layar Cerita singkat" di flowchart GDD §3.3.
 5. **Gerbang makam.** *"Kalau bara ini padam, tidak ada lagi cahaya."* Lalu muncul judul **RUNECRYPT**.
 
 ## 9. Susunan Cerita per Lantai (disetujui user)
+
+> **Catatan 12 Des 2026:** sebagian bagian ini diganti oleh `Docs/specs/2026-12-11-m5b-akhir-run-design.md` (M5b). Yang berlaku adalah spec M5b.
 
 | Lantai | Yang terjadi dalam cerita | Status |
 |---|---|---|
