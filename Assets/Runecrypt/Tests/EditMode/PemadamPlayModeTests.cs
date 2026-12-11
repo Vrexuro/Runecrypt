@@ -195,6 +195,26 @@ namespace Runecrypt.Tests
             Assert.AreEqual(1f, scale, 1e-4f, "cahaya pemain pulih");
         }
 
+        // M5b §8a: kematian boss hanya mencabut peredupnya sendiri; Kutukan Redup tetap.
+        [UnityTest]
+        public IEnumerator Death_KeepsCurseDimmer()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X + 20f, 20f));
+            player.SetDimmer(LightDimmers.Curse, 0.8f);
+            var (boss, _) = MakeBoss(new Vector2(X, 0f));
+            yield return null;
+            Hit(boss.Enemy, 50f);
+            yield return null;
+            float during = player.LightRadiusScale;
+            Hit(boss.Enemy, 999f);
+            yield return null;
+            float after = player.LightRadiusScale;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0.56f, during, 1e-4f, "kutukan x fase 2");
+            Assert.AreEqual(0.8f, after, 1e-4f, "kutukan tetap setelah boss mati");
+        }
+
         // Review akhir M5a: hanya stun yang lolos dari jeda kebal kontrol; buta tetap dibatasi (spec §4).
         [UnityTest]
         public IEnumerator Stun_IgnoresControlCooldown_BlindDoesNot()

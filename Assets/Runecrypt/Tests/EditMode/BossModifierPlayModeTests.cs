@@ -84,7 +84,7 @@ namespace Runecrypt.Tests
             so.ApplyModifiedPropertiesWithoutUndo();
             yield return null;
             float normal = source.Radius;
-            player.LightRadiusScale = 0.7f;
+            player.SetDimmer(LightDimmers.Pemadam, 0.7f);
             yield return null;
             yield return null;
             float shrunk = source.Radius;

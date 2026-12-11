@@ -1,4 +1,5 @@
 using System;
+using Runecrypt.Core;
 using UnityEngine;
 
 namespace Runecrypt.Game
@@ -103,7 +104,7 @@ namespace Runecrypt.Game
             if (phase == 1)
             {
                 var p = PlayerController.Instance;
-                if (p != null) p.LightRadiusScale = 0.7f;
+                if (p != null) p.SetDimmer(LightDimmers.Pemadam, 0.7f);
                 SpawnProps();
                 if (slam != null) slam.Cooldown = chainSlamCooldown;
             }
@@ -135,7 +136,7 @@ namespace Runecrypt.Game
             if (ended) return;
             ended = true;
             var p = PlayerController.Instance;
-            if (p != null) p.LightRadiusScale = 1f;
+            if (p != null) p.RemoveDimmer(LightDimmers.Pemadam);
             if (enemy != null) enemy.DamageTakenScale = 1f;
             if (hungry) HungerChanged?.Invoke(false);
         }

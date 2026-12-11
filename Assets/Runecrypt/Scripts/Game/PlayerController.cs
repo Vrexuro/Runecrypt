@@ -23,13 +23,11 @@ namespace Runecrypt.Game
         [SerializeField] Fireball fireballPrefab;
         [SerializeField] LightSourceBehaviour lightSource;
         [SerializeField] float baseLightRadius = 3f;
-        float lightRadiusScale = 1f;
-        // Sang Pemadam fase 2 memadamkan cahaya pemain (spec M5a §4); stat cahaya tetap dihitung seperti biasa.
-        public float LightRadiusScale
-        {
-            get => lightRadiusScale;
-            set { lightRadiusScale = value; Recalculate(); }
-        }
+        // Peredup cahaya bertumpuk (spec M5b §8a): kutukan, fase boss, pintu boss; stat cahaya tetap dihitung seperti biasa.
+        public LightDimmers Dimmers { get; } = new LightDimmers();
+        public float LightRadiusScale => Dimmers.Scale;
+        public void SetDimmer(string key, float factor) { Dimmers.Set(key, factor); Recalculate(); }
+        public void RemoveDimmer(string key) { Dimmers.Remove(key); Recalculate(); }
 
         [Header("Kobaran (GDD §4.1)")]
         [SerializeField] BlazeRing blazePrefab;
