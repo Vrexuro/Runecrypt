@@ -15,8 +15,21 @@ namespace Runecrypt.Game
             baseVolume = source.volume;
         }
 
-        void OnEnable() { GameAudio.Changed += Apply; Apply(); }
-        void OnDisable() => GameAudio.Changed -= Apply;
+        void OnEnable()
+        {
+            GameAudio.Changed += Apply;
+            AudioSettings.OnAudioConfigurationChanged += Resume;
+            Apply();
+        }
+
+        void OnDisable()
+        {
+            GameAudio.Changed -= Apply;
+            AudioSettings.OnAudioConfigurationChanged -= Resume;
+        }
+
+        // Perangkat audio berganti (headphone dicabut) menghentikan semua sumber; ambien dinyalakan lagi.
+        void Resume(bool deviceChanged) { if (source.loop) source.Play(); }
         void Apply() => source.volume = baseVolume * GameAudio.SfxGain;
     }
 }

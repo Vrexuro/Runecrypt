@@ -32,6 +32,9 @@ namespace Runecrypt.Game
         internal RoomInstance Deepest { get; private set; }
         internal MiniBoss Guru { get; private set; }
         internal bool Finished { get; private set; }
+        // Dibaca MusicDirector: sudah di Ruang Terdalam; sang guru sudah kalah.
+        internal bool InDeepest { get; private set; }
+        internal bool GuruDown { get; private set; }
         internal Furnace ArenaFurnace { get; private set; }
         internal Furnace LastFurnace { get; private set; }
         internal CutsceneContext Context { get; private set; }
@@ -104,6 +107,7 @@ namespace Runecrypt.Game
         {
             foreach (var e in FindObjectsByType<Enemy>(FindObjectsSortMode.None).Where(e => bossRoom.WorldRect.Contains(e.transform.position)).ToList())
                 Destroy(e.gameObject);
+            InDeepest = true;
             bossRoom.SetLive(false);
             Deepest.SetLive(true);
             if (guruPrefab != null)
@@ -220,6 +224,7 @@ namespace Runecrypt.Game
             boss.Defeated -= OnGuruDefeated;
             var session = RunSession.Current;
             if (session != null) session.ClockHeld = true; // jam berhenti permanen saat guru kalah
+            GuruDown = true;
             GuruDefeated?.Invoke();
             StartCoroutine(Ending());
         }

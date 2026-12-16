@@ -78,6 +78,7 @@ namespace Runecrypt.Game
         public bool Transitioning { get; private set; }
         public bool PlayerDead { get; private set; }
         public bool FloorDone { get; private set; }
+        internal bool InCombat => inCombat;
         public int WaveInRoom => inCombat && schedule != null ? schedule.WaveInRoom : 0;
         public int WavesInRoom => plan != null ? plan.Waves : 0;
         internal int Alive => alive;
