@@ -4,10 +4,10 @@ using UnityEngine.UI;
 
 namespace Runecrypt.Game
 {
-    // Jeda (spec M5a §6): Esc/Start saat tidak ada panel lain. Waktu berhenti lewat GamePause; RESUME, QUIT TO TITLE, seed.
+    // Jeda (spec M5a §6): Esc/Start saat tidak ada panel lain. Waktu berhenti lewat GamePause; RESUME, SETTINGS, QUIT TO TITLE, seed.
     public class PauseMenu : MonoBehaviour
     {
-        static readonly string[] Items = { "RESUME", "QUIT TO TITLE" };
+        static readonly string[] Items = { "RESUME", "SETTINGS", "QUIT TO TITLE" };
 
         public static bool IsOpen { get; private set; }
         internal static int ClosedFrame { get; private set; } = -1;
@@ -17,7 +17,9 @@ namespace Runecrypt.Game
         internal static void ResetStatics() { IsOpen = false; ClosedFrame = -1; }
 
         RunecryptControls controls;
-        GameObject root;
+        GameObject root, menuBox;
+        SettingsPanel settings;
+        internal bool SettingsShown => settings.Shown;
         readonly RectTransform[] rows = new RectTransform[Items.Length];
         readonly Text[] labels = new Text[Items.Length];
         Text seed;
@@ -59,6 +61,7 @@ namespace Runecrypt.Game
             if (PlayerController.Instance != null) PlayerController.Instance.CancelHeldSkills();
             cursor = new MenuCursor(Items.Length, _ => true);
             seed.text = "SEED " + Run.Seed;
+            CloseSettings(); // jeda selalu mulai dari menunya sendiri
             root.SetActive(true);
             Paint();
             return true;
@@ -74,8 +77,19 @@ namespace Runecrypt.Game
             if (root != null) root.SetActive(false);
         }
 
+        internal void CloseSettings()
+        {
+            settings.Hide();
+            menuBox.SetActive(true);
+        }
+
         void Update()
         {
+            if (IsOpen && SettingsShown)
+            {
+                if (settings.Tick() || controls.Gameplay.Pause.WasPressedThisFrame()) CloseSettings(); // Esc menutup panel, bukan jeda
+                return;
+            }
             if (controls.Gameplay.Pause.WasPressedThisFrame())
             {
                 if (!IsOpen) Open();
@@ -93,9 +107,10 @@ namespace Runecrypt.Game
             if (MenuInput.Confirm() || (hover >= 0 && MenuInput.Clicked())) Choose(cursor.Index);
         }
 
-        void Choose(int i)
+        internal void Choose(int i)
         {
             if (i == 0) Close();
+            else if (i == 1) { menuBox.SetActive(false); settings.Show(); }
             else SceneFlow.LoadTitle();
         }
 
@@ -113,14 +128,17 @@ namespace Runecrypt.Game
         {
             MenuKit.Canvas(gameObject, 30); // di atas HUD (10), upgrade (19), dan panel slot (20)
             root = MenuKit.Box("Dim", transform, Vector2.zero, Vector2.zero, MenuKit.Dim, stretch: true).gameObject;
-            var edge = MenuKit.Box("Edge", root.transform, Vector2.zero, new Vector2(142f, 82f), MenuKit.Edge);
-            var panel = MenuKit.Box("Panel", edge, Vector2.zero, new Vector2(140f, 80f), MenuKit.Panel);
-            MenuKit.Label(panel, new Vector2(0f, 26f), new Vector2(130f, 12f), PixelFonts.Batu, MenuKit.Bone, TextAnchor.MiddleCenter).text = "PAUSED";
+            var edge = MenuKit.Box("Edge", root.transform, Vector2.zero, new Vector2(142f, 98f), MenuKit.Edge);
+            menuBox = edge.gameObject;
+            var panel = MenuKit.Box("Panel", edge, Vector2.zero, new Vector2(140f, 96f), MenuKit.Panel);
+            MenuKit.Label(panel, new Vector2(0f, 34f), new Vector2(130f, 12f), PixelFonts.Batu, MenuKit.Bone, TextAnchor.MiddleCenter).text = "PAUSED";
             for (int i = 0; i < Items.Length; i++)
             {
-                rows[i] = MenuKit.Box("Item" + i, panel, new Vector2(0f, 2f - i * 16f), new Vector2(124f, 13f), Color.clear);
+                rows[i] = MenuKit.Box("Item" + i, panel, new Vector2(0f, 10f - i * 16f), new Vector2(124f, 13f), Color.clear);
                 labels[i] = MenuKit.Label(rows[i], Vector2.zero, new Vector2(124f, 12f), PixelFonts.Lilin, MenuKit.Bone, TextAnchor.MiddleCenter);
             }
+            settings = gameObject.AddComponent<SettingsPanel>();
+            settings.Build(root.transform);
             // seed kecil di pojok kanan bawah layar
             seed = MenuKit.Label(root.transform, Vector2.zero, new Vector2(120f, 10f), PixelFonts.Lilin, MenuKit.Muted, TextAnchor.LowerRight);
             var srt = seed.rectTransform;

@@ -22,7 +22,7 @@ namespace Runecrypt.Tests
         }
 
         [UnityTest]
-        public IEnumerator Title_SettingsSkippedByCursor()
+        public IEnumerator Title_SettingsIsSelectable()
         {
             yield return new EnterPlayMode();
             var m = MakeMenu(TempBoard());
@@ -32,10 +32,13 @@ namespace Runecrypt.Tests
             int b = m.Selected;
             m.Move(1);
             int c = m.Selected;
+            m.Move(1);
+            int d = m.Selected;
             yield return new ExitPlayMode();
             Assert.AreEqual(0, a, "START");
             Assert.AreEqual(1, b, "LEADERBOARD");
-            Assert.AreEqual(3, c, "SETTINGS dilewati, QUIT");
+            Assert.AreEqual(2, c, "SETTINGS");
+            Assert.AreEqual(3, d, "QUIT");
         }
 
         [UnityTest]

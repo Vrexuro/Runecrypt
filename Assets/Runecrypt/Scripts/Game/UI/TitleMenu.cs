@@ -7,21 +7,22 @@ using UnityEngine.UI;
 
 namespace Runecrypt.Game
 {
-    // Layar judul (spec M5a §5): START, LEADERBOARD, SETTINGS (redup sampai M5c), QUIT. Setelah run selesai,
+    // Layar judul (spec M5a §5): START, LEADERBOARD, SETTINGS, QUIT. Setelah run selesai,
     // judul langsung membuka leaderboard dengan baris pemain berkedip.
     public class TitleMenu : MonoBehaviour
     {
         static readonly string[] Items = { "START", "LEADERBOARD", "SETTINGS", "QUIT" };
-        const int Settings = 2;
 
         internal string LeaderboardPath { get; set; }
         internal Action LoadFloor { get; set; } = SceneFlow.LoadFloor;
         internal int Selected => cursor.Index;
         internal bool LeaderboardShown => boardRoot != null && boardRoot.activeSelf;
+        internal bool SettingsShown => settings.Shown;
         internal LeaderboardView Board { get; private set; }
 
         MenuCursor cursor;
         GameObject menuRoot, boardRoot;
+        SettingsPanel settings;
         readonly RectTransform[] rows = new RectTransform[Items.Length];
         readonly Text[] labels = new Text[Items.Length];
         Text logo, hint;
@@ -29,7 +30,7 @@ namespace Runecrypt.Game
         void Awake()
         {
             LeaderboardPath = Path.Combine(Application.persistentDataPath, "leaderboard.json");
-            cursor = new MenuCursor(Items.Length, i => i != Settings);
+            cursor = new MenuCursor(Items.Length, _ => true);
             Build();
         }
 
@@ -55,6 +56,7 @@ namespace Runecrypt.Game
             {
                 case 0: LoadFloor?.Invoke(); break;
                 case 1: ShowBoard(-1); break;
+                case 2: settings.Show(); menuRoot.SetActive(false); break;
                 case 3: Quit(); break;
             }
         }
@@ -73,6 +75,12 @@ namespace Runecrypt.Game
             Paint();
         }
 
+        internal void CloseSettings()
+        {
+            settings.Hide();
+            menuRoot.SetActive(true);
+        }
+
         static void Quit()
         {
 #if UNITY_EDITOR
@@ -85,7 +93,14 @@ namespace Runecrypt.Game
         void Update()
         {
             logo.color = Color.Lerp(MenuKit.Gold, new Color(1f, 0.6f, 0.3f), 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2.2f));
-            hint.text = InteractionService.GamepadPrompts ? "[D-PAD] MOVE  [A] SELECT  [B] BACK" : "[ARROWS] MOVE  [ENTER] SELECT  [ESC] BACK";
+            hint.text = SettingsShown
+                ? InteractionService.GamepadPrompts ? "[D-PAD] ADJUST  [B] BACK" : "[ARROWS] ADJUST  [ESC] BACK"
+                : InteractionService.GamepadPrompts ? "[D-PAD] MOVE  [A] SELECT  [B] BACK" : "[ARROWS] MOVE  [ENTER] SELECT  [ESC] BACK";
+            if (SettingsShown)
+            {
+                if (settings.Tick()) CloseSettings();
+                return;
+            }
             if (LeaderboardShown)
             {
                 if (MenuInput.Back() || MenuInput.Confirm() || MenuInput.Clicked()) HideBoard();
@@ -103,7 +118,7 @@ namespace Runecrypt.Game
             {
                 bool on = i == cursor.Index;
                 labels[i].text = Items[i]; // Batu tanpa glyph > <: pilihan ditandai warna emas
-                labels[i].color = i == Settings ? new Color(MenuKit.Muted.r, MenuKit.Muted.g, MenuKit.Muted.b, 0.45f) : on ? MenuKit.Gold : MenuKit.Bone;
+                labels[i].color = on ? MenuKit.Gold : MenuKit.Bone;
             }
         }
 
@@ -127,6 +142,8 @@ namespace Runecrypt.Game
             Board = boardRoot.AddComponent<LeaderboardView>();
             Board.Build(panel);
             boardRoot.SetActive(false);
+            settings = gameObject.AddComponent<SettingsPanel>();
+            settings.Build(transform);
             Paint();
         }
     }
