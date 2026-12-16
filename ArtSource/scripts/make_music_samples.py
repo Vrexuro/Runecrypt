@@ -21,7 +21,7 @@ import numpy as np
 from scipy.signal import butter, resample_poly, sosfilt
 
 SR = 44100
-RAW, OUT = Path(sys.argv[1]), Path(sys.argv[2])
+RAW = Path("ArtSource/cc0_raw")  # diganti main(); modul ini juga diimpor make_music.py
 rng = np.random.default_rng(1216)
 PC = {n: i for i, n in enumerate("C C# D D# E F F# G G# A A# B".split())}
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
@@ -393,6 +393,8 @@ TARGET = {"eksplorasi": -24, "pertarungan": -19, "boss": -17}
 
 
 def main():
+    global RAW
+    RAW, OUT = Path(sys.argv[1]), Path(sys.argv[2])
     OUT.mkdir(parents=True, exist_ok=True)
     demo = {}
     for name, o in (("A_script", Synth()), ("C_campuran", Recorded())):
