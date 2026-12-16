@@ -22,6 +22,7 @@ namespace Runecrypt.Game
         readonly RoomLight roomLight = new RoomLight();
         float baseIntensity;
         Color baseColor;
+        bool flashing;
 
         public static bool IsActive => instance != null && instance.roomLight.IsOn;
 
@@ -60,6 +61,9 @@ namespace Runecrypt.Game
         {
             if (globalLight == null) return;
             float remaining = roomLight.EndTime - Time.time;
+            // Tanpa kilat, Global Light bukan miliknya: cutscene penutup menaikkannya dan harus tetap terang.
+            if (remaining <= 0f && !flashing) return;
+            flashing = remaining > 0f; // satu frame setelah kilat habis masih ditulis: kembali tepat ke nilai awal
             float k = 0f;
             if (remaining > 0f) k = Mathf.SmoothStep(0f, 1f, fadeSeconds > 0f ? Mathf.Clamp01(remaining / fadeSeconds) : 1f);
             float intensity = Mathf.Lerp(baseIntensity, flashIntensity, k);

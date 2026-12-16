@@ -171,6 +171,7 @@ namespace Runecrypt.EditorTools
             fso.FindProperty("smokePrefab").objectReferenceValue = Load("PemadamSmoke");
             fso.FindProperty("guruFreePrefab").objectReferenceValue = Load("GuruFree");
             SetRefs(fso, "fxPrefabs", System.Array.ConvertAll(new[] { "BoneAbsorb", "WickAbsorb", "DarkBurst", "EmberHandover" }, n => (Object)Load("Fx/" + n)));
+            SetRefs(fso, "remnantPrefabs", new Object[] { Load("RemnantOssuarium"), Load("RemnantPemungut") });
             fso.ApplyModifiedPropertiesWithoutUndo();
 
             var hud = new GameObject("HUD").AddComponent<HudView>();

@@ -10,16 +10,23 @@ namespace Runecrypt.Game
         public const string Title = "Judul", Floor = "M4_Lantai";
 
         public static void LoadTitle() { ResetState(); SceneManager.LoadScene(Title); }
-        public static void LoadFloor() { ResetState(); SceneManager.LoadScene(Floor); }
+        public static void LoadFloor() { ResetRun(); SceneManager.LoadScene(Floor); }
 
         // Setiap sesi Play mulai bersih (domain reload bisa dimatikan; layar akhir/jeda meninggalkan GamePause).
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetState()
         {
+            ResetRun();
+            CutscenePlayer.ResetStatics(); // judul = pemain berikutnya: cutscene diputar penuh lagi
+        }
+
+        // Main lagi: pemain yang sama, jadi cutscene yang sudah ditonton tetap memakai versi pendek (spec M5b §9).
+        internal static void ResetRun()
+        {
             Time.timeScale = 1f;
             GamePause.IsPaused = false;
             PauseMenu.ResetStatics();
-            CutscenePlayer.ResetStatics();
+            CutscenePlayer.StopStatics();
             CurseState.ResetStatics();
         }
     }

@@ -23,10 +23,10 @@ namespace Runecrypt.EditorTools
             if (!AssetDatabase.IsValidFolder("Assets/Runecrypt/Prefabs/Fx")) AssetDatabase.CreateFolder("Assets/Runecrypt/Prefabs", "Fx");
             var violet = new Color(0.75f, 0.6f, 1f);
             var amber = new Color(1f, 0.7f, 0.35f);
-            BuildFx("BoneAbsorb", "bone_shard_0", Color.white, 6, 0.7f, null);
-            BuildFx("WickAbsorb", "free_flame_0", new Color(0.55f, 0.7f, 1f), 5, 0.6f, null);
-            BuildFx("DarkBurst", "dark_orb_0", Color.white, 10, 1.4f, violet);
-            BuildFx("EmberHandover", "free_flame_0", Color.white, 3, 0.3f, amber);
+            BuildFx("BoneAbsorb", "bone_shard_0", Color.white, 14, 0.8f, new Color(1f, 0.86f, 0.68f));
+            BuildFx("WickAbsorb", "cold_flame_0", new Color(0.55f, 0.75f, 1f), 10, 0.7f, new Color(0.55f, 0.75f, 1f));
+            BuildFx("DarkBurst", "fx_dust_0", new Color(0.4f, 0.32f, 0.6f, 0.5f), 14, 0.8f, violet, lead: false);
+            BuildFx("EmberHandover", "free_flame_0", Color.white, 5, 0.2f, amber);
             BuildActors(violet, amber);
             BuildFusion();
             BuildEnding();
@@ -34,64 +34,126 @@ namespace Runecrypt.EditorTools
             Debug.Log("[M5bCutsceneBuilder] Cutscene dibangun.");
         }
 
+        // Urutan (research_notes/Perbaikan ruang terdalam 2D/cutscene.md): kenali sang guru dulu, baru ancamannya,
+        // lalu dua arwah mini boss terserap satu per satu, siluet, dan sosok barunya.
         static void BuildFusion()
         {
+            Color moon = new Color(0.62f, 0.6f, 0.95f), amber = new Color(1f, 0.72f, 0.4f), violet = new Color(0.78f, 0.6f, 1f);
             var d = Asset("Penyatuan", "fusion");
             d.steps = new List<CutsceneStep>
             {
                 new LetterboxStep { show = true, seconds = 0.4f },
-                new CameraPanStep { anchor = "guru", seconds = 1.5f },
-                new WaitStep { seconds = 2f },
-                new MoveActorStep { actor = "pemadam_smoke", anchor = "guru", seconds = 2.5f },
-                new ShowLineStep { speaker = Speaker, text = "...Muridku? Jangan mendekat. Lari!", holdSeconds = 3f },
-                new ParticlesStep { prefab = "BoneAbsorb", from = "left", to = "guru", seconds = 2f },
-                new ParticlesStep { prefab = "WickAbsorb", from = "right", to = "guru", seconds = 2f },
+                new ParallelStep(
+                    new CameraPanStep { anchor = "guru", seconds = 1.5f },
+                    Light("stage", 0.75f, moon, 1.5f),
+                    Light("guru", 1.1f, amber, 1.5f)),
+                new WaitStep { seconds = 0.8f },
+                new MoveActorStep { actor = "pemadam_smoke", anchor = "smoke_near", seconds = 1.6f },
+                Line("...Muridku? Jangan mendekat. Lari!", 2.4f),
+                // Sang Pemadam masuk: baranya padam.
+                new ParallelStep(
+                    new MoveActorStep { actor = "pemadam_smoke", anchor = "guru", seconds = 1.1f },
+                    Light("guru", 0.15f, violet, 1.1f),
+                    Light("stage", 0.5f, moon, 1.1f)),
+                new SpriteSwapStep { actor = "guru_dark", sprite = S("guru_spent_0") },
+                new ActorFadeStep { actor = "pemadam_smoke", alpha = 0f, seconds = 0.4f },
+                new ActorActiveStep { actor = "pemadam_smoke", active = false },
+            };
+            Absorb(d.steps, "left", "BoneAbsorb", new Color(1f, 0.86f, 0.68f));
+            Absorb(d.steps, "right", "WickAbsorb", new Color(0.55f, 0.75f, 1f));
+            d.steps.AddRange(new CutsceneStep[]
+            {
+                new WaitStep { seconds = 0.4f },
                 new ShakeStep { trauma = 0.6f },
-                new FlashStep { seconds = 0.2f },
+                new SpriteSwapStep { actor = "guru_dark", sprite = S("guru_dark_0") },
+                new ActorActiveStep { actor = "guru_eyes", active = true },
+                new FlashStep { seconds = 0.25f },
+                new WaitStep { seconds = 1.1f },
+                new InvokeStep { key = "spawn_guru" },
+                new ShakeStep { trauma = 0.4f },
+                new ParallelStep(Light("guru", 1.6f, violet, 0.8f), Light("stage", 0.7f, violet, 0.8f)),
+                new ShowTitleStep { title = "THE FALLEN KEEPER", seconds = 2.2f },
+                new ParallelStep(
+                    new CameraReturnStep { seconds = 0.8f },
+                    Light("stage", 0f, violet, 0.8f),
+                    new LetterboxStep { show = false, seconds = 0.8f }),
+            });
+            d.shortSteps = new List<CutsceneStep>
+            {
                 new ActorActiveStep { actor = "pemadam_smoke", active = false },
                 new SpriteSwapStep { actor = "guru_dark", sprite = S("guru_dark_0") },
                 new ActorActiveStep { actor = "guru_eyes", active = true },
-                new WaitStep { seconds = 1.5f },
-                new LightTweenStep { light = "guru", intensity = 1.5f, color = new Color(0.75f, 0.6f, 1f), seconds = 1.5f },
+                new ParallelStep(
+                    new LetterboxStep { show = true, seconds = 0.4f },
+                    new CameraPanStep { anchor = "guru", seconds = 0.8f },
+                    Light("stage", 0.6f, moon, 0.8f)),
                 new InvokeStep { key = "spawn_guru" },
-                new ShowTitleStep { title = "THE FALLEN KEEPER", seconds = 2.5f },
-                new CameraReturnStep { seconds = 0.8f },
-                new LetterboxStep { show = false, seconds = 0.4f },
-            };
-            d.shortSteps = new List<CutsceneStep>
-            {
-                new LetterboxStep { show = true, seconds = 0.4f },
-                new FlashStep { seconds = 0.2f },
-                new ActorActiveStep { actor = "pemadam_smoke", active = false },
-                new InvokeStep { key = "spawn_guru" },
+                new FlashStep { seconds = 0.25f },
+                Light("guru", 1.6f, violet, 0.3f),
                 new ShowTitleStep { title = "THE FALLEN KEEPER", seconds = 2f },
-                new LetterboxStep { show = false, seconds = 0.4f },
+                new ParallelStep(
+                    new CameraReturnStep { seconds = 0.6f },
+                    Light("stage", 0f, violet, 0.6f),
+                    new LetterboxStep { show = false, seconds = 0.6f }),
             };
             EditorUtility.SetDirty(d);
         }
 
+        // Arwah mini boss menyala di sisinya, lalu terurai dan mengalir masuk ke sang guru.
+        static void Absorb(List<CutsceneStep> steps, string side, string fx, Color glow)
+        {
+            steps.Add(new ParallelStep(
+                new ActorFadeStep { actor = "remnant_" + side, alpha = 0.9f, seconds = 0.6f },
+                Light("remnant_" + side, 0.9f, glow, 0.6f)));
+            steps.Add(new WaitStep { seconds = 0.5f });
+            steps.Add(new ParallelStep(
+                new ParticlesStep { prefab = fx, from = side, to = "guru", seconds = 1.8f },
+                new ActorFadeStep { actor = "remnant_" + side, alpha = 0f, seconds = 1f },
+                Light("remnant_" + side, 0f, glow, 1.2f)));
+        }
+
+        static LightTweenStep Light(string light, float intensity, Color color, float seconds) =>
+            new LightTweenStep { light = light, intensity = intensity, color = color, seconds = seconds };
+
+        static ShowLineStep Line(string text, float hold) => new ShowLineStep
+        {
+            speaker = Speaker, text = text, holdSeconds = hold,
+            portrait = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Runecrypt/Art/UI/guru_portrait_0.png"),
+        };
+
         static void BuildEnding()
         {
+            Color warm = new Color(1f, 0.82f, 0.6f);
             var d = Asset("Penutup", "ending");
             d.steps = new List<CutsceneStep>
             {
-                new LetterboxStep { show = true, seconds = 0.4f },
-                new FlashStep { seconds = 0.2f },
                 new ShakeStep { trauma = 0.5f },
-                new ParticlesStep { prefab = "DarkBurst", from = "guru", seconds = 1.5f },
-                new InvokeStep { key = "free_guru" },
-                new CameraPanStep { anchor = "guru", seconds = 1.2f },
-                new WaitStep { seconds = 1.5f },
-                new ShowLineStep { speaker = Speaker, text = "Kau datang sejauh ini... Api ini milikmu sekarang.", holdSeconds = 3.5f },
-                new ShowLineStep { speaker = Speaker, text = "Jaga ia. Bukan untuk membakar, tapi untuk menjaga.", holdSeconds = 3.5f },
-                new ParticlesStep { prefab = "EmberHandover", from = "guru", to = "player", seconds = 2f },
+                new InvokeStep { key = "free_guru" }, // di balik kilatan: asapnya larut dan sang guru sudah ada di dalamnya
+                new FlashStep { seconds = 0.25f },
+                new ParallelStep(
+                    new LetterboxStep { show = true, seconds = 0.4f },
+                    new CameraPanStep { anchor = "guru", seconds = 1.5f },
+                    new ParticlesStep { prefab = "DarkBurst", from = "guru", seconds = 1.5f },
+                    Light("stage", 0.7f, new Color(0.7f, 0.66f, 0.95f), 1.5f)),
+                new MoveActorStep { actor = "player", anchor = "guru_side", seconds = 1.4f },
+                new WaitStep { seconds = 0.6f },
+                Line("Kau datang sejauh ini... Api ini milikmu sekarang.", 3f),
+                // Baranya benar-benar berpindah: tangan sang guru kosong, cahaya pemain melebar.
+                new SpriteSwapStep { actor = "guru_free", sprite = S("guru_spent_0") },
+                new ParallelStep(
+                    new ParticlesStep { prefab = "EmberHandover", from = "guru", to = "player", seconds = 1.8f },
+                    Light("guru_free", 0.25f, warm, 1.8f)),
                 new InvokeStep { key = "player_glow" },
-                new WaitStep { seconds = 1.5f },
-                new CameraPanStep { anchor = "furnace", seconds = 1.5f },
-                new MoveActorStep { actor = "player", anchor = "furnace_front", seconds = 2f },
+                new WaitStep { seconds = 0.8f },
+                Line("Jaga ia. Bukan untuk membakar, tapi untuk menjaga.", 3f),
+                new ParallelStep(
+                    new CameraPanStep { anchor = "furnace", seconds = 2f },
+                    new MoveActorStep { actor = "player", anchor = "furnace_front", seconds = 2f }),
                 new InvokeStep { key = "light_furnace" },
-                new WaitStep { seconds = 1f },
-                new LightTweenStep { light = "global", intensity = 1.1f, color = new Color(1f, 0.88f, 0.72f), seconds = 4f },
+                new WaitStep { seconds = 1.2f },
+                new ParallelStep(
+                    Light("global", 1.1f, new Color(1f, 0.88f, 0.72f), 4f),
+                    Light("stage", 0f, warm, 4f)),
                 new WaitStep { seconds = 2f },
                 new FadeStep { toAlpha = 1f, seconds = 1f },
             };
@@ -99,37 +161,52 @@ namespace Runecrypt.EditorTools
             EditorUtility.SetDirty(d);
         }
 
-        // Sang guru sebelum dirasuki (manusia gelap berlutut), asap Sang Pemadam, sang guru bebas.
+        // Sang guru sebelum dirasuki (manusia, baranya masih menyala), asap Sang Pemadam, arwah dua mini boss, sang guru bebas.
         static void BuildActors(Color violet, Color amber)
         {
-            var dark = Sprite("GuruDark", "guru_free_0", new Color(0.3f, 0.26f, 0.36f), false);
+            var dark = Keeper("GuruDark", amber, 0f, 4f);
             var eyes = Sprite("Eyes", "guru_eyes_0", Color.white, true);
             eyes.transform.SetParent(dark.transform, false);
             eyes.GetComponent<SpriteRenderer>().sortingOrder = 6;
             eyes.SetActive(false);
-            GroundShadow(dark);
-            Light(dark, violet, 0f, 4f);
             Save(dark, "Prefabs/GuruDark");
 
-            var smoke = Sprite("PemadamSmoke", "pemadam_0", new Color(1f, 1f, 1f, 0.75f), false);
-            smoke.GetComponent<SpriteRenderer>().sortingOrder = 5;
+            var smoke = Sprite("PemadamSmoke", "pemadam_0", new Color(1f, 1f, 1f, 0.85f), false);
+            smoke.GetComponent<SpriteRenderer>().sortingOrder = 7;
             Save(smoke, "Prefabs/PemadamSmoke");
 
-            var free = Sprite("GuruFree", "guru_free_0", Color.white, false);
-            var fb = free.AddComponent<SpriteFlipbook>();
-            var so = new SerializedObject(fb);
+            Remnant("RemnantOssuarium", "ossuarium_idle_0", new Color(1f, 0.9f, 0.78f, 0f));
+            Remnant("RemnantPemungut", "pemungut_idle_0", new Color(0.72f, 0.85f, 1f, 0f));
+
+            Save(Keeper("GuruFree", amber, 0.9f, 3f), "Prefabs/GuruFree");
+        }
+
+        // Sang guru manusia: napas dua frame, bayangan tapak, cahaya bara.
+        static GameObject Keeper(string name, Color light, float intensity, float radius)
+        {
+            var go = Sprite(name, "guru_free_0", Color.white, false);
+            var so = new SerializedObject(go.AddComponent<SpriteFlipbook>());
             var arr = so.FindProperty("frames");
             arr.arraySize = 2;
             for (int i = 0; i < 2; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = S("guru_free_" + i);
             so.FindProperty("fps").floatValue = 1.5f;
             so.ApplyModifiedPropertiesWithoutUndo();
-            GroundShadow(free);
-            Light(free, amber, 0.8f, 2f);
-            Save(free, "Prefabs/GuruFree");
+            GroundShadow(go);
+            Light(go, light, intensity, radius);
+            return go;
+        }
+
+        // Mulai tak terlihat (alpha 0); ActorFadeStep memunculkannya.
+        static void Remnant(string name, string sprite, Color color)
+        {
+            var go = Sprite(name, sprite, color, true);
+            Light(go, Color.white, 0f, 2.6f);
+            Save(go, "Prefabs/" + name);
         }
 
         // Gugus sprite unlit melingkar (serap/pancar), dipindah ParticlesStep dari titik ke titik.
-        static void BuildFx(string name, string sprite, Color color, int count, float radius, Color? light)
+        // lead: cahayanya ikut potongan pertama (aliran), bukan diam di titik asal (pancaran).
+        static void BuildFx(string name, string sprite, Color color, int count, float radius, Color light, bool lead = true)
         {
             var root = new GameObject(name);
             for (int i = 0; i < count; i++)
@@ -140,7 +217,7 @@ namespace Runecrypt.EditorTools
                 part.transform.localPosition = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius;
                 part.transform.localRotation = Quaternion.Euler(0f, 0f, a * Mathf.Rad2Deg);
             }
-            if (light.HasValue) Light(root, light.Value, 1.2f, radius * 3f);
+            Light(lead ? root.transform.GetChild(0).gameObject : root, light, 1.2f, 2.2f);
             Save(root, "Prefabs/Fx/" + name);
         }
 

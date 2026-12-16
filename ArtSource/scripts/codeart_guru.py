@@ -3,7 +3,7 @@
     python ArtSource/scripts/codeart_guru.py && python ArtSource/scripts/export_codeart.py guru
 
 Satu keluarga dengan sang mage (make_sprites.py): tudung, ungu, dan lubang wajah yang sama; ciri khas guru = janggut
-putih dan tongkat berlentera. Versi dirasuki memakai ciri yang sama, rusak. Semua 64x64, jangkar di tengah.
+putih dan tongkat berlentera. Versi dirasuki memakai ciri yang sama, rusak. Sosok 64x64, jangkar di tengah.
 """
 import json
 import math
@@ -74,7 +74,7 @@ def spark(g, x, y, big):
 
 
 # ---------- Manusia: berlutut, bertumpu pada tongkat ----------
-def human(f):
+def human(f, ember=True):
     g = Grid(H, H)
     b = f  # napas: tudung, janggut, dan tangan turun 1 px
     cx = 31
@@ -125,7 +125,8 @@ def human(f):
         ".....VVv.....",
         ".....vv......"])
     g.outline()
-    spark(g, 49, 38 + b, f)
+    if ember:  # tanpa percik: baranya sudah diserahkan
+        spark(g, 49, 38 + b, f)
     return g
 
 
@@ -269,15 +270,86 @@ def death(f):
     return g
 
 
+# ---------- Potret dialog 40x40: wajah yang sama dengan human(), dilihat lebih dekat ----------
+def portrait():
+    g = Grid(40, 40)
+    for y in range(40):
+        for x in range(40):
+            g.put(x, y, "n" if math.hypot(x - 19, y - 17) > 21 else "5")
+    cx = 19
+    # bahu, lalu tudung; lengkungnya sama dengan sang mage
+    robe(g, cx, 29, [(29, 12), (33, 17), (39, 20)], (-0.7, 0.62), "1234")
+    robe(g, cx, 1, [(1, 3), (3, 8), (6, 11.5), (11, 14.5), (19, 15.6), (28, 15.4), (33, 13)], (), "1234")
+    for y in range(5, 36):
+        for x in range(40):
+            if ((x - cx) / 11.2) ** 2 + ((y - 19) / 13.5) ** 2 <= 1:
+                g.put(x, y, "n")
+    for x in range(8, 31):  # tepi kain tudung yang menangkap cahaya bara
+        y = 19 - 13.5 * math.sqrt(max(0, 1 - ((x - cx) / 11.8) ** 2))
+        if x < 22:
+            g.put(x, round(y) - 1, "R")
+    rows(g, 10, 10, [
+        "......ttttttt......",
+        "....ttSSSSSSStt....",
+        "...tSSsssssSSStt...",
+        "..tSssssssssSSSt...",
+        "..tWWWWsssSVVVVt...",
+        ".tVWWWWWsSVVVVVvt..",
+        ".tvVVtttsSttvvvSt..",
+        ".tSStkykSSkyktSSt..",
+        ".tSsStttsSSttSSSt..",
+        ".tsssSSssSSSSsSSt..",
+        ".VWsstSsssStSSSVv..",
+        ".VWWSSSSsStSSSVVv..",
+        ".VWWWSWWWWWVSVVVv..",
+        ".VWWWWWWWWWWVVVVv..",
+        ".VWWVVttttttVVVvv..",
+        ".VWWWWVtttVVVVVvv..",
+        "..VWWWWWWWWVVVvv...",
+        "..VWWVWWWVWVVVvv...",
+        "..vVWWVWWVWVVvv....",
+        "...VWWVWWVVVVvv....",
+        "...vVWWVWVWVvv.....",
+        "....VWWVWVVVvv.....",
+        "....vVWWVVVvv......",
+        ".....VWWVVVvv......",
+        ".....vVWVVvv.......",
+        "......VWVVv........",
+        "......vVVvv........",
+        ".......VVv.........",
+        ".......vVv.........",
+        "........v.........."])
+    return g
+
+
+def lane():
+    """Petak lajur seruduk 24x28, diulang sepanjang lajur: tiga jejak cakar asap yang menunjuk ke arah lari (kanan)."""
+    g = Grid(24, 28)
+    for y in range(28):
+        for x in range(24):
+            d = abs(y - 13.5)
+            if d < 11.5 or (d < 13 and (x + y) % 2):
+                g.put(x, y, "5" if noise(x // 2, y // 2, 7) < 0.8 else "6")
+    for x0, c, t in ((0, "8", 3), (12, "P", 2)):
+        for y in range(3, 25):
+            d = abs(y - 13.5)
+            for i in range(t):
+                g.put((x0 + 9 + i - int(d * 0.8)) % 24, y, c)
+    return g
+
+
 SPECS = {
     "guru_free": [human(0), human(1)],
     "guru": [fallen(f) for f in range(4)],
     "guru_eyes": [eyes(f) for f in range(4)],
     "guru_dark": [dark()],
     "guru_death": [death(f) for f in range(4)],
+    "guru_spent": [human(0, False)],
+    "guru_portrait": [portrait()],
+    "dark_lane": [lane()],
 }
 
 if __name__ == "__main__":
     for name, frames in SPECS.items():
-        (OUT / f"{name}.pixelspec.json").write_text(json.dumps(write(name, frames, [32, 32], PAL), indent=1), encoding="utf-8")
+        (OUT / f"{name}.pixelspec.json").write_text(json.dumps(write(name, frames, [frames[0].w // 2, frames[0].h // 2], PAL), indent=1), encoding="utf-8")
         print(name, len(frames), "frame")

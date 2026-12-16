@@ -22,3 +22,5 @@ MonoBehaviour:
   - {fileID: 8300000, guid: a80b9521cc336a0428cf3c3d2fa20619, type: 3}
   volume: 0.7
   pitchJitter: 0.05
+  duck: 0
+  important: 0

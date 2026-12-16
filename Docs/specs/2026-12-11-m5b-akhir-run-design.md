@@ -112,9 +112,14 @@ Referensi cutscene: `reports/Referensi cutscene boss akhir.md` (13 game 2D).
   - Dalam MVP pemain yang tumbang tidak kembali ke Ruang Terdalam dalam run yang sama, jadi versi singkat hanya terpakai bila nanti ada coba lagi. Tetap dibuat karena murah *(keputusan Claude)*.
 - **Jeda saat cutscene:** Esc / Start membuka menu jeda dan cutscene ikut berhenti sampai jeda ditutup *(keputusan Claude)*.
 - **Jam run berhenti** selama cutscene berjalan, dan berhenti permanen saat sang guru kalah *(keputusan Claude: menonton cutscene tidak boleh menurunkan skor)*.
-- Teks dialog: kecepatan sekitar 30–40 karakter per detik, maksimal 2 baris, kotak semi-gelap, font Lilin.
+- Teks dialog: kecepatan sekitar 30–40 karakter per detik, maksimal 2 baris, font Lilin 2x. Kotak berbingkai di atas bar bawah, nama pembicara menempel di tepi atas kotak, potret di kiri *(perbaikan 16 Des 2026)*.
+- **HUD disembunyikan** selama cutscene dan sejak titik gelap perpindahan ke Ruang Terdalam, lalu muncul kembali bersama kontrol *(16 Des 2026)*.
+- **Lampu panggung** di titik sang guru: subjek selalu lebih terang dari lantai sebelum ada yang bicara *(16 Des 2026)*.
+- "Main lagi" mempertahankan catatan "sudah ditonton"; hanya layar judul yang menghapusnya *(bug diperbaiki 16 Des 2026)*.
 
 ## 10. Naskah cutscene (Bahasa Indonesia, kata-kata final disetel saat implementasi)
+
+> Pementasan diubah 16 Des 2026: sang guru terlihat penuh di kolam cahaya sejak awal dengan bara di tangannya, sosok Ossuarium lalu Pemungut muncul dulu di sisinya sebelum terurai mengalir ke tubuhnya, dan judul berwarna emas. Di Penutup, sang guru bebas di tempat ia kalah, baranya benar-benar berpindah dari tangannya ke pemain, dan ruangan tetap terang sampai layar gelap.
 
 **Penyatuan (sekitar 25 detik)**
 1. Kunci input, letterbox masuk, kamera geser ke tungku terakhir. Sang guru berdiri gelap, hanya terlihat dari bara lentera yang redup.

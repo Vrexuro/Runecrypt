@@ -22,11 +22,13 @@ namespace Runecrypt.Game
         [SerializeField] GameObject guruDarkPrefab, smokePrefab, guruFreePrefab;
         [Tooltip("Efek partikel cutscene, dipanggil dengan nama prefab (BoneAbsorb, WickAbsorb, DarkBurst, EmberHandover).")]
         [SerializeField] GameObject[] fxPrefabs = new GameObject[0];
+        [Tooltip("Arwah dua mini boss yang terserap: kiri lalu kanan.")]
+        [SerializeField] GameObject[] remnantPrefabs = new GameObject[0];
 
         // Sel peta 30x17 (keputusan Claude, spec §5–§7: posisi diserahkan ke builder).
         static readonly Vector2Int ArenaFurnaceCell = new Vector2Int(14, 8), ChestCell = new Vector2Int(11, 11);
         static readonly Vector2Int LastFurnaceCell = new Vector2Int(14, 14), GuruCell = new Vector2Int(14, 10), EntryCell = new Vector2Int(14, 2);
-        static readonly Vector2Int LeftCell = new Vector2Int(3, 8), RightCell = new Vector2Int(26, 8), SmokeCell = new Vector2Int(2, 15), FrontCell = new Vector2Int(14, 12);
+        static readonly Vector2Int LeftCell = new Vector2Int(9, 10), RightCell = new Vector2Int(19, 10), NearCell = new Vector2Int(11, 12), SmokeCell = new Vector2Int(2, 15), FrontCell = new Vector2Int(14, 12);
 
         static readonly Vector2 Middle = new Vector2(0.5f, 0f); // x 14,5 = tengah ruangan 30 petak
         static readonly Vector2 GateOffset = new Vector2(0.5f, -0.5f); // puncaknya tepat di kaki dinding, yang digambar di atas benda
@@ -49,9 +51,9 @@ namespace Runecrypt.Game
         CutscenePlayer cutscenes;
         bool entering;
 
-        internal void ConfigureArt(GameObject guruDark, GameObject smoke, GameObject guruFree, GameObject[] fx)
+        internal void ConfigureArt(GameObject guruDark, GameObject smoke, GameObject guruFree, GameObject[] fx, GameObject[] remnants)
         {
-            guruDarkPrefab = guruDark; smokePrefab = smoke; guruFreePrefab = guruFree; fxPrefabs = fx;
+            guruDarkPrefab = guruDark; smokePrefab = smoke; guruFreePrefab = guruFree; fxPrefabs = fx; remnantPrefabs = remnants;
         }
 
         internal void Configure(CutsceneDefinition fusion, CutsceneDefinition ending, MiniBoss guru, BossChest chest, SealedGate gate, Furnace furnace)
@@ -115,13 +117,14 @@ namespace Runecrypt.Game
             else MoveToDeepest();
             if (floor.PlayerDead) yield break;
             yield return Play(fusion);
+            if (HudView.Instance != null) HudView.Instance.Hidden = false;
             if (floor.PlayerDead || Guru == null) yield break;
             Hide("guru_dark");
             Hide("pemadam_smoke");
             Guru.gameObject.SetActive(true);
             Guru.BeginIntro(Time.time);
             Guru.Defeated += OnGuruDefeated;
-            if (HudView.Instance != null) HudView.Instance.TrackBoss(Guru);
+            if (HudView.Instance != null) HudView.Instance.TrackBoss(Guru, announce: false);
         }
 
         // Titik tengah fade: sisa musuh arena dihapus tanpa AnyDied (bukan kill), pemain dan kamera pindah.
@@ -142,7 +145,7 @@ namespace Runecrypt.Game
             var cam = FindFirstObjectByType<CameraFollow>();
             if (cam != null) cam.SetRoom(Deepest.WorldRect, snap: true);
             Context = BuildContext();
-            if (HudView.Instance != null) HudView.Instance.ShowRoomCard(RoomKind.Deepest);
+            if (HudView.Instance != null) HudView.Instance.Hidden = true; // tanpa kartu ruangan: cutscene yang memperkenalkannya
         }
 
         IEnumerator Play(CutsceneDefinition def)
@@ -161,7 +164,7 @@ namespace Runecrypt.Game
         CutsceneContext BuildContext()
         {
             var ctx = new CutsceneContext { Camera = FindFirstObjectByType<CameraFollow>(), Shake = FindFirstObjectByType<CameraShake>() };
-            foreach (var (key, cell) in new[] { ("entry", EntryCell), ("guru", GuruCell), ("left", LeftCell), ("right", RightCell), ("furnace_front", FrontCell) })
+            foreach (var (key, cell) in new[] { ("entry", EntryCell), ("guru", GuruCell), ("left", LeftCell), ("right", RightCell), ("smoke_near", NearCell), ("furnace_front", FrontCell) })
                 ctx.Anchors[key] = Anchor(key, Deepest.CellCenter(cell) + new Vector2(0.5f, 0f));
             if (LastFurnace != null)
             {
@@ -181,11 +184,42 @@ namespace Runecrypt.Game
                 var light = dark.GetComponentInChildren<Light2D>(true);
                 if (light != null) ctx.Lights["guru"] = light;
             }
+            ctx.Lights["stage"] = StageLight(ctx.Anchors["guru"]);
+            for (int i = 0; i < remnantPrefabs.Length && i < 2; i++)
+            {
+                string side = i == 0 ? "left" : "right";
+                var ghost = Actor(ctx, "remnant_" + side, remnantPrefabs[i], ctx.Anchors[side].position, true);
+                var glow = ghost != null ? ghost.GetComponentInChildren<Light2D>(true) : null;
+                if (glow != null) ctx.Lights["remnant_" + side] = glow;
+            }
             Actor(ctx, "pemadam_smoke", smokePrefab, Deepest.CellCenter(SmokeCell), true);
-            Actor(ctx, "guru_free", guruFreePrefab, ctx.Anchors["guru"].position, false);
+            var freed = Actor(ctx, "guru_free", guruFreePrefab, ctx.Anchors["guru"].position, false);
+            if (freed != null && freed.GetComponentInChildren<Light2D>(true) is { } warm) ctx.Lights["guru_free"] = warm;
+            ctx.Anchors["guru_side"] = Anchor("guru_side", ctx.Anchors["guru"].position);
             foreach (var fx in fxPrefabs) if (fx != null) ctx.Prefabs[fx.name] = fx;
             ctx.Invoked += OnCue;
             return ctx;
+        }
+
+        // Kolam cahaya di lantai sekitar sang guru, hanya saat cutscene: ruangan ini terlalu gelap untuk melihat aktornya.
+        // Bukan sumber cahaya aturan main (tidak masuk LightField).
+        static Light2D StageLight(Transform at)
+        {
+            var l = new GameObject("StageLight").AddComponent<Light2D>();
+            l.transform.SetParent(at, false);
+            l.lightType = Light2D.LightType.Point;
+            l.pointLightInnerRadius = 1.5f;
+            l.pointLightOuterRadius = 8f;
+            l.intensity = 0f;
+            return l;
+        }
+
+        // Guru kalah di mana saja: titik cutscene ikut ke sana, dan pemain berdiri di sampingnya, bukan di atasnya.
+        internal static Vector2 BesideGuru(Vector2 guru, Vector2 player, Rect room)
+        {
+            float side = player.x < guru.x ? -1f : 1f;
+            if (guru.x + side * 2.6f < room.xMin + 1.5f || guru.x + side * 2.6f > room.xMax - 1.5f) side = -side;
+            return new Vector2(guru.x + side * 2.6f, Mathf.Max(guru.y - 1f, room.yMin + 2f));
         }
 
         Transform Anchor(string key, Vector2 at)
@@ -217,12 +251,15 @@ namespace Runecrypt.Game
                 case "spawn_guru": // siluet menyala seperti sang guru asli; yang asli aktif setelah cutscene
                     if (Context.Actors.TryGetValue("guru_dark", out var dark) && dark != null && Guru != null
                         && dark.TryGetComponent<SpriteRenderer>(out var sr) && Guru.TryGetComponent<SpriteRenderer>(out var real))
+                    {
+                        if (dark.TryGetComponent<SpriteFlipbook>(out var book)) book.enabled = false;
                         sr.sprite = real.sprite;
+                    }
                     break;
                 case "free_guru":
                     if (Context.Actors.TryGetValue("guru_free", out var free) && free != null)
                     {
-                        if (Guru != null) free.transform.position = Guru.transform.position;
+                        free.transform.position = Context.Anchors["guru"].position; // diisi Ending; objek boss bisa sudah terhapus
                         free.SetActive(true);
                     }
                     if (Guru != null) Guru.gameObject.SetActive(false); // efek mati sudah dimunculkan Enemy
@@ -248,6 +285,12 @@ namespace Runecrypt.Game
 
         IEnumerator Ending()
         {
+            if (Context != null && Guru != null && PlayerController.Instance != null)
+            {
+                Vector2 at = Guru.transform.position;
+                Context.Anchors["guru"].position = at;
+                Context.Anchors["guru_side"].position = BesideGuru(at, PlayerController.Instance.transform.position, Deepest.WorldRect);
+            }
             yield return Play(ending);
             if (floor.PlayerDead) yield break;
             if (LastFurnace != null) LastFurnace.Light(true);

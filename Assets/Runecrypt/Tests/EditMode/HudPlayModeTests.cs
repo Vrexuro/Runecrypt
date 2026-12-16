@@ -389,6 +389,35 @@ namespace Runecrypt.Tests
             while (Time.realtimeSinceStartup < end) yield return null;
         }
 
+        // Keluhan user: bingkai cutscene memotong slot skill, hati, dan peta. HUD hilang selama cutscene lalu kembali.
+        [UnityTest]
+        public IEnumerator Cutscene_HidesHud_ThenBringsItBack()
+        {
+            yield return new EnterPlayMode();
+            HudView hud = null;
+            yield return Floor((d, h) => hud = h);
+            float before = hud.HudAlpha;
+            var def = ScriptableObject.CreateInstance<CutsceneDefinition>();
+            def.id = "hud";
+            def.steps = new List<CutsceneStep> { new RecordStep("A", 0.8f) };
+            var p = new GameObject("Cutscene").AddComponent<CutscenePlayer>();
+            p.StartCoroutine(p.Run(def, new CutsceneContext()));
+            yield return Wait(0.5f);
+            float during = hud.HudAlpha;
+            yield return Wait(1f);
+            float after = hud.HudAlpha;
+            hud.ShowBoss("Uji", announce: false); // judulnya sudah ditampilkan cutscene
+            yield return Wait(0.1f);
+            bool bar = hud.BossShown;
+            float banner = hud.BannerAlpha;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(bar);
+            Assert.AreEqual(0f, banner, "nama boss tidak diulang");
+            Assert.AreEqual(1f, before);
+            Assert.AreEqual(0f, during);
+            Assert.AreEqual(1f, after);
+        }
+
         static IEnumerator EnterFirstEnemy(FloorDirector d, HudView hud)
         {
             var room = FloorDirectorPlayModeTests.FirstOf(d, RoomKind.Enemy);

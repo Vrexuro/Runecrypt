@@ -42,7 +42,8 @@ namespace Runecrypt.Game
         GameObject bossBar;
         Image bossFill;
         MiniBoss boss;
-        CanvasGroup bannerGroup, itemGroup, plusGroup;
+        CanvasGroup bannerGroup, itemGroup, plusGroup, hudGroup;
+        const float CutsceneFade = 0.25f; // detik: HUD menghilang dan kembali di sekitar cutscene
         readonly List<Image> heartImages = new List<Image>();
         readonly Image[] slotIcons = new Image[SkillLoadout.Slots], slotCooldown = new Image[SkillLoadout.Slots];
         readonly Text[] slotNames = new Text[SkillLoadout.Slots];
@@ -98,6 +99,9 @@ namespace Runecrypt.Game
         internal UnityEngine.Rect RoomLabelScreenRect => TextBounds(roomLabel);
         internal UnityEngine.Rect MinimapScreenRect => Corners(Minimap.Rect);
         internal float ItemBannerAlpha => itemGroup.alpha;
+        internal float HudAlpha => hudGroup.alpha;
+        // Disembunyikan sebelum cutscene mulai (pindah ke Ruang Terdalam), supaya tidak sempat berkedip.
+        internal bool Hidden { get; set; }
         internal float PlusOneAlpha => plusGroup.alpha;
         internal float HeartScale(int i) => i < heartImages.Count ? heartImages[i].rectTransform.localScale.x : 1f;
         internal int FlyingIcons { get { flying.RemoveAll(g => g == null); return flying.Count; } }
@@ -124,6 +128,7 @@ namespace Runecrypt.Game
             scaler.referenceResolution = new Vector2(480f, 270f);
             scaler.matchWidthOrHeight = 0.5f;
             root = (RectTransform)transform;
+            hudGroup = gameObject.AddComponent<CanvasGroup>();
 
             // kiri atas: lentera elemen + hati (spec §6)
             topLeft = FadeGroup("TopLeft", new Vector2(0f, 1f));
@@ -230,12 +235,15 @@ namespace Runecrypt.Game
             bossBar.SetActive(false);
         }
 
-        public void ShowBoss(string name)
+        public void ShowBoss(string name, bool announce = true)
         {
             bossName.text = name.ToUpperInvariant();
-            banner.text = name.ToUpperInvariant();
-            if (bannerRoutine != null) StopCoroutine(bannerRoutine);
-            bannerRoutine = StartCoroutine(BannerRoutine());
+            if (announce)
+            {
+                banner.text = name.ToUpperInvariant();
+                if (bannerRoutine != null) StopCoroutine(bannerRoutine);
+                bannerRoutine = StartCoroutine(BannerRoutine());
+            }
             SetBossRatio(1f);
             bossBar.SetActive(true);
         }
@@ -256,21 +264,14 @@ namespace Runecrypt.Game
         }
 
         // Bar HP boss di luar ruang lantai (sang guru di Ruang Terdalam, M5b).
-        public void TrackBoss(MiniBoss b)
+        // announce: kartu nama di tengah; tidak perlu bila cutscene sudah menampilkannya.
+        public void TrackBoss(MiniBoss b, bool announce = true)
         {
             boss = b;
             b.Defeated += _ => HideBoss();
-            ShowBoss(b.Definition.displayName);
+            ShowBoss(b.Definition.displayName, announce);
         }
 
-        // Kartu ruangan tanpa FloorRoom (Ruang Terdalam, M5b).
-        public void ShowRoomCard(RoomKind kind)
-        {
-            var card = RoomCardText.For(kind, 0, null, false);
-            if (card == null) return;
-            roomCard = card.Value;
-            centerQueue.Push(CenterKind.Room);
-        }
 
         void Start()
         {
@@ -330,6 +331,8 @@ namespace Runecrypt.Game
 
         void Update()
         {
+            // Cutscene memakai seluruh layar: tanpa ini bingkai hitamnya memotong hati, slot skill, dan peta.
+            hudGroup.alpha = Mathf.MoveTowards(hudGroup.alpha, Hidden || CutscenePlayer.IsPlaying ? 0f : 1f, Time.unscaledDeltaTime / CutsceneFade);
             if (player == null) player = PlayerController.Instance;
             UpdateHearts();
             if (director != null)

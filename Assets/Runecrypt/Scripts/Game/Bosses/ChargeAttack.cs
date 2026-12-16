@@ -172,6 +172,13 @@ namespace Runecrypt.Game
             t.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
             Vector2 size = sr.sprite != null ? (Vector2)sr.sprite.bounds.size : Vector2.one;
             Vector3 parent = t.parent != null ? t.parent.lossyScale : Vector3.one;
+            if (sr.drawMode == SpriteDrawMode.Tiled) // gambar lajur diulang, tidak ikut meregang
+            {
+                float s = thickness / size.y;
+                sr.size = new Vector2(d.magnitude / s, size.y);
+                t.localScale = new Vector3(s / parent.x, s / parent.y, 1f);
+                return;
+            }
             t.localScale = new Vector3(d.magnitude / size.x / parent.x, thickness / size.y / parent.y, 1f);
         }
     }

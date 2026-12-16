@@ -14,151 +14,397 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.CutsceneDefinition
   id: fusion
   steps:
-  - rid: 3767616599066149163
-  - rid: 3767616599066149164
-  - rid: 3767616599066149165
-  - rid: 3767616599066149166
-  - rid: 3767616599066149167
-  - rid: 3767616599066149168
-  - rid: 3767616599066149169
-  - rid: 3767616599066149170
-  - rid: 3767616599066149171
-  - rid: 3767616599066149172
-  - rid: 3767616599066149173
-  - rid: 3767616599066149174
-  - rid: 3767616599066149175
-  - rid: 3767616599066149176
-  - rid: 3767616599066149177
-  - rid: 3767616599066149178
-  - rid: 3767616599066149179
-  - rid: 3767616599066149180
+  - rid: 3767616599066149413
+  - rid: 3767616599066149414
+  - rid: 3767616599066149415
+  - rid: 3767616599066149416
+  - rid: 3767616599066149417
+  - rid: 3767616599066149418
+  - rid: 3767616599066149419
+  - rid: 3767616599066149420
+  - rid: 3767616599066149421
+  - rid: 3767616599066149422
+  - rid: 3767616599066149423
+  - rid: 3767616599066149424
+  - rid: 3767616599066149425
+  - rid: 3767616599066149426
+  - rid: 3767616599066149427
+  - rid: 3767616599066149428
+  - rid: 3767616599066149429
+  - rid: 3767616599066149430
+  - rid: 3767616599066149431
+  - rid: 3767616599066149432
+  - rid: 3767616599066149433
+  - rid: 3767616599066149434
+  - rid: 3767616599066149435
+  - rid: 3767616599066149436
+  - rid: 3767616599066149437
+  - rid: 3767616599066149438
   shortSteps:
-  - rid: 3767616599066149181
-  - rid: 3767616599066149182
-  - rid: 3767616599066149183
-  - rid: 3767616599066149184
-  - rid: 3767616599066149185
-  - rid: 3767616599066149186
+  - rid: 3767616599066149439
+  - rid: 3767616599066149440
+  - rid: 3767616599066149441
+  - rid: 3767616599066149442
+  - rid: 3767616599066149443
+  - rid: 3767616599066149444
+  - rid: 3767616599066149445
+  - rid: 3767616599066149446
+  - rid: 3767616599066149447
   references:
     version: 2
     RefIds:
-    - rid: 3767616599066149163
+    - rid: 3767616599066149413
       type: {class: LetterboxStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         show: 1
         seconds: 0.4
-    - rid: 3767616599066149164
-      type: {class: CameraPanStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+    - rid: 3767616599066149414
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
-        anchor: guru
-        seconds: 1.5
-    - rid: 3767616599066149165
+        steps:
+        - rid: 3767616599066149448
+        - rid: 3767616599066149449
+        - rid: 3767616599066149450
+    - rid: 3767616599066149415
       type: {class: WaitStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
-        seconds: 2
-    - rid: 3767616599066149166
+        seconds: 0.8
+    - rid: 3767616599066149416
       type: {class: MoveActorStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         actor: pemadam_smoke
-        anchor: guru
-        seconds: 2.5
-    - rid: 3767616599066149167
+        anchor: smoke_near
+        seconds: 1.6
+    - rid: 3767616599066149417
       type: {class: ShowLineStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         speaker: Guru
         text: ...Muridku? Jangan mendekat. Lari!
-        holdSeconds: 3
-    - rid: 3767616599066149168
+        portrait: {fileID: 21300000, guid: ad15cde15bb3fc94f9d2b1238bffb229, type: 3}
+        holdSeconds: 2.4
+    - rid: 3767616599066149418
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        steps:
+        - rid: 3767616599066149451
+        - rid: 3767616599066149452
+        - rid: 3767616599066149453
+    - rid: 3767616599066149419
+      type: {class: SpriteSwapStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: guru_dark
+        sprite: {fileID: 21300000, guid: 9b60fb9890585cc499664503421bfa90, type: 3}
+    - rid: 3767616599066149420
+      type: {class: ActorFadeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: pemadam_smoke
+        alpha: 0
+        seconds: 0.4
+    - rid: 3767616599066149421
+      type: {class: ActorActiveStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: pemadam_smoke
+        active: 0
+    - rid: 3767616599066149422
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        steps:
+        - rid: 3767616599066149454
+        - rid: 3767616599066149455
+    - rid: 3767616599066149423
+      type: {class: WaitStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        seconds: 0.5
+    - rid: 3767616599066149424
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        steps:
+        - rid: 3767616599066149456
+        - rid: 3767616599066149457
+        - rid: 3767616599066149458
+    - rid: 3767616599066149425
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        steps:
+        - rid: 3767616599066149459
+        - rid: 3767616599066149460
+    - rid: 3767616599066149426
+      type: {class: WaitStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        seconds: 0.5
+    - rid: 3767616599066149427
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        steps:
+        - rid: 3767616599066149461
+        - rid: 3767616599066149462
+        - rid: 3767616599066149463
+    - rid: 3767616599066149428
+      type: {class: WaitStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        seconds: 0.4
+    - rid: 3767616599066149429
+      type: {class: ShakeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        trauma: 0.6
+    - rid: 3767616599066149430
+      type: {class: SpriteSwapStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: guru_dark
+        sprite: {fileID: 21300000, guid: be1ac2b193740a24a9b81cf3f3c76d31, type: 3}
+    - rid: 3767616599066149431
+      type: {class: ActorActiveStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: guru_eyes
+        active: 1
+    - rid: 3767616599066149432
+      type: {class: FlashStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        seconds: 0.25
+    - rid: 3767616599066149433
+      type: {class: WaitStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        seconds: 1.1
+    - rid: 3767616599066149434
+      type: {class: InvokeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        key: spawn_guru
+    - rid: 3767616599066149435
+      type: {class: ShakeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        trauma: 0.4
+    - rid: 3767616599066149436
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        steps:
+        - rid: 3767616599066149464
+        - rid: 3767616599066149465
+    - rid: 3767616599066149437
+      type: {class: ShowTitleStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        title: THE FALLEN KEEPER
+        seconds: 2.2
+    - rid: 3767616599066149438
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        steps:
+        - rid: 3767616599066149466
+        - rid: 3767616599066149467
+        - rid: 3767616599066149468
+    - rid: 3767616599066149439
+      type: {class: ActorActiveStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: pemadam_smoke
+        active: 0
+    - rid: 3767616599066149440
+      type: {class: SpriteSwapStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: guru_dark
+        sprite: {fileID: 21300000, guid: be1ac2b193740a24a9b81cf3f3c76d31, type: 3}
+    - rid: 3767616599066149441
+      type: {class: ActorActiveStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: guru_eyes
+        active: 1
+    - rid: 3767616599066149442
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        steps:
+        - rid: 3767616599066149469
+        - rid: 3767616599066149470
+        - rid: 3767616599066149471
+    - rid: 3767616599066149443
+      type: {class: InvokeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        key: spawn_guru
+    - rid: 3767616599066149444
+      type: {class: FlashStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        seconds: 0.25
+    - rid: 3767616599066149445
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: guru
+        intensity: 1.6
+        color: {r: 0.78, g: 0.6, b: 1, a: 1}
+        seconds: 0.3
+    - rid: 3767616599066149446
+      type: {class: ShowTitleStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        title: THE FALLEN KEEPER
+        seconds: 2
+    - rid: 3767616599066149447
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        steps:
+        - rid: 3767616599066149472
+        - rid: 3767616599066149473
+        - rid: 3767616599066149474
+    - rid: 3767616599066149448
+      type: {class: CameraPanStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        anchor: guru
+        seconds: 1.5
+    - rid: 3767616599066149449
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: stage
+        intensity: 0.75
+        color: {r: 0.62, g: 0.6, b: 0.95, a: 1}
+        seconds: 1.5
+    - rid: 3767616599066149450
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: guru
+        intensity: 1.1
+        color: {r: 1, g: 0.72, b: 0.4, a: 1}
+        seconds: 1.5
+    - rid: 3767616599066149451
+      type: {class: MoveActorStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: pemadam_smoke
+        anchor: guru
+        seconds: 1.1
+    - rid: 3767616599066149452
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: guru
+        intensity: 0.15
+        color: {r: 0.78, g: 0.6, b: 1, a: 1}
+        seconds: 1.1
+    - rid: 3767616599066149453
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: stage
+        intensity: 0.5
+        color: {r: 0.62, g: 0.6, b: 0.95, a: 1}
+        seconds: 1.1
+    - rid: 3767616599066149454
+      type: {class: ActorFadeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: remnant_left
+        alpha: 0.9
+        seconds: 0.6
+    - rid: 3767616599066149455
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: remnant_left
+        intensity: 0.9
+        color: {r: 1, g: 0.86, b: 0.68, a: 1}
+        seconds: 0.6
+    - rid: 3767616599066149456
       type: {class: ParticlesStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         prefab: BoneAbsorb
         from: left
         to: guru
-        seconds: 2
-    - rid: 3767616599066149169
+        seconds: 1.8
+    - rid: 3767616599066149457
+      type: {class: ActorFadeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: remnant_left
+        alpha: 0
+        seconds: 1
+    - rid: 3767616599066149458
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: remnant_left
+        intensity: 0
+        color: {r: 1, g: 0.86, b: 0.68, a: 1}
+        seconds: 1.2
+    - rid: 3767616599066149459
+      type: {class: ActorFadeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: remnant_right
+        alpha: 0.9
+        seconds: 0.6
+    - rid: 3767616599066149460
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: remnant_right
+        intensity: 0.9
+        color: {r: 0.55, g: 0.75, b: 1, a: 1}
+        seconds: 0.6
+    - rid: 3767616599066149461
       type: {class: ParticlesStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         prefab: WickAbsorb
         from: right
         to: guru
-        seconds: 2
-    - rid: 3767616599066149170
-      type: {class: ShakeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+        seconds: 1.8
+    - rid: 3767616599066149462
+      type: {class: ActorFadeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
-        trauma: 0.6
-    - rid: 3767616599066149171
-      type: {class: FlashStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+        actor: remnant_right
+        alpha: 0
+        seconds: 1
+    - rid: 3767616599066149463
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
-        seconds: 0.2
-    - rid: 3767616599066149172
-      type: {class: ActorActiveStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
-      data:
-        actor: pemadam_smoke
-        active: 0
-    - rid: 3767616599066149173
-      type: {class: SpriteSwapStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
-      data:
-        actor: guru_dark
-        sprite: {fileID: 21300000, guid: be1ac2b193740a24a9b81cf3f3c76d31, type: 3}
-    - rid: 3767616599066149174
-      type: {class: ActorActiveStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
-      data:
-        actor: guru_eyes
-        active: 1
-    - rid: 3767616599066149175
-      type: {class: WaitStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
-      data:
-        seconds: 1.5
-    - rid: 3767616599066149176
+        light: remnant_right
+        intensity: 0
+        color: {r: 0.55, g: 0.75, b: 1, a: 1}
+        seconds: 1.2
+    - rid: 3767616599066149464
       type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         light: guru
-        intensity: 1.5
-        color: {r: 0.75, g: 0.6, b: 1, a: 1}
-        seconds: 1.5
-    - rid: 3767616599066149177
-      type: {class: InvokeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+        intensity: 1.6
+        color: {r: 0.78, g: 0.6, b: 1, a: 1}
+        seconds: 0.8
+    - rid: 3767616599066149465
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
-        key: spawn_guru
-    - rid: 3767616599066149178
-      type: {class: ShowTitleStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
-      data:
-        title: THE FALLEN KEEPER
-        seconds: 2.5
-    - rid: 3767616599066149179
+        light: stage
+        intensity: 0.7
+        color: {r: 0.78, g: 0.6, b: 1, a: 1}
+        seconds: 0.8
+    - rid: 3767616599066149466
       type: {class: CameraReturnStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         seconds: 0.8
-    - rid: 3767616599066149180
+    - rid: 3767616599066149467
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: stage
+        intensity: 0
+        color: {r: 0.78, g: 0.6, b: 1, a: 1}
+        seconds: 0.8
+    - rid: 3767616599066149468
       type: {class: LetterboxStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         show: 0
-        seconds: 0.4
-    - rid: 3767616599066149181
+        seconds: 0.8
+    - rid: 3767616599066149469
       type: {class: LetterboxStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         show: 1
         seconds: 0.4
-    - rid: 3767616599066149182
-      type: {class: FlashStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+    - rid: 3767616599066149470
+      type: {class: CameraPanStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
-        seconds: 0.2
-    - rid: 3767616599066149183
-      type: {class: ActorActiveStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+        anchor: guru
+        seconds: 0.8
+    - rid: 3767616599066149471
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
-        actor: pemadam_smoke
-        active: 0
-    - rid: 3767616599066149184
-      type: {class: InvokeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+        light: stage
+        intensity: 0.6
+        color: {r: 0.62, g: 0.6, b: 0.95, a: 1}
+        seconds: 0.8
+    - rid: 3767616599066149472
+      type: {class: CameraReturnStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
-        key: spawn_guru
-    - rid: 3767616599066149185
-      type: {class: ShowTitleStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+        seconds: 0.6
+    - rid: 3767616599066149473
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
-        title: THE FALLEN KEEPER
-        seconds: 2
-    - rid: 3767616599066149186
+        light: stage
+        intensity: 0
+        color: {r: 0.78, g: 0.6, b: 1, a: 1}
+        seconds: 0.6
+    - rid: 3767616599066149474
       type: {class: LetterboxStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         show: 0
-        seconds: 0.4
+        seconds: 0.6

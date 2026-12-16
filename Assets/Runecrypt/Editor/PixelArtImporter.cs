@@ -43,6 +43,7 @@ namespace Runecrypt.EditorTools
                 settings.spriteMeshType = UnityEngine.SpriteMeshType.FullRect;
                 settings.spriteBorder = new UnityEngine.Vector4(5f, 0f, 5f, 0f);
             }
+            if (assetPath.EndsWith("dark_lane_0.png")) settings.spriteMeshType = UnityEngine.SpriteMeshType.FullRect; // digambar berulang (Tiled)
             ti.SetTextureSettings(settings);
         }
     }

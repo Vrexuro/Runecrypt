@@ -71,6 +71,24 @@ namespace Runecrypt.Tests
             Assert.AreEqual(BaseColor, afterColor, "warna kembali ke awal");
         }
 
+        // Cutscene penutup menaikkan Global Light; tanpa kilat, komponen ini tidak boleh menariknya kembali.
+        [UnityTest]
+        public IEnumerator RoomFlash_Idle_LeavesGlobalLightAlone()
+        {
+            yield return new EnterPlayMode();
+            var light = MakeFlash();
+            yield return null;
+            light.intensity = 1.1f;
+            light.color = Color.yellow;
+            yield return null;
+            yield return null;
+            float after = light.intensity;
+            Color color = light.color;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1.1f, after, 1e-4f);
+            Assert.AreEqual(Color.yellow, color);
+        }
+
         [UnityTest]
         public IEnumerator RoomFlash_FadesDuringLastSeconds()
         {

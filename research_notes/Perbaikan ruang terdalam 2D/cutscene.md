@@ -124,3 +124,16 @@ Dasar yang terdokumentasi: kontras 4.5:1/3:1/7:1, kilatan maks sekitar 3 per det
 ### Gaps
 - Tidak ada panduan spesifik proyektor/ruang terang untuk game; yang ada hanya prinsip kontras dan glare.
 - Hyper Light Drifter, Katana Zero, Octopath, Signalis, Darkest Dungeon, Salt and Sanctuary, Moonlighter, CrossCode, Eastward, Death's Gambit, Children of Morta: tidak ada bukti spesifik yang ditemukan untuk pertanyaan ini.
+
+## 7. Studi visual 40 tangkapan layar (16 Des 2026)
+
+Dilihat langsung: Hollow Knight, Hyper Light Drifter, Blasphemous, Enter the Gungeon, Undertale, Deltarune, Celeste, Sea of Stars, Octopath Traveler, Shovel Knight, Final Fantasy VI, Zelda: A Link to the Past, Castlevania: Symphony of the Night, Signalis, Axiom Verge, OneShot, EarthBound. Gambarnya tidak disimpan di repo (hak cipta).
+
+| Pola yang berulang | Dipakai di Runecrypt |
+|---|---|
+| Tidak ada HUD selama cutscene | HUD memudar 0,25 detik, kembali bersama kontrol |
+| Subjek selalu lebih terang dari latar, berdiri di kolam atau berkas cahaya | Lampu panggung di titik sang guru |
+| Siluet gelap hanya dipakai di atas lantai yang lebih terang | Sosok baru muncul sebagai siluet, lalu tubuhnya dinyalakan |
+| Kotak dialog berbingkai, nama menempel, sering dengan potret | Kotak 360 px, tab nama, potret 40 px |
+| Letterbox tipis, tidak memotong teks | Bar 30 px; petunjuk lewati berada di dalam bar |
+| Sosok diperlihatkan dulu sebelum berubah jadi efek | Arwah dua mini boss tampil dulu, lalu terurai mengalir |

@@ -14,7 +14,7 @@ namespace Runecrypt.Game
     {
         public const float HoldToSkip = 1f, SkipGuard = 0.5f;
         const int Order = 25; // di atas HUD (10), di bawah jeda (30) dan layar akhir (40)
-        const float BarHeight = 30f;
+        const float BarHeight = 30f, PortraitSize = 40f;
 
         public static bool IsPlaying { get; private set; }
         static readonly HashSet<string> watched = new HashSet<string>();
@@ -24,8 +24,13 @@ namespace Runecrypt.Game
 
         public static void ResetStatics()
         {
-            IsPlaying = false;
+            StopStatics();
             watched.Clear();
+        }
+
+        internal static void StopStatics()
+        {
+            IsPlaying = false;
             SkipHeldOverride = null;
         }
 
@@ -33,8 +38,8 @@ namespace Runecrypt.Game
         internal bool LetterboxShown => letterbox > 0f;
         internal bool Skipped { get; private set; }
 
-        RectTransform top, bottom, lineBox, skipRoot;
-        Image flash, fade, skipFill;
+        RectTransform top, bottom, lineBox, nameTab, skipRoot;
+        Image flash, fade, skipFill, portrait;
         Text lineText, speakerText, titleText;
         float letterbox;
 
@@ -62,12 +67,23 @@ namespace Runecrypt.Game
             set { if (fade != null) fade.color = new Color(0f, 0f, 0f, Mathf.Clamp01(value)); }
         }
 
-        internal void ShowLine(string speaker, string text)
+        internal void ShowLine(string speaker, string text, Sprite face = null)
         {
             lineBox.gameObject.SetActive(true);
             speakerText.text = speaker ?? "";
+            nameTab.gameObject.SetActive(!string.IsNullOrEmpty(speaker));
+            portrait.transform.parent.gameObject.SetActive(face != null);
+            portrait.sprite = face;
+            float left = face != null ? PortraitSize + 14f : 10f; // teks mulai di kanan potret
+            lineText.rectTransform.offsetMin = new Vector2(left, 3f);
+            lineText.rectTransform.offsetMax = new Vector2(-8f, -7f);
             lineText.text = text;
         }
+
+        internal RectTransform LineBox => lineBox;
+        internal RectTransform NameTab => nameTab;
+        internal RectTransform SkipRoot => skipRoot;
+        internal Sprite Portrait => lineBox.gameObject.activeSelf && portrait.isActiveAndEnabled ? portrait.sprite : null;
 
         internal void HideLine() { if (lineBox != null) lineBox.gameObject.SetActive(false); }
 
@@ -176,23 +192,51 @@ namespace Runecrypt.Game
             top = Bar("Top", ui.transform, 1f);
             bottom = Bar("Bottom", ui.transform, 0f);
 
-            lineBox = MenuKit.Box("Line", ui.transform, new Vector2(0f, -100f), new Vector2(300f, 40f), MenuKit.Dim);
-            speakerText = MenuKit.Label(lineBox, new Vector2(-140f, 12f), new Vector2(120f, 10f), PixelFonts.Lilin, MenuKit.Gold, TextAnchor.MiddleLeft);
-            lineText = MenuKit.Label(lineBox, new Vector2(0f, -4f), new Vector2(284f, 24f), PixelFonts.Lilin, MenuKit.Bone, TextAnchor.UpperLeft);
+            // Kotak dialog berbingkai di atas bar bawah; nama menempel di tepi atasnya, potret di dalam sebelah kiri.
+            lineBox = Pin(Framed("Line", ui.transform, new Vector2(360f, PortraitSize + 14f)), new Vector2(0.5f, 0f), new Vector2(0f, BarHeight + 4f));
+            var face = Pin(Framed("Portrait", lineBox, new Vector2(PortraitSize + 2f, PortraitSize + 2f)), new Vector2(0f, 0.5f), new Vector2(3f, 0f));
+            portrait = MenuKit.Box("Face", face, Vector2.zero, new Vector2(PortraitSize, PortraitSize), Color.white).GetComponent<Image>();
+            nameTab = Pin(Framed("Name", lineBox, new Vector2(44f, 13f)), new Vector2(0f, 1f), new Vector2(PortraitSize + 10f, 6f));
+            speakerText = MenuKit.Label(nameTab, Vector2.zero, new Vector2(40f, 10f), PixelFonts.Lilin, MenuKit.Gold, TextAnchor.MiddleCenter);
+            lineText = MenuKit.Label(lineBox, Vector2.zero, Vector2.zero, PixelFonts.Lilin, MenuKit.Bone, TextAnchor.MiddleLeft, 2); // 2x: terbaca dari jarak booth
+            lineText.rectTransform.anchorMin = Vector2.zero;
+            lineText.rectTransform.anchorMax = Vector2.one;
             lineText.horizontalOverflow = HorizontalWrapMode.Wrap;
             HideLine();
 
-            titleText = MenuKit.Label(ui.transform, new Vector2(0f, 60f), new Vector2(400f, 24f), PixelFonts.Batu, MenuKit.Red, TextAnchor.MiddleCenter, 2);
+            titleText = MenuKit.Label(ui.transform, new Vector2(0f, 60f), new Vector2(400f, 24f), PixelFonts.Batu, MenuKit.Gold, TextAnchor.MiddleCenter, 2);
             ShowTitle(null);
 
-            skipRoot = MenuKit.Box("Skip", ui.transform, new Vector2(200f, -118f), new Vector2(64f, 14f), Color.clear);
-            skipFill = MenuKit.Box("Fill", skipRoot, new Vector2(-26f, 0f), new Vector2(8f, 8f), MenuKit.Gold).GetComponent<Image>();
+            // Di dalam bar bawah, menempel ke kanan: lebarnya mengikuti teks supaya tidak terpotong tepi layar.
+            skipRoot = Pin(MenuKit.Box("Skip", ui.transform, Vector2.zero, Vector2.zero, Color.clear), new Vector2(1f, 0f), new Vector2(-10f, 8f));
+            var hint = MenuKit.Label(skipRoot, Vector2.zero, Vector2.zero, PixelFonts.Lilin, MenuKit.Muted, TextAnchor.MiddleRight);
+            hint.text = "HOLD TO SKIP";
+            skipRoot.sizeDelta = new Vector2(hint.preferredWidth + 14f, 14f);
+            hint.rectTransform.sizeDelta = skipRoot.sizeDelta;
+            skipFill = Pin(MenuKit.Box("Fill", skipRoot, Vector2.zero, new Vector2(8f, 8f), MenuKit.Gold), new Vector2(0f, 0.5f), Vector2.zero).GetComponent<Image>();
             skipFill.type = Image.Type.Filled;
             skipFill.fillMethod = Image.FillMethod.Radial360;
             skipFill.sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f));
-            MenuKit.Label(skipRoot, new Vector2(8f, 0f), new Vector2(56f, 10f), PixelFonts.Lilin, MenuKit.Muted, TextAnchor.MiddleLeft).text = "HOLD TO SKIP";
             skipRoot.gameObject.SetActive(false);
             Letterbox = 0f;
+        }
+
+        // Panel gelap bergaris tepi 1 px.
+        static RectTransform Framed(string name, Transform parent, Vector2 size)
+        {
+            var edge = MenuKit.Box(name, parent, Vector2.zero, size, MenuKit.Edge);
+            var fill = MenuKit.Box("Fill", edge, Vector2.zero, Vector2.zero, MenuKit.Panel, true);
+            fill.offsetMin = Vector2.one;
+            fill.offsetMax = -Vector2.one;
+            return edge;
+        }
+
+        // Jangkar dan pivot di titik yang sama, jadi letaknya tetap di semua rasio layar.
+        static RectTransform Pin(RectTransform rt, Vector2 corner, Vector2 at)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = corner;
+            rt.anchoredPosition = at;
+            return rt;
         }
 
         static RectTransform Bar(string name, Transform parent, float y)

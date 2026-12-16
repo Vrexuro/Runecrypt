@@ -231,6 +231,96 @@ namespace Runecrypt.Tests
         }
 
         // Review Focus 2.
+        // Semua langkah di dalamnya maju bersama, dan skip menyelesaikan semuanya.
+        [Test]
+        public void Parallel_RunsTogether_AndCompletesAll()
+        {
+            var ctx = new CutsceneContext();
+            var play = new ParallelStep(new RecordStep("A", 0.01f), new RecordStep("B", 0.01f)).Play(ctx);
+            play.MoveNext();
+            CollectionAssert.AreEqual(new[] { "play:A", "play:B" }, RecordStep.Log.GetRange(0, 2));
+            RecordStep.Log.Clear();
+            new ParallelStep(new RecordStep("A"), new RecordStep("B")).Complete(ctx);
+            CollectionAssert.AreEqual(new[] { "complete:A", "complete:B" }, RecordStep.Log);
+        }
+
+        static Rect Screen(RectTransform rt)
+        {
+            var c = new Vector3[4];
+            rt.GetWorldCorners(c);
+            return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y);
+        }
+
+        // Keluhan user: kotak dialog dan tulisan skip terpotong bingkai, nama pembicara di luar kotak.
+        [UnityTest]
+        public IEnumerator LineBox_StaysInsideTheFrame()
+        {
+            yield return new EnterPlayMode();
+            var p = Player();
+            var face = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), Vector2.one * 0.5f);
+            p.Letterbox = 1f;
+            p.StartCoroutine(p.Run(Def("box", new LetterboxStep { seconds = 0f }, new RecordStep("A", 9f)), new CutsceneContext()));
+            p.ShowLine("Guru", "Halo", face);
+            yield return Realtime(0.7f); // lewat jeda pengaman: tulisan skip sudah tampil
+            Canvas.ForceUpdateCanvases();
+            Rect box = Screen(p.LineBox), tab = Screen(p.NameTab), skip = Screen(p.SkipRoot);
+            var bar = Screen((RectTransform)p.LineBox.parent.Find("Bottom"));
+            var canvas = Screen((RectTransform)p.LineBox.parent);
+            bool skipShown = p.SkipRoot.gameObject.activeSelf;
+            bool hasFace = p.Portrait == face;
+            p.ShowLine("", "Halo");
+            bool noFace = p.Portrait == null && !p.NameTab.gameObject.activeSelf;
+            yield return new ExitPlayMode();
+            Assert.GreaterOrEqual(box.yMin, bar.yMax, "kotak di atas bar bawah");
+            Assert.IsTrue(tab.Overlaps(box) && tab.xMin > box.xMin && tab.xMax < box.xMax, "nama menempel di kotak");
+            Assert.IsTrue(skipShown);
+            Assert.IsTrue(skip.xMax <= canvas.xMax && skip.yMin >= bar.yMin && skip.yMax <= bar.yMax, "skip di dalam bar bawah");
+            Assert.IsTrue(hasFace);
+            Assert.IsTrue(noFace, "tanpa pembicara dan potret");
+        }
+
+        // Keluhan user: benda melingkar yang melayang kaku. Potongan harus berangkat satu per satu dan sampai di tujuan.
+        [UnityTest]
+        public IEnumerator Particles_FlowOneByOne()
+        {
+            yield return new EnterPlayMode();
+            var prefab = new GameObject("Fx");
+            for (int i = 0; i < 4; i++) new GameObject("P" + i).transform.SetParent(prefab.transform, false);
+            var ctx = new CutsceneContext();
+            ctx.Prefabs["fx"] = prefab;
+            foreach (var (k, x) in new[] { ("a", 0f), ("b", 10f) })
+            {
+                ctx.Anchors[k] = new GameObject(k).transform;
+                ctx.Anchors[k].position = new Vector3(x, 0f);
+            }
+            var play = new ParticlesStep { prefab = "fx", from = "a", to = "b", seconds = 0.6f }.Play(ctx);
+            float spread = 0f, reach = 0f;
+            float end = Time.realtimeSinceStartup + 5f;
+            while (play.MoveNext() && Time.realtimeSinceStartup < end)
+            {
+                var live = GameObject.Find("Fx(Clone)").transform;
+                spread = Mathf.Max(spread, live.GetChild(0).position.x - live.GetChild(3).position.x);
+                reach = Mathf.Max(reach, live.GetChild(0).position.x);
+                yield return null;
+            }
+            yield return null;
+            bool gone = GameObject.Find("Fx(Clone)") == null;
+            yield return new ExitPlayMode();
+            Assert.Greater(spread, 2f, "tidak bergerak sebagai satu gugus kaku");
+            Assert.Greater(reach, 9f, "sampai di tujuan");
+            Assert.IsTrue(gone);
+        }
+
+        [Test]
+        public void PlayAgain_KeepsWatched_TitleClearsIt()
+        {
+            CutscenePlayer.MarkWatched("x");
+            SceneFlow.ResetRun();
+            Assert.IsTrue(CutscenePlayer.Watched("x"), "main lagi: versi pendek");
+            SceneFlow.ResetState();
+            Assert.IsFalse(CutscenePlayer.Watched("x"), "kembali ke judul: versi penuh");
+        }
+
         [Test]
         public void ResetStatics_ClearsWatched()
         {

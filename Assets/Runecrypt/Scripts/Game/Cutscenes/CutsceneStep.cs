@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -29,6 +30,25 @@ namespace Runecrypt.Game
         public float seconds = 1f;
         public override IEnumerator Play(CutsceneContext c) => Tween(seconds, _ => { });
         public override void Complete(CutsceneContext c) { }
+    }
+
+    // Beberapa langkah berjalan bersamaan (kamera bergerak sambil lampu naik); selesai saat yang terlama selesai.
+    [Serializable] public class ParallelStep : CutsceneStep
+    {
+        [SerializeReference] public List<CutsceneStep> steps = new List<CutsceneStep>();
+        public ParallelStep() { }
+        public ParallelStep(params CutsceneStep[] together) { steps.AddRange(together); }
+        public override IEnumerator Play(CutsceneContext c)
+        {
+            var running = steps.ConvertAll(s => s.Play(c));
+            while (true)
+            {
+                running.RemoveAll(r => !r.MoveNext());
+                if (running.Count == 0) yield break;
+                yield return null;
+            }
+        }
+        public override void Complete(CutsceneContext c) { foreach (var s in steps) s.Complete(c); }
     }
 
     [Serializable] public class LetterboxStep : CutsceneStep
@@ -130,7 +150,30 @@ namespace Runecrypt.Game
         {
             if (!c.Actors.TryGetValue(actor, out var go) || go == null) return;
             var sr = go.GetComponentInChildren<SpriteRenderer>();
-            if (sr != null && sprite != null) sr.sprite = sprite;
+            if (sr == null || sprite == null) return;
+            if (sr.TryGetComponent<SpriteFlipbook>(out var book)) book.enabled = false; // kalau tidak, frame lamanya menimpa lagi
+            sr.sprite = sprite;
+        }
+    }
+
+    // Aktor muncul perlahan atau larut.
+    [Serializable] public class ActorFadeStep : CutsceneStep
+    {
+        public string actor;
+        public float alpha = 1f;
+        public float seconds = 0.5f;
+        public override IEnumerator Play(CutsceneContext c)
+        {
+            float from = c.Actors.TryGetValue(actor, out var go) && go != null && go.TryGetComponent<SpriteRenderer>(out var sr) ? sr.color.a : alpha;
+            return Tween(seconds, k => Set(c, Mathf.Lerp(from, alpha, k)));
+        }
+        public override void Complete(CutsceneContext c) => Set(c, alpha);
+        void Set(CutsceneContext c, float a)
+        {
+            if (!c.Actors.TryGetValue(actor, out var go) || go == null || !go.TryGetComponent<SpriteRenderer>(out var sr)) return;
+            var color = sr.color;
+            color.a = a;
+            sr.color = color;
         }
     }
 
@@ -172,7 +215,8 @@ namespace Runecrypt.Game
         }
     }
 
-    // Efek dari satu titik ke titik lain (serap atau pancar); dihapus di akhir langkah.
+    // Aliran potongan dari satu titik ke titik lain: berangkat satu per satu, melengkung, lalu mengecil masuk ke tujuan.
+    // Tanpa tujuan: semua memancar keluar dari titik asal. Dihapus di akhir langkah.
     [Serializable] public class ParticlesStep : CutsceneStep
     {
         public string prefab, from, to;
@@ -183,13 +227,33 @@ namespace Runecrypt.Game
             if (!c.Prefabs.TryGetValue(prefab, out var p) || p == null) yield break;
             Vector3 a = c.Point(from), b = string.IsNullOrEmpty(to) ? a : c.Point(to);
             live = UnityEngine.Object.Instantiate(p, a, Quaternion.identity);
+            int n = live.transform.childCount;
+            var offsets = new Vector3[n];
+            for (int i = 0; i < n; i++) offsets[i] = live.transform.GetChild(i).localPosition;
             for (float t = 0f; t < seconds && live != null; t += Time.unscaledDeltaTime)
             {
-                live.transform.position = Vector3.Lerp(a, b, t / seconds);
+                for (int i = 0; i < n; i++)
+                {
+                    var part = live.transform.GetChild(i);
+                    if (a == b) // pancaran: tiap gumpalan punya kecepatan sendiri, terangkat, lalu menipis
+                    {
+                        float u = t / seconds, reach = 1f + (1f + i * 7 % 5) * u;
+                        part.localPosition = offsets[i] * reach + Vector3.up * u * u * 1.5f;
+                        part.localScale = Vector3.one * Mathf.Lerp(1.6f, 0f, u * u);
+                        continue;
+                    }
+                    float k = Mathf.Clamp01((t / seconds - Spread * i / n) / (1f - Spread));
+                    Vector3 path = Vector3.Lerp(a + offsets[i], b, k * k);
+                    Vector3 side = Vector3.Cross((b - a).normalized, Vector3.forward) * (i % 2 == 0 ? Arc : -Arc);
+                    part.position = path + side * Mathf.Sin(k * Mathf.PI);
+                    part.Rotate(0f, 0f, Spin * Time.unscaledDeltaTime);
+                    part.localScale = Vector3.one * (k < 1f ? 1f - 0.5f * k : 0f);
+                }
                 yield return null;
             }
             Complete(c);
         }
+        const float Spread = 0.5f, Arc = 0.9f, Spin = 200f; // bagian waktu untuk jeda berangkat; lengkung (petak); putaran (derajat/dtk)
         public override void Complete(CutsceneContext c)
         {
             if (live != null) UnityEngine.Object.Destroy(live);
@@ -203,6 +267,7 @@ namespace Runecrypt.Game
         public const float CharsPerSecond = 35f;
         public string speaker;
         [TextArea] public string text;
+        public Sprite portrait;
         public float holdSeconds = 2f;
         public override IEnumerator Play(CutsceneContext c)
         {
@@ -212,7 +277,7 @@ namespace Runecrypt.Game
             {
                 if (c.Player.TapThisFrame) shown = text.Length;
                 else shown += Time.unscaledDeltaTime * CharsPerSecond;
-                c.Player.ShowLine(speaker, text.Substring(0, Mathf.Min(text.Length, (int)shown)));
+                c.Player.ShowLine(speaker, text.Substring(0, Mathf.Min(text.Length, (int)shown)), portrait);
                 yield return null;
             }
             for (float t = 0f; t < holdSeconds && !c.Player.TapThisFrame; t += Time.unscaledDeltaTime) yield return null;

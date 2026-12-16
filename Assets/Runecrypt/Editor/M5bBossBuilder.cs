@@ -44,7 +44,13 @@ namespace Runecrypt.EditorTools
             var pixel = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Runecrypt/Art/UI/hud_pixel.png");
             var charge = go.AddComponent<ChargeAttack>();
             SetValues(charge, ("telegraph", 0.8f), ("cooldown", 2.5f), ("damage", 1f), ("maxRoll", 1.5f), ("daze", 1f), ("rollMultiplier", 4f));
-            Set(charge, "telegraphLine", LanePart(go, "ChargeTelegraph", pixel, new Color(0.75f, 0.45f, 1f, 0.35f), TelegraphOrder));
+            // Lajur seruduk: jejak cakar asap merambat dari tubuh, tepinya tampil penuh sejak awal (pola Ossuarium).
+            var lane = LanePart(go, "ChargeTelegraph", S("dark_lane_0"), new Color(1f, 1f, 1f, 0.85f), TelegraphOrder);
+            lane.drawMode = SpriteDrawMode.Tiled;
+            Set(charge, "telegraphLine", lane);
+            var edge = new Color(0.72f, 0.52f, 1f, 0.9f);
+            SetArray(charge, "laneEdges", new Object[] { LanePart(go, "LaneEdgeL", pixel, edge, TelegraphOrder),
+                LanePart(go, "LaneEdgeR", pixel, edge, TelegraphOrder), LanePart(go, "LaneEdgeEnd", pixel, edge, TelegraphOrder) });
             Set(charge, "shakeVisual", go.transform.Find("Eyes"));
             Set(charge, "impactProfile", AssetDatabase.LoadAssetAtPath<FeedbackProfile>(DataDir + "Feedback/OssuariumImpact.asset"));
 

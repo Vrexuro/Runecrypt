@@ -104,6 +104,9 @@ DEST = {
     "guru_free": ART / "Bosses",
     "guru_dark": ART / "Bosses",
     "guru_death": ART / "Bosses",
+    "guru_spent": ART / "Bosses",
+    "guru_portrait": ART / "UI",
+    "dark_lane": ART / "Bosses",
 }
 
 

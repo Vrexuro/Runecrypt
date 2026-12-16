@@ -276,25 +276,58 @@ namespace Runecrypt.Tests
                     Template<SealedGate>("GateTemplate"), AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/Furnace.prefab").GetComponent<Furnace>());
                 GameObject P(string n) => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/" + n + ".prefab");
                 f.ConfigureArt(P("GuruDark"), P("PemadamSmoke"), P("GuruFree"),
-                    new[] { P("Fx/BoneAbsorb"), P("Fx/WickAbsorb"), P("Fx/DarkBurst"), P("Fx/EmberHandover") });
+                    new[] { P("Fx/BoneAbsorb"), P("Fx/WickAbsorb"), P("Fx/DarkBurst"), P("Fx/EmberHandover") },
+                    new[] { P("RemnantOssuarium"), P("RemnantPemungut") });
             });
             yield return null;
             yield return BeatPemadam(d);
             Gate().Interact(PlayerController.Instance);
             yield return Until(() => f.Guru != null && f.Guru.gameObject.activeSelf && !f.Guru.InIntro, 35f); // penyatuan ±21 dtk
             bool guruUp = f.Guru != null && f.Guru.gameObject.activeSelf;
-            if (guruUp) Kill(f.Guru.Enemy);
+            Vector2 fell = Vector2.zero;
+            if (guruUp)
+            {
+                f.Guru.transform.position += new Vector3(-4f, -3f); // kalah jauh dari tempat ia muncul
+                fell = f.Guru.transform.position;
+                Kill(f.Guru.Enemy);
+            }
             yield return Until(() => RunSession.Current.IsOver, 45f);
             bool won = RunSession.Current.IsOver && RunSession.Current.Result.won;
             bool lit = f.LastFurnace != null && f.LastFurnace.Lit;
             float light = global.intensity;
             bool free = f.Context != null && f.Context.Actors.TryGetValue("guru_free", out var g) && g != null && g.activeSelf;
+            Vector2 freeAt = free ? (Vector2)f.Context.Actors["guru_free"].transform.position : Vector2.zero;
             yield return new ExitPlayMode();
             Assert.IsTrue(guruUp, "guru aktif setelah penyatuan");
             Assert.IsTrue(won, "VICTORY");
             Assert.IsTrue(lit, "tungku terakhir menyala");
             Assert.Greater(light, 0.3f, "cahaya global naik");
             Assert.IsTrue(free, "sang guru bebas berlutut");
+            Assert.Less(Vector2.Distance(fell, freeAt), 0.6f, "sang guru bebas di tempat ia kalah");
+        }
+
+        // Foto user 7 dan 8: pemain berdiri di atas sang guru. Posisinya di samping, tetap di dalam ruangan.
+        [TestCase(15f, 10f, 14f, 10f)]
+        [TestCase(2f, 10f, 5f, 10f)]
+        [TestCase(28f, 3f, 25f, 3f)]
+        public void BesideGuru_NeverOverlaps_AndStaysInside(float gx, float gy, float px, float py)
+        {
+            var room = new Rect(0f, 0f, 30f, 17f);
+            var at = FinaleDirector.BesideGuru(new Vector2(gx, gy), new Vector2(px, py), room);
+            Assert.GreaterOrEqual(Mathf.Abs(at.x - gx), 2.5f);
+            Assert.IsTrue(at.x > 1.4f && at.x < 28.6f && at.y >= 2f, at.ToString());
+        }
+
+        // Kotak ungu polos diganti gambar lajur yang diulang, dengan tepi seperti Ossuarium.
+        [Test]
+        public void GuruCharge_UsesDrawnLane()
+        {
+            var charge = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/SangGuru.prefab").GetComponent<ChargeAttack>();
+            var so = new SerializedObject(charge);
+            var lane = (SpriteRenderer)so.FindProperty("telegraphLine").objectReferenceValue;
+            Assert.AreEqual("dark_lane_0", lane.sprite.name);
+            Assert.AreEqual(SpriteDrawMode.Tiled, lane.drawMode);
+            Assert.AreEqual(3, so.FindProperty("laneEdges").arraySize);
         }
 
         [Test]

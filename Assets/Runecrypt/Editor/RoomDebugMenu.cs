@@ -50,6 +50,10 @@ namespace Runecrypt.EditorTools
             if (f != null) f.StartCoroutine(f.EnterDeepest());
         }
 
+        // Run baru di sesi yang sama: cutscene yang sudah ditonton memakai versi pendeknya.
+        [MenuItem(Root + "Mulai Ulang Lantai")]
+        static void Restart() => SceneFlow.LoadFloor();
+
         [MenuItem(Root + "Ke Ruang Harta")]
         static void GoToTreasure()
         {
@@ -85,7 +89,8 @@ namespace Runecrypt.EditorTools
         [MenuItem(Root + "Ke Ruang Musuh Terdekat", true), MenuItem(Root + "Kalahkan Musuh Hidup", true),
          MenuItem(Root + "Ke Ruang Mini Boss 5", true), MenuItem(Root + "Ke Ruang Mini Boss 10", true),
          MenuItem(Root + "Ke Ruang Boss", true), MenuItem(Root + "Ke Ruang Terdalam", true),
-         MenuItem(Root + "Buka Peti", true), MenuItem(Root + "Ke Ruang Harta", true)]
+         MenuItem(Root + "Buka Peti", true), MenuItem(Root + "Ke Ruang Harta", true),
+         MenuItem(Root + "Mulai Ulang Lantai", true)]
         static bool CanUse() => Application.isPlaying && Object.FindFirstObjectByType<FloorDirector>() != null;
     }
 }
