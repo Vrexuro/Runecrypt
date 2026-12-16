@@ -45,10 +45,13 @@ namespace Runecrypt.Game
         [SerializeField] List<MiniBoss> miniBosses = new List<MiniBoss>();
         [Tooltip("Peti berisiko setelah mini boss (spec 2026-12-16). Kosong = tanpa peti.")]
         [SerializeField] BossChest miniChestPrefab;
+        [Tooltip("Peti aman di ruang harta. Kosong = relic dan skill langsung tergeletak.")]
+        [SerializeField] TreasureChest treasureChestPrefab;
         [Tooltip("Kosong = seed acak tiap run. Isi kode seperti K7Q2-9XMA untuk mengulang run yang sama (debug).")]
         [SerializeField] string debugSeed = "";
 
         static readonly Vector2Int[] TreasureTiles = { new Vector2Int(12, 8), new Vector2Int(17, 8) };
+        static readonly Vector2Int TreasureChestTile = new Vector2Int(14, 10); // +0,5 petak = tengah ruangan, di belakang hadiah
 
         readonly Dictionary<FloorRoom, RoomInstance> instances = new Dictionary<FloorRoom, RoomInstance>();
         readonly Dictionary<FloorRoom, string> layoutNames = new Dictionary<FloorRoom, string>();
@@ -119,6 +122,7 @@ namespace Runecrypt.Game
 
         internal void ConfigureMiniBosses(List<MiniBoss> list) => miniBosses = list;
         internal void ConfigureMiniChest(BossChest prefab) => miniChestPrefab = prefab;
+        internal void ConfigureTreasureChest(TreasureChest prefab) => treasureChestPrefab = prefab;
         internal void ConfigureFinalBoss(MiniBoss boss) => finalBoss = boss;
 
         void Awake()
@@ -288,7 +292,7 @@ namespace Runecrypt.Game
                 BeginCombat(target);
             else
                 RefreshGates();
-            if (target.Kind == RoomKind.Treasure && firstVisit) SpawnTreasure(inst);
+            if (target.Kind == RoomKind.Treasure && firstVisit) PlaceTreasure(inst);
             RoomEntered?.Invoke(target);
         }
 
@@ -475,6 +479,15 @@ namespace Runecrypt.Game
             FloorDone = true;
             session.Finish(true);
             FloorCompleted?.Invoke();
+        }
+
+        // Hadiah baru diundi dan muncul setelah petinya dibuka.
+        void PlaceTreasure(RoomInstance inst)
+        {
+            if (treasureChestPrefab == null) { SpawnTreasure(inst); return; }
+            var chest = Instantiate(treasureChestPrefab, inst.CellCenter(TreasureChestTile) + new Vector2(0.5f, 0f), Quaternion.identity, inst.transform);
+            chest.gameObject.SetActive(true);
+            chest.Opened += () => SpawnTreasure(inst);
         }
 
         void SpawnTreasure(RoomInstance inst)

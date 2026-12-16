@@ -41,15 +41,7 @@ namespace Runecrypt.EditorTools
         static void BuildChestAndCurse()
         {
             var curse = BuildCurse();
-            var go = new GameObject("BossChest") { layer = LayerMask.NameToLayer("Props") };
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = S("boss_chest_0");
-            sr.sortingOrder = -1; // di bawah pemain, sama dengan badan tungku
-            Part(go, "Shadow", "boss_chest_shadow_0", new Vector2(0.05f, -0.8f), -2).color = new Color(1f, 1f, 1f, 0.55f);
-            var box = go.AddComponent<BoxCollider2D>();
-            box.size = new Vector2(1.5f, 1.35f);
-            box.offset = new Vector2(0f, -0.175f);
-            Glow(go, new Color(1f, 0.8f, 0.4f), 0.6f, 2f);
+            var go = ChestBody("BossChest", 0.6f, 2f);
             var chest = go.AddComponent<BossChest>();
             var so = new SerializedObject(chest);
             so.FindProperty("closedSprite").objectReferenceValue = S("boss_chest_0");
@@ -59,6 +51,27 @@ namespace Runecrypt.EditorTools
             so.FindProperty("curse").objectReferenceValue = curse;
             so.ApplyModifiedPropertiesWithoutUndo();
             Save(go, "BossChest");
+
+            // Peti ruang harta: gambar sama, cahaya lebih terang karena selalu aman (spec 2026-12-16 §4).
+            var safe = ChestBody("TreasureChest", 1f, 3f);
+            var tso = new SerializedObject(safe.AddComponent<TreasureChest>());
+            tso.FindProperty("openSprite").objectReferenceValue = S("boss_chest_1");
+            tso.ApplyModifiedPropertiesWithoutUndo();
+            Save(safe, "TreasureChest");
+        }
+
+        static GameObject ChestBody(string name, float glow, float radius)
+        {
+            var go = new GameObject(name) { layer = LayerMask.NameToLayer("Props") };
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = S("boss_chest_0");
+            sr.sortingOrder = -1; // di bawah pemain, sama dengan badan tungku
+            Part(go, "Shadow", "boss_chest_shadow_0", new Vector2(0.05f, -0.8f), -2).color = new Color(1f, 1f, 1f, 0.55f);
+            var box = go.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(1.5f, 1.35f);
+            box.offset = new Vector2(0f, -0.175f);
+            Glow(go, new Color(1f, 0.8f, 0.4f), glow, radius);
+            return go;
         }
 
         // Gerbang Segel 32x32 (2x2 petak): rune api berdenyut dan Light2D jingga (spec §6).

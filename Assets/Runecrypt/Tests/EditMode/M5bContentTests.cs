@@ -48,10 +48,16 @@ namespace Runecrypt.Tests
         static int PlayerOrder() => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/Player.prefab")
             .GetComponentsInChildren<SpriteRenderer>(true).First(r => r.sprite != null && r.sprite.name.StartsWith("mage")).sortingOrder;
 
-        [Test]
-        public void BossChest_IsSolid_AndGrounded()
+        [TestCase("BossChest")]
+        [TestCase("TreasureChest")]
+        public void Chest_IsSolid_AndGrounded(string prefab)
         {
-            var chest = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/BossChest.prefab");
+            var chest = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/" + prefab + ".prefab");
+            Assert.IsNotNull(chest);
+            Assert.AreEqual(LayerMask.NameToLayer("Props"), chest.layer);
+            var fields = new SerializedObject(chest.GetComponent<Interactable>());
+            Assert.IsNotNull(fields.FindProperty("openProfile").objectReferenceValue, "bunyi buka");
+            Assert.IsNotNull(fields.FindProperty("openSprite").objectReferenceValue);
             var body = chest.GetComponent<SpriteRenderer>();
             var box = chest.GetComponent<BoxCollider2D>();
             Assert.Greater(body.sprite.bounds.size.x, 1.5f, "lebih besar dari Mimik dan pemain");

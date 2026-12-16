@@ -50,10 +50,17 @@ namespace Runecrypt.EditorTools
             if (f != null) f.StartCoroutine(f.EnterDeepest());
         }
 
-        [MenuItem(Root + "Buka Peti Boss")]
-        static void OpenBossChest()
+        [MenuItem(Root + "Ke Ruang Harta")]
+        static void GoToTreasure()
         {
-            var c = Object.FindFirstObjectByType<BossChest>();
+            var d = Object.FindFirstObjectByType<FloorDirector>();
+            d.EnterRoom(d.Layout.Rooms.First(r => r.Kind == RoomKind.Treasure), DoorSide.Up);
+        }
+
+        [MenuItem(Root + "Buka Peti")]
+        static void OpenChest()
+        {
+            var c = Interactable.All.FirstOrDefault(i => (i is BossChest || i is TreasureChest) && i.CanInteract);
             if (c != null) c.Interact(PlayerController.Instance);
         }
 
@@ -78,7 +85,7 @@ namespace Runecrypt.EditorTools
         [MenuItem(Root + "Ke Ruang Musuh Terdekat", true), MenuItem(Root + "Kalahkan Musuh Hidup", true),
          MenuItem(Root + "Ke Ruang Mini Boss 5", true), MenuItem(Root + "Ke Ruang Mini Boss 10", true),
          MenuItem(Root + "Ke Ruang Boss", true), MenuItem(Root + "Ke Ruang Terdalam", true),
-         MenuItem(Root + "Buka Peti Boss", true)]
+         MenuItem(Root + "Buka Peti", true), MenuItem(Root + "Ke Ruang Harta", true)]
         static bool CanUse() => Application.isPlaying && Object.FindFirstObjectByType<FloorDirector>() != null;
     }
 }

@@ -194,6 +194,77 @@ namespace Runecrypt.Tests
             Assert.IsTrue(skillGone, "tumpuan lain lenyap");
         }
 
+        // Peti ruang harta (spec 2026-12-16 §4). Prefab polos supaya tes tidak bergantung pada builder.
+        static TreasureChest ChestTemplate()
+        {
+            var go = new GameObject("TreasureChest");
+            go.transform.position = new Vector2(-970f, 0f);
+            go.AddComponent<SpriteRenderer>();
+            go.SetActive(false);
+            return go.AddComponent<TreasureChest>();
+        }
+
+        static int Live<T>() where T : Component => Object.FindObjectsByType<T>(FindObjectsSortMode.None).Length;
+
+        static IEnumerator Enter(FloorDirector d, FloorRoom room)
+        {
+            d.EnterRoom(room, DoorSide.Up);
+            yield return Until(() => d.Current == room && !d.Transitioning);
+        }
+
+        [UnityTest]
+        public IEnumerator TreasureChest_HidesRewardsUntilOpened()
+        {
+            yield return new EnterPlayMode();
+            var d = Make(configure: f => f.ConfigureTreasureChest(ChestTemplate()));
+            yield return null;
+            yield return Enter(d, FirstOf(d, RoomKind.Treasure));
+            int chests = Live<TreasureChest>(), before = Live<RelicPickup>() + Live<SkillPickup>();
+            var chest = Object.FindFirstObjectByType<TreasureChest>();
+            if (chest != null) chest.Interact(PlayerController.Instance);
+            yield return null;
+            int relics = Live<RelicPickup>(), skills = Live<SkillPickup>();
+            bool closed = chest != null && chest.CanInteract;
+            var relic = Object.FindFirstObjectByType<RelicPickup>();
+            bool inFront = relic != null && relic.transform.position.y < chest.transform.position.y - 1f;
+            if (relic != null) Object.Destroy(relic.gameObject);
+            yield return null;
+            yield return null;
+            int skillsAfter = Live<SkillPickup>();
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1, chests);
+            Assert.AreEqual(0, before, "hadiah belum terlihat");
+            Assert.AreEqual(1, relics);
+            Assert.AreEqual(1, skills);
+            Assert.IsFalse(closed, "tidak bisa dibuka dua kali");
+            Assert.IsTrue(inFront, "hadiah di depan peti");
+            Assert.AreEqual(0, skillsAfter, "ambil satu, yang lain lenyap");
+        }
+
+        [UnityTest]
+        public IEnumerator TreasureChest_LeaveUnopened_StillClosed()
+        {
+            yield return new EnterPlayMode();
+            var d = Make(configure: f => f.ConfigureTreasureChest(ChestTemplate()));
+            yield return null;
+            var treasure = FirstOf(d, RoomKind.Treasure);
+            yield return Enter(d, treasure);
+            yield return Enter(d, d.Layout.Start);
+            yield return Enter(d, treasure);
+            int chests = Live<TreasureChest>(), before = Live<RelicPickup>() + Live<SkillPickup>();
+            var chest = Object.FindFirstObjectByType<TreasureChest>();
+            bool closed = chest != null && chest.CanInteract;
+            if (chest != null) chest.Interact(PlayerController.Instance);
+            yield return null;
+            int relics = Live<RelicPickup>(), skills = Live<SkillPickup>();
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1, chests);
+            Assert.AreEqual(0, before);
+            Assert.IsTrue(closed);
+            Assert.AreEqual(1, relics);
+            Assert.AreEqual(1, skills);
+        }
+
         [UnityTest]
         public IEnumerator Treasure_LeaveAndReturn_BothStay()
         {
