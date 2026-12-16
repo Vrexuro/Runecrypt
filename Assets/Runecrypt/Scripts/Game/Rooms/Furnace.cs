@@ -1,4 +1,5 @@
 using System.Collections;
+using Runecrypt.Core;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -10,6 +11,8 @@ namespace Runecrypt.Game
         [SerializeField] Sprite offSprite;
         [SerializeField] Light2D glow;
         [SerializeField] float glowIntensity = 1.2f, riseSeconds = 1f;
+
+        [SerializeField] FeedbackProfile igniteProfile; // M5c-1: diam saat Light(instant: true)
 
         public bool Lit { get; private set; }
 
@@ -24,6 +27,7 @@ namespace Runecrypt.Game
         {
             if (Lit) return;
             Lit = true;
+            if (!instant) FeedbackPlayer.Play(igniteProfile, transform.position);
             if (TryGetComponent<SpriteFlipbook>(out var fb)) fb.enabled = true; // api berkedip; mati = flipbook nonaktif
             if (glow == null) return;
             if (instant || !isActiveAndEnabled) glow.intensity = glowIntensity;

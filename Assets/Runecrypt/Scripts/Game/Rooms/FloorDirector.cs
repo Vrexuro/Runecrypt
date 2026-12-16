@@ -25,6 +25,8 @@ namespace Runecrypt.Game
         [SerializeField] EmberSpirit emberPrefab;
         [SerializeField] WallScript wallScript;
         [SerializeField] FeedbackProfile roomLitProfile;
+        [Tooltip("M5c: jeruji turun dan naik, sekali per ruangan.")]
+        [SerializeField] FeedbackProfile gateCloseProfile, gateOpenProfile;
         [Tooltip("Kedalaman lantai; naskah tulisan dinding hanya untuk kedalaman 1 (lapisan dalam: obor tanpa tulisan).")]
         [SerializeField] int depth = 1;
         [SerializeField] float fadeSeconds = 0.3f;
@@ -315,6 +317,7 @@ namespace Runecrypt.Game
             fallen.Clear();
             nextWaveAt = float.MaxValue; // mulai setelah layar terang lagi (Transition)
             RefreshGates();
+            FeedbackPlayer.Play(gateCloseProfile, CurrentInstance.WorldRect.center);
             RoomEvents.RaiseStarted();
         }
 
@@ -443,6 +446,7 @@ namespace Runecrypt.Game
             if (Current.Kind == RoomKind.Enemy && illuminations.TryGetValue(Current, out var glow))
                 glow.Begin(fallen.ToArray(), depth == 1 && wallScript != null ? wallScript.Line(Progress.Cleared) : null);
             RefreshGates();
+            FeedbackPlayer.Play(gateOpenProfile, CurrentInstance.WorldRect.center);
             if (Current.Kind != RoomKind.Boss) return;
             session.PemadamDown = true;
             // M5b: run berlanjut ke Ruang Terdalam; tanpa FinaleDirector (lantai uji lama) lantai langsung selesai.

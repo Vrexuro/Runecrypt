@@ -26,6 +26,7 @@ namespace Runecrypt.Game
         readonly RectTransform[] rows = new RectTransform[Items.Length];
         readonly Text[] labels = new Text[Items.Length];
         Text logo, hint;
+        int painted = -1; // pilihan yang terakhir digambar; bunyi hanya saat berganti
 
         void Awake()
         {
@@ -52,6 +53,7 @@ namespace Runecrypt.Game
 
         internal void Choose(int i)
         {
+            if (i == 0) MenuSfx.Leave(); else MenuSfx.Confirm();
             switch (i)
             {
                 case 0: LoadFloor?.Invoke(); break;
@@ -98,12 +100,12 @@ namespace Runecrypt.Game
                 : InteractionService.GamepadPrompts ? "[D-PAD] MOVE  [A] SELECT  [B] BACK" : "[ARROWS] MOVE  [ENTER] SELECT  [ESC] BACK";
             if (SettingsShown)
             {
-                if (settings.Tick()) CloseSettings();
+                if (settings.Tick()) { MenuSfx.Back(); CloseSettings(); }
                 return;
             }
             if (LeaderboardShown)
             {
-                if (MenuInput.Back() || MenuInput.Confirm() || MenuInput.Clicked()) HideBoard();
+                if (MenuInput.Back() || MenuInput.Confirm() || MenuInput.Clicked()) { MenuSfx.Back(); HideBoard(); }
                 return;
             }
             Move(MenuInput.Vertical());
@@ -114,6 +116,8 @@ namespace Runecrypt.Game
 
         void Paint()
         {
+            if (painted >= 0 && painted != cursor.Index) MenuSfx.Move();
+            painted = cursor.Index;
             for (int i = 0; i < Items.Length; i++)
             {
                 bool on = i == cursor.Index;

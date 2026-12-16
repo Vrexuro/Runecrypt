@@ -164,6 +164,55 @@ namespace Runecrypt.Tests
             Assert.AreEqual("sfx_light_burst", burst.clips[0].name);
         }
 
+        [Test]
+        public void PlayerAndWorldPrefabs_HaveSounds()
+        {
+            Field("Player", typeof(PlayerController), "dashProfile");
+            Assert.IsTrue(Field("Player", typeof(PlayerController), "deathProfile").important);
+            Field("Player", typeof(LowHpPulse), "profile");
+            Field("BossChest", typeof(BossChest), "openProfile");
+            Field("BossChest", typeof(BossChest), "curseProfile");
+            Field("SealedGate", typeof(SealedGate), "appearProfile");
+            Field("SealedGate", typeof(SealedGate), "enterProfile");
+            Field("Furnace", typeof(Furnace), "igniteProfile");
+        }
+
+        [TestCase("M4_Lantai")]
+        [TestCase("Judul")]
+        public void Scenes_CanPlayMenuSounds(string scene)
+        {
+            Assert.AreEqual(1, InScene<MenuSfx>(scene, x =>
+            {
+                var so = new SerializedObject(x);
+                foreach (var f in new[] { "move", "confirm", "back" }) Assert.IsNotNull(so.FindProperty(f).objectReferenceValue, f);
+            }));
+            Assert.AreEqual(1, InScene<FeedbackPlayer>(scene, x => Assert.IsNotNull(x.GetComponent<SfxPlayer>())));
+        }
+
+        [Test]
+        public void Floor_HasGateSounds() => InScene<FloorDirector>("M4_Lantai", x =>
+        {
+            var so = new SerializedObject(x);
+            foreach (var f in new[] { "gateCloseProfile", "gateOpenProfile" }) Assert.IsNotNull(so.FindProperty(f).objectReferenceValue, f);
+        });
+
+        // Ruangan boss dan Ruang Terdalam sengaja tanpa musik: tersisa ambien (spec §5).
+        [Test]
+        public void Floor_HasAmbience() => Assert.AreEqual(1, InScene<ScaledAudioSource>("M4_Lantai", x =>
+        {
+            var a = x.GetComponent<AudioSource>();
+            Assert.AreEqual("amb_crypt_loop", a.clip.name);
+            Assert.IsTrue(a.loop && a.playOnAwake);
+        }));
+
+        [Test]
+        public void EveryLooseAudioSource_FollowsSoundVolume()
+        {
+            foreach (var g in AssetDatabase.FindAssets("t:Prefab", new[] { Root + "Prefabs" }))
+                foreach (var a in AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g)).GetComponentsInChildren<AudioSource>(true))
+                    Assert.IsNotNull(a.GetComponent<ScaledAudioSource>(), a.transform.root.name);
+        }
+
         // Buka scene additive bila belum terbuka, periksa setiap komponen, tutup lagi. Mengembalikan jumlahnya.
         static int InScene<T>(string name, System.Action<T> check) where T : Component
         {

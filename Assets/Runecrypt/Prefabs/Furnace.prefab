@@ -211,3 +211,4 @@ MonoBehaviour:
   glow: {fileID: 1227065881957398755}
   glowIntensity: 1.2
   riseSeconds: 1
+  igniteProfile: {fileID: 11400000, guid: 8f7503f97949bf544b5eb351f15b2004, type: 2}

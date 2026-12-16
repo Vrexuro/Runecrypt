@@ -24,7 +24,7 @@ namespace Runecrypt.Game
         readonly Text[] labels = new Text[Items.Length];
         Text seed;
         MenuCursor cursor;
-        int openedFrame = -1;
+        int openedFrame = -1, painted = -1;
 
         void Awake()
         {
@@ -60,6 +60,7 @@ namespace Runecrypt.Game
             Time.timeScale = 0f;
             if (PlayerController.Instance != null) PlayerController.Instance.CancelHeldSkills();
             cursor = new MenuCursor(Items.Length, _ => true);
+            painted = -1;
             seed.text = "SEED " + Run.Seed;
             CloseSettings(); // jeda selalu mulai dari menunya sendiri
             root.SetActive(true);
@@ -87,17 +88,17 @@ namespace Runecrypt.Game
         {
             if (IsOpen && SettingsShown)
             {
-                if (settings.Tick() || controls.Gameplay.Pause.WasPressedThisFrame()) CloseSettings(); // Esc menutup panel, bukan jeda
+                if (settings.Tick() || controls.Gameplay.Pause.WasPressedThisFrame()) { MenuSfx.Back(); CloseSettings(); } // Esc menutup panel, bukan jeda
                 return;
             }
             if (controls.Gameplay.Pause.WasPressedThisFrame())
             {
                 if (!IsOpen) Open();
-                else if (Time.frameCount != openedFrame) Close();
+                else if (Time.frameCount != openedFrame) { MenuSfx.Back(); Close(); }
                 return;
             }
             if (!IsOpen || Time.frameCount == openedFrame) return;
-            if (MenuInput.Back()) { Close(); return; }
+            if (MenuInput.Back()) { MenuSfx.Back(); Close(); return; }
             int v = MenuInput.Vertical();
             if (v < 0) cursor.Prev();
             if (v > 0) cursor.Next();
@@ -109,6 +110,7 @@ namespace Runecrypt.Game
 
         internal void Choose(int i)
         {
+            if (i == 2) MenuSfx.Leave(); else MenuSfx.Confirm();
             if (i == 0) Close();
             else if (i == 1) { menuBox.SetActive(false); settings.Show(); }
             else SceneFlow.LoadTitle();
@@ -116,6 +118,8 @@ namespace Runecrypt.Game
 
         void Paint()
         {
+            if (painted >= 0 && painted != cursor.Index) MenuSfx.Move();
+            painted = cursor.Index;
             for (int i = 0; i < Items.Length; i++)
             {
                 bool on = i == cursor.Index;

@@ -294,6 +294,7 @@ GameObject:
   - component: {fileID: 1941574574918421403}
   - component: {fileID: 8557450029441895320}
   - component: {fileID: 8084519071303650125}
+  - component: {fileID: 8556617535803209947}
   m_Layer: 10
   m_Name: Player
   m_TagString: Untagged
@@ -426,6 +427,8 @@ MonoBehaviour:
   blazeDamage: 6
   shotProfile: {fileID: 11400000, guid: f5646d1d25ab1f74c9d95cff42c01ffd, type: 2}
   hurtProfile: {fileID: 11400000, guid: c26da699135d9314c89b5e74a9935925, type: 2}
+  dashProfile: {fileID: 11400000, guid: 34204c01ecccc2b44904970352b4c84c, type: 2}
+  deathProfile: {fileID: 11400000, guid: 779825374b425984192057057734a1ad, type: 2}
   hitFlash: {fileID: 5265014972649927636}
   lightPulse: {fileID: 5528338922490197941}
   bodySprite: {fileID: 2806336223197629574}
@@ -442,6 +445,21 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 01737eedba8f8704196ae99ce09a777d, type: 2}
   levelUpProfile: {fileID: 11400000, guid: 7e4edf874698c744d9d63661a36d546b, type: 2}
   upgradeProfile: {fileID: 11400000, guid: 94a28fb992019d64a99040c72f4472e4, type: 2}
+--- !u!114 &8556617535803209947
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3898716898636842862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e6326a9dbc9be346ba823e782be1bb6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.LowHpPulse
+  threshold: 2
+  interval: 0.9
+  profile: {fileID: 11400000, guid: bee7a89beb52ccf43889e6195fb56dbf, type: 2}
 --- !u!1 &3943423309391836891
 GameObject:
   m_ObjectHideFlags: 0

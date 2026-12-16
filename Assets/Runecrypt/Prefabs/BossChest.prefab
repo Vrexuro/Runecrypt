@@ -157,6 +157,8 @@ MonoBehaviour:
   rewardPrefab: {fileID: 4490816338517265367, guid: cae8289ad3a801b4b9dd8443d8c83c8c, type: 3}
   mimicPrefab: {fileID: 6446170448059240496, guid: c481d14d2759e184b990aeb510fdbb30, type: 3}
   curse: {fileID: 11400000, guid: c3cd398d2fb9e744499e44ca618edcfd, type: 2}
+  openProfile: {fileID: 11400000, guid: dc3b35135f1734b4e94a8813272bec35, type: 2}
+  curseProfile: {fileID: 11400000, guid: 2edcb94e4415f1240a4cd400ad11d9e8, type: 2}
 --- !u!1 &5158373053977364623
 GameObject:
   m_ObjectHideFlags: 0

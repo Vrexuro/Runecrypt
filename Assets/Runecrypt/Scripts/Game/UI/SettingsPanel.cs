@@ -17,6 +17,7 @@ namespace Runecrypt.Game
 
         public bool Shown => root != null && root.activeSelf;
         internal int Row { get; private set; }
+        int painted = -1;
 
         public void Build(Transform parent)
         {
@@ -35,7 +36,7 @@ namespace Runecrypt.Game
             root.SetActive(false);
         }
 
-        public void Show() { Row = 0; root.SetActive(true); Paint(); }
+        public void Show() { Row = 0; painted = -1; root.SetActive(true); Paint(); }
         public void Hide() => root.SetActive(false);
 
         internal void Move(int dir)
@@ -60,7 +61,8 @@ namespace Runecrypt.Game
         {
             if (VolumeScale.Clamp(level) != Level(row))
             {
-                if (row == 0) GameAudio.MusicLevel = level; else GameAudio.SfxLevel = level;
+                if (row == 0) GameAudio.MusicLevel = level;
+                else { GameAudio.SfxLevel = level; painted = row; MenuSfx.Move(); } // contoh bunyi pada volume baru
             }
             Paint();
         }
@@ -82,6 +84,8 @@ namespace Runecrypt.Game
 
         void Paint()
         {
+            if (painted >= 0 && painted != Row) MenuSfx.Move();
+            painted = Row;
             for (int r = 0; r < Names.Length; r++)
             {
                 labels[r].color = r == Row ? MenuKit.Gold : MenuKit.Bone;

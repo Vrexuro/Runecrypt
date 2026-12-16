@@ -38,6 +38,7 @@ namespace Runecrypt.Game
         [Header("Umpan balik (M1.5)")]
         [SerializeField] FeedbackProfile shotProfile;
         [SerializeField] FeedbackProfile hurtProfile;
+        [SerializeField] FeedbackProfile dashProfile, deathProfile; // M5c-1
         [SerializeField] HitFlash hitFlash;
         [SerializeField] LightPulse lightPulse;
         [SerializeField] SpriteRenderer bodySprite;
@@ -255,6 +256,7 @@ namespace Runecrypt.Game
             dash.Start(now);
             dashStart = body.position;
             dashing = true;
+            FeedbackPlayer.Play(dashProfile, body.position);
         }
 
         // Satu tembakan: Bara Kembar menambah bola api yang menyebar 10° (GDD §5.2).
@@ -448,6 +450,7 @@ namespace Runecrypt.Game
             body.linearVelocity = Vector2.zero;
             foreach (var b in relicBehaviours) if (b != null) b.SetActive(false); // tengkorak tidak bertarung untuk mayat
             enabled = false;
+            FeedbackPlayer.Play(deathProfile, body.position);
             Died?.Invoke();
         }
     }

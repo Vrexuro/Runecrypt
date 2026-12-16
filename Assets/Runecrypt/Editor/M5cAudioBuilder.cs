@@ -22,6 +22,7 @@ namespace Runecrypt.EditorTools
             ImportMusic();
             BuildTracks();
             BuildEnemySfx();
+            BuildWorldSfx();
             AssetDatabase.SaveAssets();
             Debug.Log("[M5cAudioBuilder] Musik dan profil bunyi dibangun.");
         }
@@ -132,6 +133,32 @@ namespace Runecrypt.EditorTools
             EditorUtility.SetDirty(reaction);
         }
 
+        static void BuildWorldSfx()
+        {
+            Ensure<LowHpPulse>("Player");
+            Ensure<ScaledAudioSource>("ColdFlame"); // dentumnya ikut setelan SOUND
+            Wire<PlayerController>("Player", ("dashProfile", Sfx("Dash", "sfx_dash", 0.35f)), ("deathProfile", Big(Sfx("PlayerDeath", "sfx_player_death", 0.8f), 0f)));
+            Wire<LowHpPulse>("Player", ("profile", Sfx("Heartbeat", "sfx_heartbeat", 0.5f)));
+            Wire<BossChest>("BossChest", ("openProfile", Sfx("ChestOpen", "sfx_chest_open", 0.6f)), ("curseProfile", Sfx("Curse", "sfx_curse", 0.6f)));
+            Wire<SealedGate>("SealedGate", ("appearProfile", Sfx("SealedAppear", "sfx_sealed_appear", 0.6f)), ("enterProfile", Sfx("SealedEnter", "sfx_sealed_enter", 0.6f)));
+            Wire<Furnace>("Furnace", ("igniteProfile", Sfx("FurnaceIgnite", "sfx_furnace", 0.6f)));
+            Sfx("GateClose", "sfx_gate_close", 0.6f);
+            Sfx("GateOpen", "sfx_gate_open", 0.6f);
+            Sfx("MenuMove", "sfx_menu_move", 0.35f);
+            Sfx("MenuConfirm", "sfx_menu_confirm", 0.35f);
+            Sfx("MenuBack", "sfx_menu_back", 0.35f);
+        }
+
+        static void Ensure<T>(string prefab) where T : Component
+        {
+            string path = PrefabDir + prefab + ".prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<T>() != null) return;
+            var root = PrefabUtility.LoadPrefabContents(path);
+            root.AddComponent<T>();
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
         static FeedbackProfile Existing(string name) => AssetDatabase.LoadAssetAtPath<FeedbackProfile>(FeedbackDir + name + ".asset");
 
         // Klip dipasang ulang setiap build; volume hanya saat aset dibuat, supaya setelan Inspector bertahan.
@@ -187,8 +214,31 @@ namespace Runecrypt.EditorTools
             PrefabUtility.SavePrefabAsset(go);
         }
 
-        public static void WireFloor() => Director(("crypt", "Crypt"), ("dawn", "Dawn"), ("fallen", "Fallen"));
-        public static void WireTitle() => Director(("title", "Title"));
+        public static void WireFloor()
+        {
+            Director(("crypt", "Crypt"), ("dawn", "Dawn"), ("fallen", "Fallen"));
+            Menu();
+            Scene(Object.FindFirstObjectByType<FloorDirector>(), ("gateCloseProfile", "GateClose"), ("gateOpenProfile", "GateOpen"));
+            M25CryptBuilder.AddAmbience(new GameObject("Ambience"));
+        }
+
+        public static void WireTitle()
+        {
+            Director(("title", "Title"));
+            Menu();
+            var feedback = new GameObject("Feedback"); // judul tidak disalin dari arena, jadi belum punya pemutar bunyi
+            feedback.AddComponent<SfxPlayer>();
+            feedback.AddComponent<FeedbackPlayer>();
+        }
+
+        static void Menu() => Scene(new GameObject("MenuSfx").AddComponent<MenuSfx>(), ("move", "MenuMove"), ("confirm", "MenuConfirm"), ("back", "MenuBack"));
+
+        static void Scene(Component c, params (string field, string profile)[] profiles)
+        {
+            var so = new SerializedObject(c);
+            foreach (var (field, profile) in profiles) so.FindProperty(field).objectReferenceValue = Existing(profile);
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
 
         static void Director(params (string field, string track)[] tracks)
         {

@@ -11,6 +11,7 @@ namespace Runecrypt.Game
         [SerializeField] GameObject rewardPrefab; // ChestReward: relic belum dimiliki, atau pulih penuh bila habis
         [SerializeField] Enemy mimicPrefab;
         [SerializeField] CurseDefinition curse;
+        [SerializeField] FeedbackProfile openProfile, curseProfile; // M5c-1
 
         public ChestOutcome Outcome { get; private set; }
         bool opened;
@@ -41,6 +42,7 @@ namespace Runecrypt.Game
         {
             if (opened) return;
             opened = true;
+            FeedbackPlayer.Play(openProfile, transform.position);
             var sr = GetComponent<SpriteRenderer>();
             if (sr != null && openSprite != null) sr.sprite = openSprite;
             switch (Outcome)
@@ -58,6 +60,7 @@ namespace Runecrypt.Game
                     break;
                 case ChestOutcome.Curse:
                     CurseState.Apply(curse, player);
+                    FeedbackPlayer.Play(curseProfile, transform.position);
                     break;
             }
         }

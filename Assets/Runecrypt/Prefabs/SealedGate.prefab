@@ -170,6 +170,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ff9eee1af22ca9c4994cf0e0a8e5c95a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.SealedGate
+  appearProfile: {fileID: 11400000, guid: 96826450e36ef374da4da17f9c014db8, type: 2}
+  enterProfile: {fileID: 11400000, guid: 0140851629ba5a846ac9e37000b2b4af, type: 2}
 --- !u!1 &7132866171464270261
 GameObject:
   m_ObjectHideFlags: 0

@@ -335,13 +335,19 @@ namespace Runecrypt.EditorTools
             foreach (var p in SarcophagusAt) Place(a.sarcophagus, props, p);
 
             BuildDust(Child(root, "Dust"));
-            var amb = Child(root, "Ambience").gameObject.AddComponent<AudioSource>();
+            AddAmbience(Child(root, "Ambience").gameObject);
+            Debug.Log("[M25CryptBuilder] Arena ditata.");
+        }
+
+        // Dipakai arena dan scene lantai (M5c-1).
+        internal static void AddAmbience(GameObject go)
+        {
+            var amb = go.AddComponent<AudioSource>();
             amb.loop = true;
             amb.playOnAwake = true;
             amb.volume = 0.25f; // jauh di bawah SFX (spec §5.1)
             amb.clip = Clip("amb_crypt_loop");
-            amb.gameObject.AddComponent<ScaledAudioSource>();
-            Debug.Log("[M25CryptBuilder] Arena ditata.");
+            go.AddComponent<ScaledAudioSource>();
         }
 
         static void DressFloor()

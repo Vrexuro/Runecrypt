@@ -92,6 +92,8 @@ namespace Runecrypt.Game
 
         void ReadInput()
         {
+            string name = Name.Name;
+            int cursor = Name.Cursor;
             var kb = Keyboard.current;
             if (kb != null)
             {
@@ -106,7 +108,8 @@ namespace Runecrypt.Game
             if (h < 0) Name.Left();
             if (h > 0) Name.Right();
             if (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame) Name.Back();
-            if (NameConfirm()) Submit();
+            if (name != Name.Name || cursor != Name.Cursor) MenuSfx.Move();
+            if (NameConfirm()) { MenuSfx.Leave(); Submit(); }
         }
 
         // Enter atau A saja: Spasi milik Dash, jadi tidak ikut menyimpan nama.
