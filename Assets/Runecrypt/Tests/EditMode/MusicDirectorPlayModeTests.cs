@@ -89,6 +89,21 @@ namespace Runecrypt.Tests
             Assert.IsTrue(same, "lagu tidak mulai ulang");
         }
 
+        // Boss muncul ±1,15 dtk setelah masuk arena; musik harus sudah habis jauh sebelum itu.
+        [UnityTest] public IEnumerator Arena_IsSilentWellBeforeBossSpawns()
+        {
+            yield return new EnterPlayMode();
+            var m = MakeDirector();
+            yield return Until(() => m.Sources.Count > 0 && m.Sources[0].volume > 0.99f, 4f);
+            float before = m.Sources[0].volume;
+            m.State.arena = true;
+            yield return Real(0.75f);
+            float after = m.GetComponents<AudioSource>().Sum(s => s.volume);
+            yield return new ExitPlayMode();
+            Assert.Greater(before, 0.99f);
+            Assert.AreEqual(0f, after);
+        }
+
         // [RF 3]
         [UnityTest] public IEnumerator BossPhase_WhilePaused_ResumesNewPhase()
         {

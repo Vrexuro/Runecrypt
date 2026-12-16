@@ -40,7 +40,7 @@ namespace Runecrypt.Core
         {
             if (s.won) return new MusicPick(MusicSlot.Dawn, 1f, 0.5f, 1.5f);
             if (s.bossActive) return new MusicPick(MusicSlot.Boss, 1f, 0.5f);
-            if (s.deepest || s.arena) return new MusicPick(MusicSlot.Silence, 0f, 1.5f); // sunyi sebelum boss = tanda bahaya
+            if (s.deepest || s.arena) return new MusicPick(MusicSlot.Silence, 0f, 0.4f); // sunyi sebelum boss = tanda bahaya; boss muncul ±1,15 dtk setelah masuk
             if (s.aftermath) return new MusicPick(MusicSlot.Crypt, 0.6f, 1f, 2f);
             if (s.title) return new MusicPick(MusicSlot.Title, 1f, 1f);
             return new MusicPick(MusicSlot.Crypt, 1f, 1.5f);

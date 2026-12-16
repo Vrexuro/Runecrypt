@@ -17,8 +17,8 @@ namespace Runecrypt.Tests
 
         [Test] public void Default_IsCrypt() => AssertPick(new MusicState(), MusicSlot.Crypt, 1f, 1.5f, 0f);
         [Test] public void Title() => AssertPick(new MusicState { title = true }, MusicSlot.Title, 1f, 1f, 0f);
-        [Test] public void Arena_IsSilent() => AssertPick(new MusicState { arena = true }, MusicSlot.Silence, 0f, 1.5f, 0f);
-        [Test] public void Deepest_IsSilent() => AssertPick(new MusicState { deepest = true, aftermath = true }, MusicSlot.Silence, 0f, 1.5f, 0f);
+        [Test] public void Arena_IsSilent() => AssertPick(new MusicState { arena = true }, MusicSlot.Silence, 0f, 0.4f, 0f);
+        [Test] public void Deepest_IsSilent() => AssertPick(new MusicState { deepest = true, aftermath = true }, MusicSlot.Silence, 0f, 0.4f, 0f);
         [Test] public void BossActive_BeatsArena() => AssertPick(new MusicState { arena = true, bossActive = true }, MusicSlot.Boss, 1f, 0.5f, 0f);
         [Test] public void Aftermath_IsQuietCrypt() => AssertPick(new MusicState { aftermath = true }, MusicSlot.Crypt, 0.6f, 1f, 2f);
         [Test] public void Won_BeatsDeepest() => AssertPick(new MusicState { won = true, deepest = true }, MusicSlot.Dawn, 1f, 0.5f, 1.5f);

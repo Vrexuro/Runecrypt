@@ -128,6 +128,25 @@ namespace Runecrypt.Tests
             Assert.Greater(shards, 1);
         }
 
+        [UnityTest] public IEnumerator Charge_WarnsBeforeEveryRoll()
+        {
+            yield return new EnterPlayMode();
+            var log = new Log("OssuariumChargeUp");
+            var charge = Spawn<ChargeAttack>("Ossuarium", 8f);
+            charge.GetComponent<OssuariumBrain>().enabled = false;
+            charge.Chain = 2;
+            charge.Begin(Time.time);
+            string first = log.ToString();
+            yield return Until(() => charge.Dazed, 12f);
+            bool dazed = charge.Dazed;
+            string all = log.ToString();
+            log.Dispose();
+            yield return new ExitPlayMode();
+            Assert.AreEqual("OssuariumChargeUp", first);
+            Assert.IsTrue(dazed);
+            Assert.AreEqual("OssuariumChargeUp,OssuariumChargeUp", all);
+        }
+
         [UnityTest] public IEnumerator Boss_PlaysIntro()
         {
             yield return new EnterPlayMode();

@@ -139,6 +139,32 @@ namespace Runecrypt.Tests
             }
         }
 
+        // Pemungut memutar bunyi ayunan dan pungutannya dari otaknya; RadialBurst punya chargeProfile sendiri.
+        [TestCase("Ossuarium", 3)]
+        [TestCase("Pemungut", 5)]
+        [TestCase("SangPemadam", 3)]
+        [TestCase("SangGuru", 5)]
+        public void EveryBossTelegraph_HasImportantWarning(string boss, int attacks)
+        {
+            var root = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Prefabs/" + boss + ".prefab");
+            int n = 0;
+            foreach (var a in root.GetComponents<BossAttack>())
+            {
+                var so = new SerializedObject(a);
+                if (so.FindProperty("telegraph").floatValue <= 0f) continue;
+                n++;
+                var brain = root.GetComponent<PemungutBrain>();
+                string field = a is RadialBurst ? "chargeProfile" : "warnProfile";
+                if (brain != null && (a is ArcSwing || a is LightSnuffer)) { so = new SerializedObject(brain); field = a is ArcSwing ? "swingProfile" : "snuffProfile"; }
+                var p = so.FindProperty(field)?.objectReferenceValue as FeedbackProfile;
+                Assert.IsNotNull(p, boss + "." + a.GetType().Name + "." + field);
+                Assert.IsNotNull(p.clips.FirstOrDefault(), p.name);
+                Assert.IsTrue(p.important, p.name);
+                Assert.GreaterOrEqual(p.volume, 0.699f, p.name);
+            }
+            Assert.AreEqual(attacks, n, boss);
+        }
+
         [TestCase("Ossuarium")]
         [TestCase("Pemungut")]
         [TestCase("SangPemadam")]

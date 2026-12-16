@@ -15,6 +15,7 @@ namespace Runecrypt.EditorTools
         const string FeedbackDir = "Assets/Runecrypt/Data/Feedback/";
         const string EnemyDir = "Assets/Runecrypt/Data/Enemies/";
         const string PrefabDir = "Assets/Runecrypt/Prefabs/";
+        const float WarningVolume = 0.7f;
 
         [MenuItem("Runecrypt/M5c/Build Audio")]
         public static void Build()
@@ -116,6 +117,21 @@ namespace Runecrypt.EditorTools
                 EditorUtility.SetDirty(boss);
             }
 
+            // Peringatan boss memakai bunyi yang sudah ada, sekeras peringatan musuh dan tidak bisa terpotong.
+            foreach (var name in new[] { "OssuariumChargeUp", "VortexChargeUp", "DarkRingCharge", "LanternFlare", "PemungutSwing", "PemungutSnuff" })
+            {
+                var p = Big(Existing(name), 0f);
+                p.volume = Mathf.Max(p.volume, WarningVolume);
+                EditorUtility.SetDirty(p);
+            }
+            Warn<ChargeAttack>("Ossuarium", "OssuariumChargeUp");
+            Warn<LobStrike>("Pemungut", "VortexChargeUp");
+            Warn<LobStrike>("SangPemadam", "DarkRingCharge");
+            Warn<LobStrike>("SangGuru", "DarkRingCharge");
+            Warn<ChargeAttack>("SangGuru", "OssuariumChargeUp");
+            Warn<ArcSwing>("SangGuru", "PemungutSwing");
+            Warn<LightSnuffer>("SangGuru", "PemungutSnuff");
+
             // Bunyi besar yang sudah ada ikut meredam musik (spec §5).
             foreach (var name in new[] { "PlayerHurt", "BlazeBurst", "StarImpact", "OssuariumImpact", "DarkBlastBig" })
             {
@@ -179,7 +195,17 @@ namespace Runecrypt.EditorTools
             return p;
         }
 
-        static FeedbackProfile Warning(string name, string clip) => Big(Sfx(name, clip, 0.7f), 0f);
+        static FeedbackProfile Warning(string name, string clip) => Big(Sfx(name, clip, WarningVolume), 0f);
+
+        // Semua komponen sejenis: Sang Pemadam punya dua LobStrike.
+        static void Warn<T>(string prefab, string profile) where T : BossAttack
+        {
+            var go = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + prefab + ".prefab");
+            var so = new SerializedObject(go.GetComponents<T>());
+            so.FindProperty("warnProfile").objectReferenceValue = Existing(profile);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SavePrefabAsset(go);
+        }
 
         static FeedbackProfile Big(FeedbackProfile p, float duck)
         {

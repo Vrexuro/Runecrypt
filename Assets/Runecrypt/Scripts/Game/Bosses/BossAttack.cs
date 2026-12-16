@@ -14,6 +14,9 @@ namespace Runecrypt.Game
         [SerializeField] protected float cooldown = 3f;
         [SerializeField] protected float damage = 1f;
 
+        [Tooltip("Bunyi peringatan saat telegraph mulai (kosong bila otak atau RadialBurst sudah memutarnya).")]
+        [SerializeField] Core.FeedbackProfile warnProfile;
+
         protected Enemy enemy;
         protected Rigidbody2D body;
         Coroutine running;
@@ -36,6 +39,7 @@ namespace Runecrypt.Game
         {
             if (Busy || !enemy.enabled) return;
             busy = true;
+            Warn();
             var c = StartCoroutine(Wrap());
             if (busy) running = c;
         }
@@ -80,6 +84,8 @@ namespace Runecrypt.Game
             float end = Time.time + seconds;
             while (Time.time < end) yield return null;
         }
+
+        protected void Warn() => FeedbackPlayer.Play(warnProfile, transform.position);
 
         protected static PlayerController LivePlayer()
         {

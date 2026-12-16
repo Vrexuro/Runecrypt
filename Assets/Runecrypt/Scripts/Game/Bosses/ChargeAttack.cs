@@ -72,6 +72,7 @@ namespace Runecrypt.Game
                     step = Step.Telegraph;
                     body.linearVelocity = Vector2.zero;
                     yield return Wait(chainPause);
+                    Warn();
                 }
                 dir = ((Vector2)player.transform.position - body.position).normalized;
                 if (dir == Vector2.zero) dir = Vector2.right;

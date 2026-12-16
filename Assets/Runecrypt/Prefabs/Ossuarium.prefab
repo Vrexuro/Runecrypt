@@ -719,6 +719,7 @@ MonoBehaviour:
   telegraph: 0.8
   cooldown: 1.5
   damage: 1
+  warnProfile: {fileID: 11400000, guid: ca251be7e91b02248b48f0e2aaf71ccb, type: 2}
   maxRoll: 1.5
   daze: 1
   rollMultiplier: 4
@@ -749,6 +750,7 @@ MonoBehaviour:
   telegraph: 0.4
   cooldown: 0.8
   damage: 1
+  warnProfile: {fileID: 0}
   count: 5
   shotPrefab: {fileID: 7023867985238503176, guid: d3440f5a978a1ba48a4142de3d0cee18, type: 3}
   shakeVisual: {fileID: 2873493557414660213}
@@ -781,6 +783,7 @@ MonoBehaviour:
   telegraph: 0.5
   cooldown: 1
   damage: 1
+  warnProfile: {fileID: 0}
   count: 3
   shotPrefab: {fileID: 3620963331749095686, guid: 5393386336bd85d44903397f27ff1992, type: 3}
   shakeVisual: {fileID: 2873493557414660213}
@@ -813,6 +816,7 @@ MonoBehaviour:
   telegraph: 0
   cooldown: 0
   damage: 1
+  warnProfile: {fileID: 0}
   count: 12
   shotPrefab: {fileID: 3620963331749095686, guid: 5393386336bd85d44903397f27ff1992, type: 3}
   shakeVisual: {fileID: 0}

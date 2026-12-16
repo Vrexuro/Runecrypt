@@ -2209,6 +2209,7 @@ MonoBehaviour:
   telegraph: 0.6
   cooldown: 2
   damage: 1
+  warnProfile: {fileID: 0}
   radius: 1.8
   angle: 120
   telegraphArc: {fileID: 2802063360224583368}
@@ -2227,7 +2228,9 @@ MonoBehaviour:
   telegraph: 0.8
   cooldown: 2.5
   damage: 1
+  warnProfile: {fileID: 11400000, guid: b60abed6b5ad85e4ea34216e7e5c8e0d, type: 2}
   radius: 1.5
+  aroundSelf: 0
   telegraphPrefab: {fileID: 1143095718112584555, guid: 2336022f6ff1c1f48a5073bfbb8ec509, type: 3}
   blastPrefab: {fileID: 6894470822813000874, guid: 4f00f6fffc5936145a58b6cc99b1b406, type: 3}
   blastProfile: {fileID: 11400000, guid: 308fcb98f729f494d8c16656b9e4ec54, type: 2}
@@ -2246,6 +2249,7 @@ MonoBehaviour:
   telegraph: 0.5
   cooldown: 1.2
   damage: 1
+  warnProfile: {fileID: 0}
   count: 3
   shotPrefab: {fileID: 2509302469921672568, guid: 930eef6064d5dd943aa6849cf47da62c, type: 3}
   shakeVisual: {fileID: 0}
@@ -2283,6 +2287,7 @@ MonoBehaviour:
   telegraph: 0.6
   cooldown: 1.5
   damage: 1
+  warnProfile: {fileID: 0}
   count: 4
   shotPrefab: {fileID: 4484159466004173751, guid: dde6c4de244f6dc4c81e09c08c986716, type: 3}
   shakeVisual: {fileID: 4496754378415707945}
@@ -2315,6 +2320,7 @@ MonoBehaviour:
   telegraph: 0.5
   cooldown: 0
   damage: 0
+  warnProfile: {fileID: 0}
   telegraphPrefab: {fileID: 0}
 --- !u!114 &6801840592642498091
 MonoBehaviour:
