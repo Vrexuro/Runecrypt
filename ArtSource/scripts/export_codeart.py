@@ -90,6 +90,10 @@ DEST = {
     "cold_flame": ART / "Bosses",
     "swing_arc": ART / "Bosses",
     "cold_mark": ART / "Bosses",
+    # Properti Ruang Terdalam (ArtSource/scripts/codeart_m5b.py)
+    "furnace": ART / "Finale",
+    "furnace_top": ART / "Finale",
+    "furnace_shadow": ART / "Finale",
 }
 
 

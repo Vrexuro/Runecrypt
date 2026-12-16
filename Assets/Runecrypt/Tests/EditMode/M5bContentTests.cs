@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Runecrypt.Core;
 using Runecrypt.Game;
@@ -42,6 +43,29 @@ namespace Runecrypt.Tests
             Assert.IsNotNull(so.FindProperty("offSprite").objectReferenceValue);
             Assert.IsNotNull(so.FindProperty("glow").objectReferenceValue);
             Assert.IsFalse(furnace.GetComponent<SpriteFlipbook>().enabled, "mati sampai dinyalakan");
+        }
+
+        // Dulu tungku tidak punya collider dan selalu digambar di atas pemain: pemain menembusnya.
+        [Test]
+        public void Furnace_IsSolid_AndOnlyItsChimneyDrawsOverThePlayer()
+        {
+            var furnace = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/Furnace.prefab");
+            var body = furnace.GetComponent<SpriteRenderer>();
+            var box = furnace.GetComponent<BoxCollider2D>();
+            Assert.IsNotNull(box, "bisa ditembus");
+            Assert.IsFalse(box.isTrigger);
+            Assert.AreEqual(LayerMask.NameToLayer("Props"), furnace.layer, "EnemyNav dan tembakan membaca layer ini");
+            Assert.GreaterOrEqual(box.size.x, body.sprite.bounds.size.x - 0.35f, "selebar alas");
+            float bottom = box.offset.y - box.size.y / 2f, top = box.offset.y + box.size.y / 2f;
+            Assert.AreEqual(body.sprite.bounds.min.y, bottom, 0.15f, "kaki tungku menapak di tepi bawah gambar");
+
+            int player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/Player.prefab")
+                .GetComponentsInChildren<SpriteRenderer>(true).First(r => r.sprite != null && r.sprite.name.StartsWith("mage")).sortingOrder;
+            Assert.Less(body.sortingOrder, player, "pemain di depan tungku tidak tertutup");
+            var front = furnace.transform.Find("Top").GetComponent<SpriteRenderer>();
+            Assert.Greater(front.sortingOrder, player, "cerobong menutupi pemain di belakangnya");
+            Assert.Greater(top, 0.2f, "pemain di belakang hanya tertutup cerobong, bukan badan");
+            Assert.Less(furnace.transform.Find("Shadow").GetComponent<SpriteRenderer>().sortingOrder, body.sortingOrder);
         }
 
         [Test]

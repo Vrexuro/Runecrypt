@@ -1,7 +1,7 @@
 """Properti akhir run (spec M5b §5–§7, §12).
 Pemakaian: python make_m5b_props.py <folder_output>   (Assets/Runecrypt/Art/Finale)
 Keluaran: boss_chest_closed/open (16x16), curse_dim (8x8 ikon HUD), sealed_gate_0..1 (32x32, rune api berdenyut),
-furnace_off, furnace_on_0..1 (24x24), door_gold (16x16 bingkai pintu ruang harta), door_veil_0..1 (16x16 tirai pintu boss)."""
+door_gold (16x16 bingkai pintu ruang harta), door_veil_0..1 (16x16 tirai pintu boss)."""
 import math
 import os
 import sys
@@ -101,30 +101,6 @@ def gate(frame):
     return im
 
 
-def furnace(lit, frame=0):
-    im = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
-    px = im.load()
-    rect(px, 3, 8, 20, 22, STONE + (255,))                        # badan tungku
-    rect(px, 3, 21, 20, 22, STONE_DARK + (255,))
-    rect(px, 2, 6, 21, 8, STONE_LIGHT + (255,))                   # bibir
-    rect(px, 8, 12, 15, 19, (12, 8, 10, 255))                     # mulut tungku
-    if lit:
-        for y in range(12, 20):
-            for x in range(8, 16):
-                k = (y - 12) / 7.0
-                flick = math.sin(x * 1.7 + frame * 2.1 + y) * 0.5 + 0.5
-                if k + flick * 0.4 > 0.45:
-                    px[x, y] = (EMBER_HOT if k > 0.7 else EMBER) + (255,)
-        for x in range(6, 18, 3):                                 # lidah api di atas bibir
-            h = 3 + ((x + frame) % 3)
-            for y in range(6 - h, 6):
-                px[x, y] = (EMBER if y > 6 - h + 1 else EMBER_HOT) + (255,)
-    else:
-        rect(px, 9, 18, 14, 19, (60, 56, 60, 255))                # abu
-    outline(im)
-    return im
-
-
 def door_gold():
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = im.load()
@@ -153,8 +129,6 @@ save(chest(True), "boss_chest_open")
 save(curse_icon(), "curse_dim")
 for f in range(2):
     save(gate(f), f"sealed_gate_{f}")
-    save(furnace(True, f), f"furnace_on_{f}")
     save(door_veil(f), f"door_veil_{f}")
-save(furnace(False), "furnace_off")
 save(door_gold(), "door_gold")
 print("ok")

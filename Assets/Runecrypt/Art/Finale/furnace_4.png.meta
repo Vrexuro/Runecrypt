@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 14518d2ab3713e2458a428b92ec7c39b
+guid: 2c81842377be92e4d9a699dbc204e43c
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3807225172803313213
-    second: furnace_on_0_0
+      213: 9062922500719269574
+    second: furnace_4_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: furnace_on_0_0
+      name: furnace_4_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 24
-        height: 23
+        width: 40
+        height: 40
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d3eddd48f1bf5d430800000000000000
-      internalID: 3807225172803313213
+      spriteID: 6c6544a3ff7f5cd70800000000000000
+      internalID: 9062922500719269574
       vertices: []
       indices: 
       edges: []

@@ -1,0 +1,70 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "furnace_shadow",
+ "canvas": [
+  52,
+  14
+ ],
+ "anchor_px": [
+  26,
+  7
+ ],
+ "palette": {
+  "n": "#0C080E"
+ },
+ "layers": [
+  {
+   "name": "art",
+   "z": 0,
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    ".......n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n......",
+    "......n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n...",
+    ".....n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n..",
+    "....n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.",
+    "...n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n",
+    "..n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.",
+    "...n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n",
+    "....n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.",
+    ".....n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n..",
+    "......n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n...",
+    ".......n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n......",
+    "..........n.n.n.nnnnnnnnnnnnnnnnnnnnn.n.n.n.........",
+    "...............n.n.n.n.n.n.n.n.n.n.n.n..............",
+    "...................................................."
+   ]
+  }
+ ],
+ "poses": {
+  "f0": [
+   ".......n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n......",
+   "......n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n...",
+   ".....n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n..",
+   "....n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.",
+   "...n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n",
+   "..n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.",
+   "...n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n",
+   "....n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.",
+   ".....n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n..",
+   "......n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n...",
+   ".......n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n......",
+   "..........n.n.n.nnnnnnnnnnnnnnnnnnnnn.n.n.n.........",
+   "...............n.n.n.n.n.n.n.n.n.n.n.n..............",
+   "...................................................."
+  ]
+ },
+ "frames": [
+  {
+   "name": "f0",
+   "layers": {
+    "art": {
+     "rows": "f0",
+     "dy": 0
+    }
+   }
+  }
+ ]
+}
