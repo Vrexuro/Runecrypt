@@ -167,6 +167,39 @@ namespace Runecrypt.Tests
             Assert.Greater(afterRepress, 0, "klik baru setelah dilepas menembak lagi");
         }
 
+        // Mouse yang tergeletak diam di atas kartu pertama tidak merebut sorotan gamepad.
+        [UnityTest]
+        public IEnumerator Gamepad_WithRestingMouseOverCard_StillMoves()
+        {
+            yield return new EnterPlayMode();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            var pad = InputSystem.AddDevice<Gamepad>();
+            UpgradeDefinition second = null;
+            int tier;
+            try
+            {
+                var player = MakePlayer();
+                var panel = MakePanel();
+                yield return null;
+                player.Progress.AddXp(8);
+                panel.TryOpen();
+                second = panel.Shown[1];
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = panel.CardCenter(0) });
+                yield return null; yield return null;
+                InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.DpadRight));
+                yield return null; yield return null;
+                InputSystem.QueueStateEvent(pad, new GamepadState());
+                yield return null;
+                InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.South));
+                yield return null; yield return null;
+                tier = player.Upgrades.TierOf(second);
+            }
+            finally { InputSystem.RemoveDevice(pad); InputSystem.RemoveDevice(mouse); }
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1, tier);
+        }
+
         // Review akhir, temuan 1: A (gamepad) memilih kartu terakhir sekaligus Dash di frame yang sama.
         [UnityTest]
         public IEnumerator ClosingFrame_DoesNotDash()

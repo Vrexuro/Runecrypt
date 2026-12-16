@@ -114,7 +114,6 @@ namespace Runecrypt.Game
 
             var kb = Keyboard.current;
             var pad = Gamepad.current;
-            var mouse = Mouse.current;
             if ((kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame)) { Close(); return; }
             if (kb != null)
             {
@@ -129,22 +128,14 @@ namespace Runecrypt.Game
                 if (pad.dpad.right.wasPressedThisFrame) Highlight = Mathf.Min(shown.Count - 1, Highlight + 1);
                 if (pad.buttonSouth.wasPressedThisFrame) { Choose(Highlight); return; }
             }
-            if (mouse != null)
-            {
-                int hover = CardAt(mouse.position.ReadValue());
-                if (hover >= 0) Highlight = hover;
-                if (hover >= 0 && mouse.leftButton.wasPressedThisFrame) { Choose(hover); return; }
-            }
+            int hover = MenuInput.Hover(cards); // mouse diam tidak merebut sorotan gamepad
+            if (hover >= 0) Highlight = hover;
+            if (hover >= 0 && MenuInput.Clicked()) { Choose(hover); return; }
             PaintHighlight();
         }
 
-        // Kanvas Overlay: kamera null (tanpa EventSystem, lihat ledger Task 4).
-        int CardAt(Vector2 screen)
-        {
-            for (int i = 0; i < shown.Count; i++)
-                if (cards[i].gameObject.activeSelf && RectTransformUtility.RectangleContainsScreenPoint(cards[i], screen, null)) return i;
-            return -1;
-        }
+        // Kanvas Overlay: posisi dunia = piksel layar (untuk test).
+        internal Vector2 CardCenter(int i) => cards[i].TransformPoint(cards[i].rect.center);
 
         void Refresh()
         {
