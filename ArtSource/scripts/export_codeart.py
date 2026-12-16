@@ -96,6 +96,8 @@ DEST = {
     "furnace_shadow": ART / "Finale",
     "boss_chest": ART / "Finale",
     "boss_chest_shadow": ART / "Finale",
+    "sealed_gate": ART / "Finale",
+    "sealed_gate_shadow": ART / "Finale",
 }
 
 

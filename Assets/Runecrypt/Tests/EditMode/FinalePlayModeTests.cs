@@ -31,7 +31,7 @@ namespace Runecrypt.Tests
             return go.AddComponent<T>();
         }
 
-        static (FloorDirector d, FinaleDirector f) MakeFinale(float fusion = 0.2f, float ending = 0.2f)
+        static (FloorDirector d, FinaleDirector f) MakeFinale(float fusion = 0.2f, float ending = 0.2f, SealedGate gate = null)
         {
             FinaleDirector finale = null;
             var d = Make(configure: f =>
@@ -40,7 +40,7 @@ namespace Runecrypt.Tests
                 finale = f.gameObject.AddComponent<FinaleDirector>();
                 var chest = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/BossChest.prefab").GetComponent<BossChest>();
                 finale.Configure(Scene("fusion", fusion), Scene("ending", ending), MiniTemplate(), chest,
-                    Template<SealedGate>("GateTemplate"), Template<Furnace>("FurnaceTemplate"));
+                    gate != null ? gate : Template<SealedGate>("GateTemplate"), Template<Furnace>("FurnaceTemplate"));
             });
             return (d, finale);
         }
@@ -80,6 +80,53 @@ namespace Runecrypt.Tests
             Assert.AreEqual(1, chests);
             Assert.AreEqual(1, gates);
             Assert.IsTrue(lit, "tungku arena menyala");
+        }
+
+        [Test]
+        public void GateCell_AgainstTopWall_AndClearOfTheTopDoor()
+        {
+            foreach (bool topDoor in new[] { false, true })
+            {
+                var cell = FinaleDirector.GateCell(topDoor);
+                Assert.AreEqual(RoomMap.Height - 3, cell.y, "menempel ke dinding atas");
+                // Gerbang 4 petak di sekitar x+1; pintu atas di x 14-15.
+                if (topDoor) Assert.Greater(cell.x - 1, 16, "tidak menutupi pintu masuk");
+            }
+        }
+
+        // Gerbang dan peti muncul di tempat tetap; pemain yang sedang berdiri di situ dipindah ke depannya.
+        [UnityTest]
+        public IEnumerator RealGate_AndChest_NeverTrapThePlayer([Values(true, false)] bool onGate)
+        {
+            yield return new EnterPlayMode();
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/SealedGate.prefab").GetComponent<SealedGate>();
+            var (d, f) = MakeFinale(gate: prefab);
+            yield return null;
+            d.EnterRoom(d.Layout.Boss, DoorSide.Down);
+            yield return Until(() => d.ActiveMiniBoss != null && !d.ActiveMiniBoss.InIntro, 6f);
+            var player = PlayerController.Instance;
+            var floor = d.CurrentInstance.WorldRect;
+            player.transform.position = onGate ? floor.min + new Vector2(15f, 14.5f) : floor.min + new Vector2(11.5f, 11.5f);
+            Physics2D.SyncTransforms();
+            Kill(d.ActiveMiniBoss.Enemy);
+            yield return Until(() => Gate() != null, 3f);
+            yield return null;
+            var gate = Gate();
+            bool early = gate.CanInteract;
+            yield return Until(() => gate.CanInteract, 4f);
+            bool open = gate.CanInteract, loop = gate.GetComponent<SpriteFlipbook>().enabled;
+            Vector2 at = player.transform.position;
+            var chest = Object.FindFirstObjectByType<BossChest>().GetComponent<Collider2D>();
+            float top = gate.GetComponent<SpriteRenderer>().bounds.max.y;
+            bool trapped = gate.GetComponent<Collider2D>().OverlapPoint(at) || chest.OverlapPoint(at);
+            bool onFloor = at.y < floor.yMax - 1f && at.y > floor.yMin + 1f;
+            yield return new ExitPlayMode();
+            Assert.IsFalse(early, "masih tersegel saat muncul");
+            Assert.IsTrue(open);
+            Assert.IsTrue(loop);
+            Assert.IsFalse(trapped);
+            Assert.AreEqual(floor.yMax - 1f, top, 0.05f, "puncak gerbang menyentuh dinding dan tidak terpotong");
+            Assert.IsTrue(onFloor, "pemain tetap di dalam ruangan");
         }
 
         [UnityTest]

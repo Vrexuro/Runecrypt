@@ -90,6 +90,26 @@ namespace Runecrypt.Tests
             Assert.Less(furnace.transform.Find("Shadow").GetComponent<SpriteRenderer>().sortingOrder, body.sortingOrder);
         }
 
+        // Dulu gerbang 2x2 petak, tanpa bayangan, digambar di atas pemain, dan berdiri lepas dari dinding.
+        [Test]
+        public void SealedGate_IsSolid_Grounded_AndReachesTheWall()
+        {
+            var gate = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/SealedGate.prefab");
+            var body = gate.GetComponent<SpriteRenderer>();
+            var box = gate.GetComponent<BoxCollider2D>();
+            Assert.IsFalse(box.isTrigger);
+            Assert.AreEqual(LayerMask.NameToLayer("Props"), gate.layer);
+            Assert.GreaterOrEqual(box.size.x, body.sprite.bounds.size.x - 0.8f, "selebar tiang");
+            Assert.GreaterOrEqual(box.offset.y + box.size.y / 2f, 1.5f, "tidak ada celah di belakangnya");
+            Assert.Less(body.sortingOrder, PlayerOrder(), "pemain di depan gerbang tidak tertutup");
+            var shadow = gate.transform.Find("Shadow");
+            Assert.IsNotNull(shadow, "menapak di lantai");
+            Assert.Less(shadow.GetComponent<SpriteRenderer>().sortingOrder, body.sortingOrder);
+            var so = new SerializedObject(gate.GetComponent<SealedGate>());
+            Assert.AreEqual(4, so.FindProperty("opening").arraySize, "tersegel, menyala, retak, bergeser");
+            Assert.IsFalse(gate.GetComponent<SpriteFlipbook>().enabled, "bara berdenyut setelah terbuka");
+        }
+
         [Test]
         public void PemadamDoor_IsVeilWithAura()
         {

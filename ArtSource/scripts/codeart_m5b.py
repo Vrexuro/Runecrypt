@@ -326,11 +326,237 @@ def chest_open():
     return g
 
 
+# ---------- Gerbang Segel ----------
+GX = 31.5  # poros 64x64; ambang dan tangga di kaki, lengkung di atas
+
+
+def gate_hole(x, y, grow=0.0):
+    """Lubang pintu: lebar 26, lengkung berpusat di baris 26, dasar baris 54."""
+    dx = abs(x - GX)
+    if y > 54:
+        return False
+    return dx <= 12.5 + grow if y >= 26 else dx * dx + (y - 26) ** 2 <= (12.7 + grow) ** 2
+
+
+def gate_stone(x, y, c):
+    """Cahaya dari kiri atas: sisi kanan gerbang satu tingkat lebih gelap."""
+    return {"R": "4", "4": "3", "3": "2", "2": "1"}.get(c, c) if x > GX + 14 else c
+
+
+def gate_frame(g, lit):
+    # bahu tembok runtuh di kiri kanan: bata yang sama dengan dinding makam, tepinya bertangga
+    for y in range(12, 56):
+        step = 0 if y >= 44 else 2 if y >= 35 else 4 if y >= 27 else 7 if y >= 19 else 10
+        for x in range(2 + step, 62 - step):
+            g.put(x, y, gate_stone(x, y, brick(g, x, y, 2, 61, 4, 12)))
+        g.put(2 + step, y, "3")
+    for y, step in ((44, 0), (35, 2), (27, 4), (19, 7), (12, 10)):  # puncak tiap undakan terkena cahaya
+        for x in range(2 + step, 10 + step):
+            g.put(x, y, "4")
+            g.put(63 - x, y, "3")
+    # tiang: balok besar berselang lebar, 8 baris per balok
+    for y in range(24, 55):
+        row, fy = (y - 24) // 8, (y - 24) % 8
+        wide = 10 if row % 2 else 8
+        for i in range(wide):
+            c = "1" if fy == 7 else "4" if fy == 0 or i == wide - 1 else "2" if i < 2 or fy == 6 else "3"
+            g.put(int(GX - 13 - i), y, c)
+            c = "1" if fy == 7 or i == wide - 1 else "3" if fy == 0 else "2"
+            g.put(int(GX + 14 + i), y, c)
+    # balok lengkung, satu per 20 derajat, berselang panjang pendek
+    for y in range(0, 27):
+        for x in range(64):
+            if gate_hole(x, y) or not gate_hole(x, y, 9.5):
+                continue
+            a = math.degrees(math.atan2(26.5 - y, x - GX))
+            n = int(a // 20)
+            r = math.hypot(x - GX, y - 26)
+            if r > (22.2 if n % 2 else 20.6):
+                continue
+            seam = a % 20 < 60 / r
+            c = "1" if seam else "R" if r > 19.4 and 60 < a < 150 else "4" if r > 19.4 and a >= 45 else "2" if r < 14.6 else "3"
+            g.put(x, y, gate_stone(x, y, c) if c != "1" else c)
+    # batu kunci: nyala di dalam belah ketupat, lambang yang sama dengan tungku dan peti
+    for y in range(1, 17):
+        half = 6 - y // 6
+        for x in range(64):
+            if abs(x - GX) <= half:
+                edge = abs(x - GX) > half - 1
+                g.put(x, y, "R" if y == 1 else "1" if y == 16 or (edge and x > GX) else "4" if edge else "3")
+    hot = "w" if lit else "o"
+    for y, half in ((4, 0), (5, 1), (6, 2), (7, 3), (8, 3), (9, 3), (10, 2), (11, 1), (12, 0)):
+        for x in range(64):
+            d = abs(x - GX)
+            if d <= half + .5:
+                g.put(x, y, "1" if d > half - .5 else ("y" if lit else "d") if d > 1 else hot if y in (7, 8, 9) else "o")
+    # kapital dan kaki tiang lebih lebar daripada badannya
+    for x0, w in ((8, 12), (44, 12)):
+        for i in range(w):
+            for y, c in ((23, "R"), (24, "4"), (25, "2"), (26, "1")):
+                if not gate_hole(x0 + i, y):
+                    g.put(x0 + i, y, gate_stone(x0 + i, y, c))
+            for y, c in ((49, "R"), (50, "4"), (51, "3"), (52, "3"), (53, "2"), (54, "1")):
+                g.put(x0 + i, y, gate_stone(x0 + i, y, c))
+    # relung lilin di kedua tiang
+    for x0 in (12, 48):
+        for y in range(32, 43):
+            for i in range(5):
+                if y > 32 or 0 < i < 4:
+                    g.put(x0 + i - 1, y, "n")
+        for i in range(5):
+            g.put(x0 + i - 1, 43, "4" if x0 < 30 else "3")
+        for y in (40, 41, 42):
+            g.put(x0 + 1, y, "R"); g.put(x0 + 2, y, "A")
+        if lit:
+            for x, y, c in ((x0 + 1, 39, "y"), (x0 + 2, 39, "o"), (x0 + 1, 38, "w"), (x0 + 1, 37, "o")):
+                g.put(x, y, c)
+            for x, y in ((x0 - 1, 37), (x0 + 3, 37), (x0 - 1, 39), (x0 + 3, 39)):
+                g.put(x, y, "b")
+        else:
+            g.put(x0 + 1, 39, "i")
+
+
+def gate_step(g, lit):
+    """Ambang dua undak yang menjorok ke lantai: muka atas terang, muka depan gelap, tepinya aus."""
+    for x in range(3, 61):
+        for y, c in ((55, "R"), (56, "4"), (57, "3"), (58, "1")):
+            g.put(x, y, gate_stone(x, y, c) if x > 48 else c)
+    for x in range(8, 56):
+        for y, c in ((59, "4"), (60, "3"), (61, "2"), (62, "1")):
+            g.put(x, y, gate_stone(x, y, c) if x > 48 else c)
+    for x in (14, 27, 39, 50):
+        g.put(x, 57, "1"); g.put(x, 56, "2")
+    for x in (19, 33, 45):
+        g.put(x, 61, "1"); g.put(x, 60, "2")
+    if lit:  # cahaya bara jatuh di ambang
+        for x in range(64):
+            d = abs(x - GX)
+            if d < 12:
+                g.put(x, 55, "y" if d < 6 else "B"); g.put(x, 56, "B" if d < 9 else "b")
+            if d < 9:
+                g.put(x, 59, "B"); g.put(x, 60, "b")
+
+
+def gate_wear(g):
+    for x, y in ((9, 45), (10, 46), (10, 47), (54, 28), (55, 29), (55, 30), (54, 31), (41, 9), (42, 10), (42, 11)):
+        g.put(x, y, "k")
+    for x, y, c in ((2, 54, "M"), (3, 54, "m"), (2, 53, "m"), (4, 55, "M"), (5, 55, "m"), (3, 56, "m"), (59, 54, "m"), (60, 55, "M"), (59, 55, "m"),
+                    (4, 34, "M"), (5, 34, "m"), (9, 59, "m"), (54, 60, "M"), (9, 18, "m"), (10, 18, "M"), (57, 34, "m"),
+                    (0, 58, "3"), (1, 58, "2"), (0, 59, "1"), (1, 59, "1"), (62, 59, "2"), (62, 60, "1"), (5, 61, "3"), (5, 62, "1"), (6, 62, "1"),
+                    (3, 12, "."), (12, 12, "."), (51, 12, "."), (7, 27, "."), (56, 27, ".")):
+        g.put(x, y, c)
+
+
+def gate_leaves(g, gap, seal):
+    """Dua daun batu; gap = setengah celah. Tiap daun bergeser masuk ke tiang, jadi ukirannya ikut bergeser."""
+    for y in range(12, 55):
+        for x in range(18, 46):
+            if not gate_hole(x, y):
+                continue
+            d = abs(x - GX)
+            if d < gap:
+                continue
+            u = d - gap  # jarak dari bibir daun
+            left = x < GX
+            c = "2"
+            if u < 1:
+                c = "4" if left else "3"
+            elif y in (20, 37, 53) or (u > 10 and y > 20):
+                c = "1"
+            elif y in (21, 38) or 9 < u <= 10 and y > 21:
+                c = "3"
+            elif (x * 7 + y * 5) % 23 == 0:
+                c = "1"
+            if y in (30, 31, 46, 47):  # pita besi dan paku keling
+                c = "I" if y in (30, 46) else "i"
+                if u in (4, 8) or int(u) in (4, 8):
+                    c = "R" if y in (30, 46) else "1"
+            g.put(x, y, c)
+    if seal is None:
+        return
+    # segel bundar: cincin kuningan, nyala di tengah, terbelah mengikuti daun
+    for y in range(28, 48):
+        for x in range(18, 46):
+            d = abs(x - GX)
+            if d < gap or not gate_hole(x, y):
+                continue
+            u = (d - gap) * (1 if x > GX else -1)
+            r = math.hypot(u, y - 37.5)
+            if r > 8.6:
+                continue
+            c = "k" if r > 7.8 else ("Y" if y < 35 and u < 3 else "G" if u < 4 else "g") if r > 5.8 else "q" if r > 5 else "1"
+            flame = 3.1 - abs(y - 39) * .62 if y >= 39 else 3.1 - (39 - y) * .55
+            if r <= 5 and abs(u) < flame:
+                c = {"cold": "d", "hot": "o", "burst": "y"}[seal]
+                if abs(u) < flame - 1.3 and y > 36:
+                    c = {"cold": "o", "hot": "y", "burst": "w"}[seal]
+            g.put(x, y, c)
+
+
+def gate_stairs(g, pulse):
+    """Tangga turun ke perut makam: makin jauh makin sempit dan gelap, bara berdenyut di ujungnya."""
+    for y in range(12, 55):
+        for x in range(64):
+            if gate_hole(x, y):
+                g.put(x, y, "n")
+    treads = ((50, 54, 12.5, "3", "2", "1"), (45, 49, 11, "2", "2", "1"), (41, 44, 9.6, "2", "1", "k"), (37, 40, 8.4, "1", "1", "k"), (34, 36, 7.3, "1", "k", "k"))
+    for y0, y1, half, top, mid, low in treads:
+        for y in range(y0, y1 + 1):
+            for x in range(64):
+                d = abs(x - GX)
+                if d <= half:
+                    g.put(x, y, top if y == y0 else low if y == y1 else mid)
+                elif d <= 12.5:  # dinding lorong
+                    g.put(x, y, "1" if (y // 3 + int(d)) % 3 else "k")
+    # cahaya dari bawah: menyapu bibir tiap anak tangga, makin dekat ujung makin terang
+    for y0, _, half, *_ in treads:
+        reach = half - 1.5 - (y0 - 34) * .12 + pulse
+        for x in range(64):
+            d = abs(x - GX)
+            if d <= min(reach, half):
+                g.put(x, y0, ("o" if d < reach - 3 else "B") if y0 < 41 else ("B" if d < reach - 3 else "b"))
+    # cahaya naik dari bawah anak tangga terakhir: setengah lingkaran yang terpotong bibir tangga
+    for y in range(17, 34):
+        for x in range(64):
+            r = math.hypot((x - GX) * .82, (34 - y) * .95) - pulse * 1.1
+            if gate_hole(x, y) and r < 11.5:
+                dither = (x + y) % 2
+                c = "y" if r < 2.6 else "o" if r < 4.4 else "d" if r < 6.2 or (r < 7 and dither) else "b" if r < 8.6 else "q" if r < 10 or dither else None
+                if c:
+                    g.put(x, y, c)
+    for y in range(13, 34):  # sisi lorong dekat cahaya
+        for x in range(64):
+            d = abs(x - GX)
+            if gate_hole(x, y) and g.at(x, y) == "n" and d > 9 and (x + y * 2) % 5 == 0:
+                g.put(x, y, "b" if y > 22 else "1")
+
+
+def sealed_gate(gap, seal, pulse=None):
+    g = Grid(64, 64)
+    lit = pulse is not None or seal == "burst"
+    gate_frame(g, lit)
+    if gap:
+        gate_stairs(g, pulse or 0)
+    gate_leaves(g, gap, seal)
+    gate_step(g, pulse is not None)
+    for x in range(64):  # daun dan tangga menjorok ke dalam: bayangan lengkung di tepi atas dan kiri
+        for y in range(12, 55):
+            if gate_hole(x, y) and not gate_hole(x - 1, y - 1) and g.at(x, y) in "234":
+                g.put(x, y, "1")
+    gate_wear(g)
+    g.outline()
+    return g
+
+
 SPECS = {"furnace": write("furnace", [furnace(False)] + [furnace(True, t) for t in range(4)], [20, 39]),
          "furnace_shadow": write("furnace_shadow", [shadow(52, 14, 26.5, 25, 5)], [26, 7]),
          "boss_chest": write("boss_chest", [chest_closed(), chest_open()], [16, 30]),
          "boss_chest_shadow": write("boss_chest_shadow", [shadow(38, 10, 19.5, 18, 4)], [19, 5]),
-         "furnace_top": write("furnace_top", [furnace_top()], [20, 39])}
+         "furnace_top": write("furnace_top", [furnace_top()], [20, 39]),
+         # f0 tersegel, f1 segel menyala, f2 retak, f3 bergeser, f4..f7 terbuka dan bara berdenyut
+         "sealed_gate": write("sealed_gate", [sealed_gate(0, "cold"), sealed_gate(0, "burst"), sealed_gate(1.6, "burst"), sealed_gate(5.6, "hot", 0)]
+                              + [sealed_gate(9.6, None, p) for p in (0, .6, 1.2, .6)], [32, 62]),
+         "sealed_gate_shadow": write("sealed_gate_shadow", [shadow(72, 14, 36.5, 35, 4)], [36, 7])}
 
 if __name__ == "__main__":
     for name, spec in SPECS.items():

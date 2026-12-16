@@ -24,9 +24,14 @@ namespace Runecrypt.Game
         [SerializeField] GameObject[] fxPrefabs = new GameObject[0];
 
         // Sel peta 30x17 (keputusan Claude, spec §5–§7: posisi diserahkan ke builder).
-        static readonly Vector2Int ArenaFurnaceCell = new Vector2Int(14, 8), ChestCell = new Vector2Int(11, 11), GateCell = new Vector2Int(14, 14);
+        static readonly Vector2Int ArenaFurnaceCell = new Vector2Int(14, 8), ChestCell = new Vector2Int(11, 11);
         static readonly Vector2Int LastFurnaceCell = new Vector2Int(14, 14), GuruCell = new Vector2Int(14, 10), EntryCell = new Vector2Int(14, 2);
         static readonly Vector2Int LeftCell = new Vector2Int(3, 8), RightCell = new Vector2Int(26, 8), SmokeCell = new Vector2Int(2, 15), FrontCell = new Vector2Int(14, 12);
+
+        static readonly Vector2 Middle = new Vector2(0.5f, 0f); // x 14,5 = tengah ruangan 30 petak
+        static readonly Vector2 GateOffset = new Vector2(0.5f, -0.5f); // puncaknya tepat di kaki dinding, yang digambar di atas benda
+        // Menempel ke dinding atas; bergeser ke kanan kalau pintu masuk arena ada di situ.
+        internal static Vector2Int GateCell(bool topDoor) => new Vector2Int(topDoor ? 19 : 14, 14);
 
         public event Action GuruDefeated;
         internal RoomInstance Deepest { get; private set; }
@@ -60,27 +65,44 @@ namespace Runecrypt.Game
             floor = director;
             bossRoom = boss;
             Deepest = deepest;
-            ArenaFurnace = Place(furnacePrefab, boss, ArenaFurnaceCell, true);
+            ArenaFurnace = Place(furnacePrefab, boss, ArenaFurnaceCell, Middle);
             if (ArenaFurnace != null) ArenaFurnace.gameObject.SetActive(false); // ikut SetLive ruang boss
-            LastFurnace = Place(furnacePrefab, deepest, LastFurnaceCell, true);
+            LastFurnace = Place(furnacePrefab, deepest, LastFurnaceCell, Middle);
             if (LastFurnace != null) LastFurnace.gameObject.SetActive(false);
         }
 
-        static T Place<T>(T prefab, RoomInstance room, Vector2Int cell, bool between) where T : Component
+        static T Place<T>(T prefab, RoomInstance room, Vector2Int cell, Vector2 offset) where T : Component
         {
             if (prefab == null || room == null) return null;
-            Vector2 at = room.CellCenter(cell) + (between ? new Vector2(0.5f, 0f) : Vector2.zero); // x 14,5 = tengah ruangan 30 petak
+            Vector2 at = room.CellCenter(cell) + offset;
             var c = Instantiate(prefab, at, Quaternion.identity, room.transform);
             c.gameObject.SetActive(true);
+            KeepPlayerOut(c);
             return c;
+        }
+
+        // Benda padat yang muncul di atas pemain menjebaknya (fisika tidak selalu mendorong keluar): pindahkan ke depannya.
+        static void KeepPlayerOut(Component prop)
+        {
+            var player = PlayerController.Instance;
+            if (player == null || !prop.TryGetComponent<Collider2D>(out var box)) return;
+            Physics2D.SyncTransforms();
+            Vector2 at = player.transform.position;
+            if (Vector2.Distance(box.ClosestPoint(at), at) < 0.4f) MovePlayer(player, new Vector2(at.x, box.bounds.min.y - 0.6f));
+        }
+
+        static void MovePlayer(PlayerController player, Vector2 pos)
+        {
+            player.transform.position = pos;
+            if (player.TryGetComponent<Rigidbody2D>(out var body)) { body.position = pos; body.linearVelocity = Vector2.zero; }
         }
 
         public void BeginAfterPemadam(RoomInstance arena)
         {
             if (ArenaFurnace != null) ArenaFurnace.Light(false);
-            var chest = Place(chestPrefab, arena, ChestCell, false);
+            var chest = Place(chestPrefab, arena, ChestCell, Vector2.zero);
             if (chest != null) chest.Init(BossChestRoll.Roll(Run.Random.Stream("bosschest")));
-            var gate = Place(gatePrefab, arena, GateCell, true);
+            var gate = Place(gatePrefab, arena, GateCell(arena.Gate(DoorSide.Up) != null), GateOffset);
             if (gate != null) gate.Entered += () => { if (!entering) StartCoroutine(EnterDeepest()); };
         }
 
@@ -116,12 +138,7 @@ namespace Runecrypt.Game
                 Guru.gameObject.SetActive(false); // aktif setelah cutscene penyatuan
             }
             var player = PlayerController.Instance;
-            if (player != null)
-            {
-                Vector2 pos = Deepest.CellCenter(EntryCell) + new Vector2(0.5f, 0f);
-                player.transform.position = pos;
-                if (player.TryGetComponent<Rigidbody2D>(out var body)) { body.position = pos; body.linearVelocity = Vector2.zero; }
-            }
+            if (player != null) MovePlayer(player, Deepest.CellCenter(EntryCell) + new Vector2(0.5f, 0f));
             var cam = FindFirstObjectByType<CameraFollow>();
             if (cam != null) cam.SetRoom(Deepest.WorldRect, snap: true);
             Context = BuildContext();

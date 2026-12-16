@@ -109,3 +109,16 @@ Pola yang sama (pengamatan sendiri, prinsip saja):
 - Papan kayu terlihat sebagai garis mendatar 1 px, bukan satu warna rata.
 - Peti boss atau langka: lebih besar atau logamnya lebih terang, bukan bentuk yang sama sekali baru.
 - Terbuka: tutup rebah ke belakang memperlihatkan sisi dalam yang gelap, sprite lebih tinggi.
+
+## 7. Studi gambar gerbang (dilihat langsung, 16 Des 2026)
+
+Dilihat: Enter the Gungeon, Dead Cells, CrossCode, Zelda (A Link Between Worlds, Minish Cap), Hollow Knight, Terraria, Hyper Light Drifter, Death's Door, Cult of the Lamb, Undertale, Crypt of the NecroDancer, Stardew Valley, Shovel Knight (13 seri). Pintu boss Isaac dilihat hanya supaya tidak ditiru (tengkorak bertanduk, merah).
+
+Pola yang sama (pengamatan sendiri, prinsip saja):
+- Gerbang menempel atau masuk ke dinding; tidak pernah berdiri sendiri di tengah lantai.
+- Tiang dan lengkungan dari balok yang terlihat satu per satu, tepinya tidak lurus.
+- Satu lambang besar di tengah daun pintu atau di puncak; sisanya berkontras rendah.
+- Ada ambang atau undakan di kaki, jadi terlihat berat dan menapak.
+- Dua titik cahaya di kiri kanan mengarahkan mata ke pintu.
+
+Sumber: berkas gambar di fandom.com untuk enterthegungeon, deadcells, crosscode, zelda, hollowknight, terraria, hyperlightdrifter, deaths-door-game, cult-of-the-lamb, undertale, crypt-of-the-necrodancer, stardewvalley, shovelknight.

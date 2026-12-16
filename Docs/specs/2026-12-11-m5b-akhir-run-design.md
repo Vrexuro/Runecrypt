@@ -68,7 +68,7 @@ Referensi cutscene: `reports/Referensi cutscene boss akhir.md` (13 game 2D).
 
 ## 6. Gerbang Segel dan tungku
 
-- Gerbang Segel muncul di arena boss setelah Sang Pemadam kalah: batu besar dengan rune api yang menyala, sekaligus sumber cahaya (Light2D).
+- Gerbang Segel muncul di arena boss setelah Sang Pemadam kalah: batu besar dengan rune api yang menyala, sekaligus sumber cahaya (Light2D). *(16 Des 2026: digambar ulang 4x4 petak dan menempel ke dinding atas; tersegel lalu terbuka.)*
 - Interact (F / tombol X gamepad) dengan kartu info **DESCEND** ("The heart of the crypt."). Tidak ada pilihan keluar.
 - Masuk gerbang: fade keluar, pemain dipindah ke Ruang Terdalam, fade masuk, cutscene penyatuan dimulai.
 - Tungku mati di arena boss menyala lagi saat boss kalah (sprite dan Light2D, tanpa cutscene).

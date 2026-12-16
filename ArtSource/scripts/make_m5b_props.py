@@ -1,6 +1,6 @@
 """Properti akhir run (spec M5b §5–§7, §12).
 Pemakaian: python make_m5b_props.py <folder_output>   (Assets/Runecrypt/Art/Finale)
-Keluaran: curse_dim (8x8 ikon HUD), sealed_gate_0..1 (32x32, rune api berdenyut),
+Keluaran: curse_dim (8x8 ikon HUD),
 door_gold (16x16 bingkai pintu ruang harta), door_veil_0..1 (16x16 tirai pintu boss)."""
 import math
 import os
@@ -14,8 +14,6 @@ OUTLINE = (10, 8, 14)
 WOOD, WOOD_DARK, WOOD_LIGHT = (70, 44, 34), (46, 28, 24), (98, 64, 46)
 IRON, IRON_LIGHT = (62, 58, 72), (120, 112, 136)
 GOLD, GOLD_LIGHT = (196, 150, 56), (255, 214, 110)
-STONE, STONE_DARK, STONE_LIGHT = (58, 54, 66), (36, 32, 42), (88, 82, 98)
-RUNE, RUNE_HOT = (255, 120, 40), (255, 226, 150)
 EMBER, EMBER_HOT = (255, 96, 32), (255, 200, 90)
 CURSE, CURSE_LIGHT = (110, 70, 170), (190, 150, 240)
 VEIL, VEIL_LIGHT = (24, 18, 32), (60, 50, 76)
@@ -56,29 +54,6 @@ def curse_icon():
     return im
 
 
-def gate(frame):
-    im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    px = im.load()
-    for y in range(2, 32):                                        # lengkung batu
-        for x in range(4, 28):
-            cx = x - 15.5
-            if y < 10 and math.hypot(cx, (y - 10) * 1.2) > 12:
-                continue
-            inner = abs(cx) < 7 and y > 8
-            px[x, y] = ((14, 8, 10) if inner else (STONE_LIGHT if (x + y) % 7 == 0 else STONE)) + (255,)
-    pulse = RUNE_HOT if frame else RUNE
-    for y in range(9, 31, 4):                                     # rune api di kedua tiang
-        for x in (5, 25):
-            px[x, y] = pulse + (255,)
-            px[x + 1, y + 1] = RUNE + (255,)
-    for x in range(11, 21, 3):                                    # rune di lengkung
-        px[x, 5] = pulse + (255,)
-    for y in range(12, 31):                                       # cahaya tipis dari celah
-        px[15, y] = px[16, y] = ((70, 26, 12) if frame else (54, 20, 10)) + (255,)
-    outline(im)
-    return im
-
-
 def door_gold():
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = im.load()
@@ -104,7 +79,6 @@ def door_veil(frame):
 
 save(curse_icon(), "curse_dim")
 for f in range(2):
-    save(gate(f), f"sealed_gate_{f}")
     save(door_veil(f), f"door_veil_{f}")
 save(door_gold(), "door_gold")
 print("ok")

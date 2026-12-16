@@ -1,0 +1,70 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "sealed_gate_shadow",
+ "canvas": [
+  72,
+  14
+ ],
+ "anchor_px": [
+  36,
+  7
+ ],
+ "palette": {
+  "n": "#0C080E"
+ },
+ "layers": [
+  {
+   "name": "art",
+   "z": 0,
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    ".......n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.n....",
+    "....n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n...",
+    "...n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n..",
+    "..n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.",
+    "...n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n",
+    "..n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.",
+    "...n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n..",
+    "....n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n...",
+    ".......n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.n....",
+    "........n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.n.......",
+    "...........n.n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.n..........",
+    "................n.n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnn.n.n.n.n.n.............",
+    ".....................n.n.n.n.n.n.n.n.n.n.n.n.n.n.n.n....................",
+    "........................................................................"
+   ]
+  }
+ ],
+ "poses": {
+  "f0": [
+   ".......n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.n....",
+   "....n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n...",
+   "...n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n..",
+   "..n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.",
+   "...n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n",
+   "..n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.",
+   "...n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n..",
+   "....n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n...",
+   ".......n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.n....",
+   "........n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.n.......",
+   "...........n.n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.n.n..........",
+   "................n.n.n.n.nnnnnnnnnnnnnnnnnnnnnnnnn.n.n.n.n.n.............",
+   ".....................n.n.n.n.n.n.n.n.n.n.n.n.n.n.n.n....................",
+   "........................................................................"
+  ]
+ },
+ "frames": [
+  {
+   "name": "f0",
+   "layers": {
+    "art": {
+     "rows": "f0",
+     "dy": 0
+    }
+   }
+  }
+ ]
+}

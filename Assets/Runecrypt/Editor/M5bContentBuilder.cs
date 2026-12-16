@@ -74,17 +74,24 @@ namespace Runecrypt.EditorTools
             return go;
         }
 
-        // Gerbang Segel 32x32 (2x2 petak): rune api berdenyut dan Light2D jingga (spec §6).
+        // Gerbang Segel 64x64 (4x4 petak): punggungnya menempel ke dinding atas, jadi padat dari ambang sampai dinding.
         static void BuildGate()
         {
             var go = new GameObject("SealedGate") { layer = LayerMask.NameToLayer("Props") };
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = S("sealed_gate_0");
-            sr.sortingOrder = 3;
-            Flipbook(go, "sealed_gate_", 2, 2f, true);
-            go.AddComponent<BoxCollider2D>().size = new Vector2(1.6f, 0.8f);
-            Glow(go, new Color(1f, 0.55f, 0.25f), 1f, 3f);
-            go.AddComponent<SealedGate>();
+            sr.sortingOrder = -1;
+            Part(go, "Shadow", "sealed_gate_shadow_0", new Vector2(0.15f, -1.75f), -2).color = new Color(1f, 1f, 1f, 0.55f);
+            Flipbook(go, "sealed_gate_", 4, 3f, false, first: 4);
+            var box = go.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(3.4f, 3.4f);
+            box.offset = new Vector2(0f, 0.3f);
+            Glow(go, new Color(1f, 0.58f, 0.28f), 1.4f, 5f).transform.localPosition = new Vector2(0f, -0.6f); // di anak tangga
+            var so = new SerializedObject(go.AddComponent<SealedGate>());
+            var opening = so.FindProperty("opening");
+            opening.arraySize = 4;
+            for (int i = 0; i < 4; i++) opening.GetArrayElementAtIndex(i).objectReferenceValue = S("sealed_gate_" + i);
+            so.ApplyModifiedPropertiesWithoutUndo();
             Save(go, "SealedGate");
         }
 
