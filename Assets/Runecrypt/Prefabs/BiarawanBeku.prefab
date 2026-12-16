@@ -317,6 +317,7 @@ MonoBehaviour:
   shardCount: 3
   spreadDegrees: 15
   shotPrefab: {fileID: 7594441892394505363, guid: f1c0c53902c991843b017c19a8af58fb, type: 3}
+  fireProfile: {fileID: 11400000, guid: 9acb8ebd5842af84f8c6c2d538e017b5, type: 2}
 --- !u!1 &5217342027864880300
 GameObject:
   m_ObjectHideFlags: 0

@@ -100,6 +100,70 @@ namespace Runecrypt.Tests
         public void MusicFolder_Under25MB() =>
             Assert.Less(Directory.GetFiles(Root + "Audio/Music", "*.ogg").Sum(f => new FileInfo(f).Length), 25L * 1024 * 1024);
 
+        static T Asset<T>(string path) where T : Object
+        {
+            var a = AssetDatabase.LoadAssetAtPath<T>(Root + path + ".asset");
+            Assert.IsNotNull(a, path);
+            return a;
+        }
+
+        static FeedbackProfile Field(string prefab, System.Type brain, string field)
+        {
+            var c = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Prefabs/" + prefab + ".prefab").GetComponent(brain);
+            var p = new SerializedObject(c).FindProperty(field).objectReferenceValue as FeedbackProfile;
+            Assert.IsNotNull(p, prefab + "." + field);
+            Assert.IsNotEmpty(p.clips, p.name);
+            Assert.IsTrue(p.clips.All(x => x != null), p.name);
+            return p;
+        }
+
+        [Test]
+        public void EveryEnemyKind_HasOwnDeathClip()
+        {
+            var defs = AssetDatabase.FindAssets("t:EnemyDefinition", new[] { Root + "Data/Enemies" })
+                .Select(g => AssetDatabase.LoadAssetAtPath<EnemyDefinition>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
+            Assert.AreEqual(9, defs.Length);
+            foreach (var d in defs) Assert.IsTrue(d.deathProfile != null && d.deathProfile.clips.Length == 1 && d.deathProfile.clips[0] != null, d.name);
+            CollectionAssert.AllItemsAreUnique(defs.Select(d => d.deathProfile.clips[0].name));
+            foreach (var d in defs) Assert.Greater(d.deathProfile.flashDuration, 0f, d.name + ": kedipan dari profil lama tetap ada");
+        }
+
+        [Test]
+        public void EveryTelegraphedEnemy_HasImportantWarning()
+        {
+            foreach (var p in new[] { Field("PelitaSesat", typeof(SwoopBrain), "windupProfile"), Field("JubahGuntur", typeof(BlinkBrain), "telegraphProfile"),
+                         Field("Mimik", typeof(HopBrain), "markProfile") })
+            {
+                Assert.IsTrue(p.important, p.name);
+                Assert.AreEqual(0.7f, p.volume, 0.001f, p.name);
+            }
+        }
+
+        [TestCase("Ossuarium")]
+        [TestCase("Pemungut")]
+        [TestCase("SangPemadam")]
+        [TestCase("SangGuru")]
+        public void EveryBoss_HasIntroAndDeath_ThatDuckMusic(string boss)
+        {
+            foreach (var p in new[] { Asset<MiniBossDefinition>("Data/MiniBosses/" + boss).introProfile, Asset<EnemyDefinition>("Data/Enemies/" + boss).deathProfile })
+            {
+                Assert.IsNotNull(p, boss);
+                Assert.IsTrue(p.important && p.clips[0] != null, p.name);
+                Assert.AreEqual(0.5f, p.duck, 0.001f, p.name);
+            }
+        }
+
+        [Test]
+        public void BigImpacts_DuckMusic()
+        {
+            foreach (var n in new[] { "PlayerHurt", "BlazeBurst", "StarImpact", "OssuariumImpact", "DarkBlastBig" })
+                Assert.AreEqual(0.4f, Asset<FeedbackProfile>("Data/Feedback/" + n).duck, 0.001f, n);
+            Assert.IsTrue(Asset<FeedbackProfile>("Data/Feedback/PlayerHurt").important);
+            var burst = Asset<ReactionDefinition>("Data/Reactions/LedakanCahaya").spawnProfile;
+            Assert.AreEqual("LightBurst", burst.name);
+            Assert.AreEqual("sfx_light_burst", burst.clips[0].name);
+        }
+
         // Buka scene additive bila belum terbuka, periksa setiap komponen, tutup lagi. Mengembalikan jumlahnya.
         static int InScene<T>(string name, System.Action<T> check) where T : Component
         {

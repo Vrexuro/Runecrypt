@@ -12,6 +12,7 @@ namespace Runecrypt.Game
         [SerializeField] float drift = 1.6f, telegraph = 0.6f, strike = 0.15f, recover = 0.8f;
         [SerializeField] float driftSpeed = 0.5f, blinkDistance = 4f;
         [SerializeField] LightningBolt bolt;
+        [SerializeField] FeedbackProfile blinkProfile, telegraphProfile, strikeProfile; // M5c-1
 
         Enemy enemy;
         Rigidbody2D body;
@@ -52,10 +53,16 @@ namespace Runecrypt.Game
                 if (entered == BlinkPhase.Telegraph)
                 {
                     Blink(target);
+                    FeedbackPlayer.Play(blinkProfile, body.position);
+                    FeedbackPlayer.Play(telegraphProfile, body.position);
                     lockedDir = (target - body.position).normalized;
                     if (bolt != null) bolt.ShowTelegraph(body.position, lockedDir);
                 }
-                else if (entered == BlinkPhase.Strike && bolt != null) bolt.Fire(body.position, lockedDir);
+                else if (entered == BlinkPhase.Strike)
+                {
+                    FeedbackPlayer.Play(strikeProfile, body.position);
+                    if (bolt != null) bolt.Fire(body.position, lockedDir);
+                }
             }
             if (cycle.Phase == BlinkPhase.Drift || cycle.Phase == BlinkPhase.Recover) Hide();
         }

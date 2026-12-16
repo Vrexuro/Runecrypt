@@ -12,9 +12,11 @@ namespace Runecrypt.Game
         [SerializeField] int hops = 3;
         [Tooltip("Tanda pendaratan. Unlit, sorting order 9 (keterbacaan M2.6). Dilepas dari badan saat Awake.")]
         [SerializeField] SpriteRenderer marker;
+        [SerializeField] FeedbackProfile markProfile, landProfile; // M5c-1
 
         Enemy enemy;
         HopCycle cycle;
+        HopPhase heard = HopPhase.Rest;
 
         internal HopPhase Phase => cycle.Phase;
         internal bool MarkerShown => marker != null && marker.enabled;
@@ -42,7 +44,14 @@ namespace Runecrypt.Game
             {
                 cycle.Reset(Time.time);
                 SetMarker(false);
+                heard = HopPhase.Rest; // lompatan yang terputus tidak berbunyi mendarat
                 return;
+            }
+            if (cycle.HasTarget && cycle.Phase != heard)
+            {
+                if (heard == HopPhase.Jump) FeedbackPlayer.Play(landProfile, transform.position);
+                heard = cycle.Phase;
+                if (heard == HopPhase.Mark) FeedbackPlayer.Play(markProfile, cycle.LockedTarget);
             }
             bool show = cycle.Phase != HopPhase.Rest && cycle.HasTarget;
             if (show && marker != null) marker.transform.position = cycle.LockedTarget;

@@ -432,6 +432,9 @@ MonoBehaviour:
   driftSpeed: 0.5
   blinkDistance: 4
   bolt: {fileID: 4937633421333709262}
+  blinkProfile: {fileID: 11400000, guid: e40d5685c577afe41b32c86c6dcb243f, type: 2}
+  telegraphProfile: {fileID: 11400000, guid: d8aa8ac6c0fa2224e878e76cbc315215, type: 2}
+  strikeProfile: {fileID: 11400000, guid: c03d47239c84db140b178466b669258e, type: 2}
 --- !u!1 &1441067990252110168
 GameObject:
   m_ObjectHideFlags: 0

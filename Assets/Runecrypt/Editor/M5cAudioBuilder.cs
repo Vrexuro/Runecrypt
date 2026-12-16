@@ -11,12 +11,17 @@ namespace Runecrypt.EditorTools
     {
         const string MusicClips = "Assets/Runecrypt/Audio/Music/";
         const string MusicDir = "Assets/Runecrypt/Data/Music/";
+        const string AudioDir = "Assets/Runecrypt/Audio/";
+        const string FeedbackDir = "Assets/Runecrypt/Data/Feedback/";
+        const string EnemyDir = "Assets/Runecrypt/Data/Enemies/";
+        const string PrefabDir = "Assets/Runecrypt/Prefabs/";
 
         [MenuItem("Runecrypt/M5c/Build Audio")]
         public static void Build()
         {
             ImportMusic();
             BuildTracks();
+            BuildEnemySfx();
             AssetDatabase.SaveAssets();
             Debug.Log("[M5cAudioBuilder] Musik dan profil bunyi dibangun.");
         }
@@ -90,6 +95,96 @@ namespace Runecrypt.EditorTools
             var d = AssetDatabase.LoadAssetAtPath<MiniBossDefinition>("Assets/Runecrypt/Data/MiniBosses/" + boss + ".asset");
             d.music = track;
             EditorUtility.SetDirty(d);
+        }
+
+        static void BuildEnemySfx()
+        {
+            Wire<SwoopBrain>("PelitaSesat", ("windupProfile", Warning("PelitaWindup", "sfx_pelita_windup")), ("diveProfile", Sfx("PelitaDive", "sfx_pelita_dive", 0.5f)));
+            Wire<RangedBrain>("BiarawanBeku", ("fireProfile", Sfx("BiarawanCast", "sfx_biarawan_cast", 0.5f)));
+            Wire<BlinkBrain>("JubahGuntur", ("blinkProfile", Sfx("JubahBlink", "sfx_jubah_blink", 0.5f)),
+                ("telegraphProfile", Warning("JubahTelegraph", "sfx_jubah_telegraph")), ("strikeProfile", Sfx("JubahBolt", "sfx_jubah_bolt", 0.5f)));
+            Wire<HopBrain>("Mimik", ("markProfile", Warning("MimikMark", "sfx_mimik_mark")), ("landProfile", Sfx("MimikLand", "sfx_mimik_land", 0.5f)));
+
+            foreach (var (def, clip) in new[] { ("PelitaSesat", "pelita"), ("BiarawanBeku", "biarawan"), ("JubahGuntur", "jubah"), ("Mimik", "mimik") })
+                Death(def, "sfx_" + clip + "_death", 0.45f);
+            foreach (var (def, clip) in new[] { ("Ossuarium", "ossuarium"), ("Pemungut", "pemungut"), ("SangPemadam", "pemadam"), ("SangGuru", "guru") })
+            {
+                Big(Death(def, "sfx_" + clip + "_death", 0.8f), 0.5f);
+                var boss = AssetDatabase.LoadAssetAtPath<MiniBossDefinition>("Assets/Runecrypt/Data/MiniBosses/" + def + ".asset");
+                boss.introProfile = Big(Sfx(def + "Intro", "sfx_" + clip + "_intro", 0.8f), 0.5f);
+                EditorUtility.SetDirty(boss);
+            }
+
+            // Bunyi besar yang sudah ada ikut meredam musik (spec §5).
+            foreach (var name in new[] { "PlayerHurt", "BlazeBurst", "StarImpact", "OssuariumImpact", "DarkBlastBig" })
+            {
+                var p = Existing(name);
+                p.duck = 0.4f;
+                p.important |= name == "PlayerHurt";
+                EditorUtility.SetDirty(p);
+            }
+            var blaze = Existing("BlazeBurst");
+            var burst = Sfx("LightBurst", "sfx_light_burst", blaze.volume);
+            CopyLook(blaze, burst);
+            burst.duck = 0.5f;
+            var reaction = AssetDatabase.LoadAssetAtPath<ReactionDefinition>("Assets/Runecrypt/Data/Reactions/LedakanCahaya.asset");
+            reaction.spawnProfile = burst;
+            EditorUtility.SetDirty(reaction);
+        }
+
+        static FeedbackProfile Existing(string name) => AssetDatabase.LoadAssetAtPath<FeedbackProfile>(FeedbackDir + name + ".asset");
+
+        // Klip dipasang ulang setiap build; volume hanya saat aset dibuat, supaya setelan Inspector bertahan.
+        static FeedbackProfile Sfx(string name, string clip, float volume)
+        {
+            string path = AudioDir + clip + ".wav";
+            var imp = (AudioImporter)AssetImporter.GetAtPath(path);
+            var s = imp.defaultSampleSettings;
+            if (!s.preloadAudioData) // tanpa ini bunyi pertama terlambat karena klip baru dimuat
+            {
+                s.preloadAudioData = true;
+                imp.defaultSampleSettings = s;
+                imp.SaveAndReimport();
+            }
+            var p = M1ActorBuilder.LoadOrCreate<FeedbackProfile>(FeedbackDir + name + ".asset", x => x.volume = volume);
+            p.clips = new[] { AssetDatabase.LoadAssetAtPath<AudioClip>(path) };
+            EditorUtility.SetDirty(p);
+            return p;
+        }
+
+        static FeedbackProfile Warning(string name, string clip) => Big(Sfx(name, clip, 0.7f), 0f);
+
+        static FeedbackProfile Big(FeedbackProfile p, float duck)
+        {
+            p.important = true;
+            p.duck = duck;
+            return p;
+        }
+
+        static void CopyLook(FeedbackProfile from, FeedbackProfile to)
+        {
+            to.flashColor = from.flashColor; to.flashAlpha = from.flashAlpha; to.flashDuration = from.flashDuration;
+            to.hitStop = from.hitStop; to.shakeTrauma = from.shakeTrauma; to.particlePrefab = from.particlePrefab;
+        }
+
+        // Kedipan, hit-stop, guncangan, dan partikel mati tetap sama dengan Tulang Penjaga; hanya bunyinya yang khas.
+        static FeedbackProfile Death(string enemy, string clip, float volume)
+        {
+            var p = Sfx("Death" + enemy, clip, volume);
+            CopyLook(Existing("DeathTulang"), p);
+            var def = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(EnemyDir + enemy + ".asset");
+            def.deathProfile = p;
+            EditorUtility.SetDirty(def);
+            return p;
+        }
+
+        static void Wire<T>(string prefab, params (string field, FeedbackProfile profile)[] profiles) where T : Component
+        {
+            var go = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + prefab + ".prefab");
+            var so = new SerializedObject(go.GetComponent<T>());
+            foreach (var (field, profile) in profiles) so.FindProperty(field).objectReferenceValue = profile;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SavePrefabAsset(go);
         }
 
         public static void WireFloor() => Director(("crypt", "Crypt"), ("dawn", "Dawn"), ("fallen", "Fallen"));

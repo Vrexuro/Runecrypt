@@ -60,6 +60,7 @@ namespace Runecrypt.Game
         {
             introUntil = now + definition.introSeconds;
             Enemy.SetInvulnerable(introUntil);
+            FeedbackPlayer.Play(definition.introProfile, transform.position);
         }
 
         void OnDamaged(Enemy e)

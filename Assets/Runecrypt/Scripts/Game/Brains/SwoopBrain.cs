@@ -13,10 +13,12 @@ namespace Runecrypt.Game
         [Tooltip("Mata (unlit, sorting order 10) dan sprite mata membesar saat ancang-ancang. Diisi builder M3a.")]
         [SerializeField] SpriteRenderer eyes;
         [SerializeField] Sprite windupEyes;
+        [SerializeField] FeedbackProfile windupProfile, diveProfile; // M5c-1
 
         Enemy enemy;
         SwoopCycle cycle;
         Sprite normalEyes;
+        SwoopPhase heard;
 
         internal SwoopPhase Phase => cycle.Phase;
 
@@ -32,6 +34,12 @@ namespace Runecrypt.Game
         {
             // Buta atau stun: tidak menukik, dan siklus mulai lagi dari melayang setelahnya.
             if (enemy.IsStunnedOrBlind) cycle.Reset(Time.time);
+            if (cycle.Phase != heard)
+            {
+                heard = cycle.Phase;
+                if (heard == SwoopPhase.Windup) FeedbackPlayer.Play(windupProfile, transform.position);
+                if (heard == SwoopPhase.Dive) FeedbackPlayer.Play(diveProfile, transform.position);
+            }
             if (eyes != null && windupEyes != null)
                 eyes.sprite = cycle.Phase == SwoopPhase.Windup ? windupEyes : normalEyes;
         }

@@ -12,6 +12,8 @@ namespace Runecrypt.Game
         // Bunyi besar meminta musik meredup sebentar (MusicDirector).
         public static event System.Action<float> Ducked;
 
+        internal static event System.Action<FeedbackProfile> Played; // test
+
         HitStop hitStop;
         CameraShake shake;
         SfxPlayer sfx;
@@ -41,6 +43,7 @@ namespace Runecrypt.Game
         public static void Play(FeedbackProfile p, Vector2 pos, HitFlash target = null)
         {
             if (p == null) return;
+            Played?.Invoke(p);
             if (target != null && p.flashDuration > 0f) target.Flash(p.flashColor, p.flashAlpha, p.flashDuration);
             var fp = Instance;
             if (fp == null) return;
@@ -58,7 +61,7 @@ namespace Runecrypt.Game
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Ducked = null;
+        static void ResetStatics() { Ducked = null; Played = null; }
 
         public static void Kick(Vector2 dir, int pixels)
         {

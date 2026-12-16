@@ -13,6 +13,7 @@ namespace Runecrypt.Game
         [SerializeField] int shardCount = 3;
         [SerializeField] float spreadDegrees = 15f;
         [SerializeField] EnemyShot shotPrefab;
+        [SerializeField] FeedbackProfile fireProfile; // M5c-1
 
         Enemy enemy;
         Cooldown fire;
@@ -40,6 +41,7 @@ namespace Runecrypt.Game
             Vector2 from = transform.position, toPlayer = (Vector2)player.transform.position - from;
             if (toPlayer.magnitude > fireRange || !fire.IsReady(now)) return;
             fire.Start(now);
+            FeedbackPlayer.Play(fireProfile, from);
             foreach (var dir in SpreadPattern.Directions(toPlayer, shardCount, spreadDegrees))
             {
                 var shot = Instantiate(shotPrefab, from + dir * 0.5f, Quaternion.identity);

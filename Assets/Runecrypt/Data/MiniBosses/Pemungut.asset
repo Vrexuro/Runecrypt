@@ -19,3 +19,4 @@ MonoBehaviour:
   introSeconds: 1.5
   doorPrefab: {fileID: 0}
   music: {fileID: 11400000, guid: 92531e453f05bf84bbf3f58b37fa222a, type: 2}
+  introProfile: {fileID: 11400000, guid: 8fe71763a1bcd6440a6a2b101285e331, type: 2}

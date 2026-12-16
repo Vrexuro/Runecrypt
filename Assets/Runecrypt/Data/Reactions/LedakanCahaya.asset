@@ -23,4 +23,4 @@ MonoBehaviour:
   stunDuration: 0.5
   roomFlashDuration: 1.5
   effectPrefab: {fileID: 2578945354029200681, guid: 26f3bf907d889764491dccaf0d4a1566, type: 3}
-  spawnProfile: {fileID: 11400000, guid: 777ea03090bcbbf4595175efc7dba7bb, type: 2}
+  spawnProfile: {fileID: 11400000, guid: 9f0d5222c27ed8f408fa03b54a384489, type: 2}

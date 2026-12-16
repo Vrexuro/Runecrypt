@@ -15,5 +15,7 @@ namespace Runecrypt.Core
         public GameObject doorPrefab;
         [Tooltip("M5c: lagu selama boss ini hidup; lapisannya mengikuti fase.")]
         public MusicTrack music;
+        [Tooltip("M5c: bunyi saat boss muncul.")]
+        public FeedbackProfile introProfile;
     }
 }

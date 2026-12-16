@@ -336,6 +336,8 @@ MonoBehaviour:
   maxDistance: 3
   hops: 3
   marker: {fileID: 6750704680462579900}
+  markProfile: {fileID: 11400000, guid: 29af3e54cd48cce4f8d204facc54be26, type: 2}
+  landProfile: {fileID: 11400000, guid: e521f108613cc3640bd703c1689df190, type: 2}
 --- !u!1 &3473910501178806478
 GameObject:
   m_ObjectHideFlags: 0

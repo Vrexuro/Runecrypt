@@ -26,6 +26,6 @@ MonoBehaviour:
   controlCooldown: 0
   hitLit: {fileID: 11400000, guid: f59e5c82c8053a6499c6630040857afe, type: 2}
   hitDark: {fileID: 11400000, guid: c5d57477351240a4590a219051d37d18, type: 2}
-  deathProfile: {fileID: 11400000, guid: d2d921c4c8c97e647848974093d548ec, type: 2}
+  deathProfile: {fileID: 11400000, guid: f645758b8e9f0b4488b913067e12140d, type: 2}
   deathEffect: {fileID: 4304849921677179820, guid: b63b3e5c7146d074cac9d16f03330f36, type: 3}
   remains: {fileID: 2325616425108492311, guid: a299f5ce978f429479ed1e29367f17a1, type: 3}
