@@ -39,7 +39,7 @@ namespace Runecrypt.Game
         public void Show(PickupCardData data, Vector2 at, bool gamepad)
         {
             if (!gameObject.activeSelf) gameObject.SetActive(true);
-            transform.position = at + Vector2.up * Lift;
+            transform.position = at + Vector2.up * (Lift + data.ExtraLift);
             title.text = data.Title;
             title.color = data.TitleColor;
             kind.text = data.Kind;
@@ -47,7 +47,7 @@ namespace Runecrypt.Game
             // Tinggi kartu mengikuti jumlah baris efek, supaya "[F] Ambil" tidak tertimpa.
             ((RectTransform)transform).sizeDelta = new Vector2(Width, HeadHeight + Mathf.Ceil(body.preferredHeight) + PromptHeight + 4f);
             // shortcut: glyph gamepad ditulis "[X]" (tombol West ala Xbox); ganti sprite glyph bila booth memakai pad lain.
-            prompt.text = gamepad ? "[X] TAKE" : "[F] TAKE";
+            prompt.text = (gamepad ? "[X] " : "[F] ") + (string.IsNullOrEmpty(data.Verb) ? "TAKE" : data.Verb);
         }
 
         public void Hide()

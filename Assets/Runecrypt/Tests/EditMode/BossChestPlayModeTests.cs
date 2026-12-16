@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using Runecrypt.Core;
 using Runecrypt.Game;
@@ -47,8 +48,10 @@ namespace Runecrypt.Tests
             chest.Interact(player);
             yield return null;
             int spawned = Count("RewardMarker(Clone)");
+            Vector2 at = GameObject.Find("RewardMarker(Clone)").transform.position;
             yield return new ExitPlayMode();
             Assert.AreEqual(1, spawned);
+            Assert.Less(at.y, -0.9f, "hadiah jatuh di depan peti, tidak menumpuk di atasnya");
         }
 
         [UnityTest]
@@ -88,6 +91,25 @@ namespace Runecrypt.Tests
             yield return new ExitPlayMode();
             Assert.Greater(maxMimic, 1f, "peti Mimik bergetar");
             Assert.AreEqual(0f, maxReward, 1e-4f, "peti hadiah diam");
+        }
+
+        // Peti lebih besar dari benda lain: menempel di sudutnya pun kartu harus muncul.
+        [UnityTest]
+        public IEnumerator TouchingTheCorner_ShowsTheCard()
+        {
+            yield return new EnterPlayMode();
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/BossChest.prefab");
+            var chest = Object.Instantiate(prefab, new Vector2(X, 0f), Quaternion.identity).GetComponent<BossChest>();
+            CryptKitPlayModeTests.MakePlayer(new Vector2(X + 1f, -1.15f));
+            yield return Realtime(0.3f);
+            bool focused = InteractionService.Instance != null && InteractionService.Instance.Focused == chest;
+            var card = Object.FindFirstObjectByType<PickupCard>();
+            string words = string.Join("|", card.GetComponentsInChildren<UnityEngine.UI.Text>().Select(t => t.text));
+            float cardBottom = card.transform.position.y, lidTop = chest.GetComponent<SpriteRenderer>().bounds.max.y;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(focused);
+            StringAssert.Contains("OPEN", words, "peti dibuka, bukan diambil");
+            Assert.GreaterOrEqual(cardBottom, lidTop - 0.35f, "kartu tidak menutupi tutup peti"); // 5 piksel teratas sprite kosong
         }
 
         [UnityTest]

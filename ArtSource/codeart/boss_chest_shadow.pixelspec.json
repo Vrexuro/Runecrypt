@@ -1,0 +1,62 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "boss_chest_shadow",
+ "canvas": [
+  38,
+  10
+ ],
+ "anchor_px": [
+  19,
+  5
+ ],
+ "palette": {
+  "n": "#0C080E"
+ },
+ "layers": [
+  {
+   "name": "art",
+   "z": 0,
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    ".........n.n.n.nnnnnnnnnnn.n.n........",
+    "......n.nnnnnnnnnnnnnnnnnnnnnnn.n.....",
+    ".....n.nnnnnnnnnnnnnnnnnnnnnnnnnnn.n..",
+    "..n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.",
+    "...n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n",
+    "..n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.",
+    ".....n.nnnnnnnnnnnnnnnnnnnnnnnnnnn.n..",
+    "......n.nnnnnnnnnnnnnnnnnnnnnnn.n.....",
+    ".........n.n.n.nnnnnnnnnnn.n.n........",
+    "......................................"
+   ]
+  }
+ ],
+ "poses": {
+  "f0": [
+   ".........n.n.n.nnnnnnnnnnn.n.n........",
+   "......n.nnnnnnnnnnnnnnnnnnnnnnn.n.....",
+   ".....n.nnnnnnnnnnnnnnnnnnnnnnnnnnn.n..",
+   "..n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.",
+   "...n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n",
+   "..n.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.n.",
+   ".....n.nnnnnnnnnnnnnnnnnnnnnnnnnnn.n..",
+   "......n.nnnnnnnnnnnnnnnnnnnnnnn.n.....",
+   ".........n.n.n.nnnnnnnnnnn.n.n........",
+   "......................................"
+  ]
+ },
+ "frames": [
+  {
+   "name": "f0",
+   "layers": {
+    "art": {
+     "rows": "f0",
+     "dy": 0
+    }
+   }
+  }
+ ]
+}

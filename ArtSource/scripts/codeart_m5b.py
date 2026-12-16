@@ -16,6 +16,8 @@ PAL = {
     "a": "#464448", "A": "#6E6A66",                                  # abu
     "m": "#283828", "M": "#384C32",                                  # lumut
     "d": "#96461E", "o": "#FF8A3D", "y": "#FFCC66", "w": "#FFF0C8",  # api
+    "q": "#2A1A16", "e": "#4A2E1F", "f": "#6A4028", "h": "#8C5A36",  # kayu (sekeluarga dengan Mimik)
+    "g": "#6E5226", "G": "#B48A40", "Y": "#F0CC78",                  # kuningan kusam
     "b": "#6E422A", "B": "#A8603A",                                  # batu terkena cahaya api
 }
 
@@ -215,8 +217,119 @@ def shadow(w, h, cx, half, top):
     return g
 
 
+# ---------- Peti boss ----------
+def wood(x, y, dark, mid, light):
+    """Papan mendatar 4 baris: tepi atas terang, nat gelap, serat acak-tetap."""
+    r = y % 4
+    if r == 3:
+        return dark
+    if (x * 7 + (y // 4) * 11) % 13 == 0:
+        return dark
+    return light if r == 0 else mid
+
+
+def strap(g, x0, y0, y1, knots):
+    """Pita besi tegak 3 px: kiri terang, kanan gelap, paku keling."""
+    for y in range(y0, y1 + 1):
+        for i, c in enumerate("421"):
+            g.put(x0 + i, y, c)
+    for y in knots:
+        g.put(x0 + 1, y, "R")
+
+
+def chest_body(g):
+    """Badan x 5..26, y 17..27: lebih sempit dan lebih gelap daripada tutup, berkaki besi."""
+    for y in range(17, 28):
+        for x in range(5, 27):
+            g.put(x, y, wood(x, y + 2, "q", "e", "f") if x < 24 else wood(x, y + 2, "q", "q", "e"))
+    for x in range(5, 27):  # sabuk kuningan bawah
+        g.put(x, 26, "G" if x < 20 else "g")
+        g.put(x, 27, "g")
+    strap(g, 8, 18, 27, (20, 24))
+    strap(g, 21, 18, 27, (20, 24))
+    for x0 in (4, 25):  # siku sudut dan kaki
+        for y in range(24, 30):
+            for i, c in enumerate("321"):
+                g.put(x0 + i, y, c)
+
+
+def chest_base(g):
+    for x, y, c in ((7, 28, "q"), (12, 28, "q"), (2, 29, "2"), (3, 29, "1"), (29, 29, "1"), (4, 29, "m"), (5, 28, "M"), (27, 28, "m"), (28, 29, "M")):
+        g.put(x, y, c)
+
+
+def chest_closed():
+    g = Grid(32, 32)
+    chest_body(g)
+    # tutup cembung x 3..28, y 6..16; makin ke atas makin sempit
+    inset = {6: 4, 7: 2, 8: 1}
+    for y in range(6, 16):
+        a, b = 3 + inset.get(y, 0), 28 - inset.get(y, 0)
+        for x in range(a, b + 1):
+            c = "R" if y == 6 and x < 22 else wood(x, y + 1, "e", "f", "h")
+            if x > 23 and c in "fh":
+                c = "e" if c == "f" else "f"
+            g.put(x, y, c)
+    for x in range(3, 29):
+        g.put(x, 14, "Y" if 5 < x < 12 else "G" if x < 21 else "g")
+        g.put(x, 15, "g")
+        g.put(x, 16, "q")
+    strap(g, 8, 7, 15, (9, 13))
+    strap(g, 21, 7, 15, (9, 13))
+    g.put(8, 6, "R"); g.put(9, 6, "R"); g.put(10, 6, "4"); g.put(21, 6, "4"); g.put(22, 6, "4"); g.put(23, 6, "2")
+    for x0 in (3, 26):  # siku sudut tutup
+        for y in range(12, 16):
+            for i, c in enumerate("431" if x0 == 3 else "321"):
+                g.put(x0 + i, y, c)
+    # gembok segel: perisai kuningan dengan rune api
+    rows = ("GYYYYG", "YGGGGg", "YGdoGg", "YGooGg", "YGodGg", "gGGGGg", ".gggg.")
+    for j, r in enumerate(rows):
+        for i, c in enumerate(r):
+            if c != ".":
+                g.put(13 + i, 13 + j, c)
+    chest_base(g)
+    g.outline()
+    return g
+
+
+def chest_open():
+    g = Grid(32, 32)
+    chest_body(g)
+    # sisi dalam tutup yang rebah ke belakang
+    for y in range(2, 12):
+        a, b = (6, 25) if y == 2 else (4, 27)
+        for x in range(a, b + 1):
+            edge = y in (2, 3) or x in (a, b)
+            g.put(x, y, ("R" if y == 2 and x < 20 else "G" if x < 20 else "g") if edge else "q" if y % 4 else "n")
+    for x0 in (8, 21):
+        for y in range(4, 12):
+            g.put(x0 + 1, y, "1"); g.put(x0 + 2, y, "i")
+    # rongga dan bibir depan
+    for y in range(12, 17):
+        for x in range(4, 28):
+            g.put(x, y, "n")
+    for x in range(4, 28):
+        g.put(x, 16, "Y" if 5 < x < 12 else "G" if x < 21 else "g")
+        g.put(x, 17, "g")
+    for y in range(12, 17):
+        for x, c in ((3, "4"), (4, "3"), (27, "2"), (28, "1")):
+            g.put(x, y, c)
+    # bara segel yang baru pecah, tersisa di dasar rongga
+    for x in range(8, 24):
+        g.put(x, 15, "d" if (x * 5) % 7 < 4 else "b")
+    for x in (11, 14, 15, 19):
+        g.put(x, 15, "o")
+    for x, y, c in ((14, 18, "g"), (15, 18, "G"), (16, 18, "g"), (14, 19, "1"), (15, 19, "n"), (16, 19, "1"), (17, 18, "g")):
+        g.put(x, y, c)
+    chest_base(g)
+    g.outline()
+    return g
+
+
 SPECS = {"furnace": write("furnace", [furnace(False)] + [furnace(True, t) for t in range(4)], [20, 39]),
          "furnace_shadow": write("furnace_shadow", [shadow(52, 14, 26.5, 25, 5)], [26, 7]),
+         "boss_chest": write("boss_chest", [chest_closed(), chest_open()], [16, 30]),
+         "boss_chest_shadow": write("boss_chest_shadow", [shadow(38, 10, 19.5, 18, 4)], [19, 5]),
          "furnace_top": write("furnace_top", [furnace_top()], [20, 39])}
 
 if __name__ == "__main__":

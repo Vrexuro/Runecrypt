@@ -97,3 +97,15 @@ Pola yang sama (pengamatan sendiri, prinsip saja):
 - Padam = bentuk sama, mulut gelap dengan abu (Stardew). Menyala = hanya isi mulut dan tepi batu di dekat api yang berubah warna.
 
 Sumber: terraria.wiki.gg/wiki/Furnace, core-keeper.fandom.com/wiki/Furnace, stardewvalleywiki.com/Furnace, graveyardkeeper.fandom.com/wiki/Furnace, necessewiki.com/Forge, dontstarve.wiki.gg/wiki/Campfire, coralisland/sun-haven/littlewood/undermine .fandom.com, opengameart.org/content/lpc-blacksmith.
+
+## 6. Studi gambar peti (dilihat langsung, 16 Des 2026)
+
+Dilihat: Moonlighter, UnderMine, Archvale, Core Keeper, Enter the Gungeon, Terraria, Stardew Valley, Soul Knight, Sun Haven, Children of Morta, Graveyard Keeper, Coral Island (12 game), ditambah aset CC0 OpenGameArt "Treasure chests".
+
+Pola yang sama (pengamatan sendiri, prinsip saja):
+- Dua massa jelas: tutup cembung (terang, lebih lebar) dan badan (gelap), dipisah satu garis bayangan.
+- Dua pita logam VERTIKAL melintasi tutup dan badan; sudut diberi logam. Peti lama Runecrypt hanya punya garis emas mendatar, jadi terbaca sebagai kotak.
+- Gembok di tengah, menimpa garis tutup, titik paling terang.
+- Papan kayu terlihat sebagai garis mendatar 1 px, bukan satu warna rata.
+- Peti boss atau langka: lebih besar atau logamnya lebih terang, bukan bentuk yang sama sekali baru.
+- Terbuka: tutup rebah ke belakang memperlihatkan sisi dalam yang gelap, sprite lebih tinggi.

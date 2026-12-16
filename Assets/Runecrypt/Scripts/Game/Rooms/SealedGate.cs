@@ -13,7 +13,7 @@ namespace Runecrypt.Game
 
         public override PickupCardData Card => new PickupCardData
         {
-            Title = "DESCEND", TitleColor = MenuKit.Gold, Kind = "", Body = "The heart of the crypt.",
+            Title = "DESCEND", TitleColor = MenuKit.Gold, Kind = "", Body = "The heart of the crypt.", Verb = "ENTER",
         };
 
         public override bool CanInteract => !used;

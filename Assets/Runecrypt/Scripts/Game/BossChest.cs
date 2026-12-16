@@ -13,15 +13,18 @@ namespace Runecrypt.Game
         [SerializeField] CurseDefinition curse;
         [SerializeField] FeedbackProfile openProfile, curseProfile; // M5c-1
 
+        static readonly Vector3 InFront = new Vector3(0f, -1.3f); // di luar collider peti, supaya relic terlihat dan terjangkau
+
         public ChestOutcome Outcome { get; private set; }
         bool opened;
 
         public override PickupCardData Card => new PickupCardData
         {
-            Title = "SEALED CHEST", TitleColor = MenuKit.Gold, Kind = "", Body = "Reward or ruin.",
+            Title = "SEALED CHEST", TitleColor = MenuKit.Gold, Kind = "", Body = "Reward or ruin.", Verb = "OPEN", ExtraLift = 0.25f,
         };
 
         public override bool CanInteract => !opened;
+        public override float ExtraReach => 0.5f;
 
         // Tanda Mimik (spec M5b §5, GDD §6.4): peti yang berisi Mimik bergetar pelan sampai dibuka.
         void Update()
@@ -48,7 +51,7 @@ namespace Runecrypt.Game
             switch (Outcome)
             {
                 case ChestOutcome.Reward:
-                    if (rewardPrefab != null) Instantiate(rewardPrefab, transform.position, Quaternion.identity).SetActive(true);
+                    if (rewardPrefab != null) Instantiate(rewardPrefab, transform.position + InFront, Quaternion.identity).SetActive(true);
                     break;
                 case ChestOutcome.Mimic:
                     if (mimicPrefab != null)

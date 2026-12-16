@@ -1,6 +1,6 @@
 """Properti akhir run (spec M5b §5–§7, §12).
 Pemakaian: python make_m5b_props.py <folder_output>   (Assets/Runecrypt/Art/Finale)
-Keluaran: boss_chest_closed/open (16x16), curse_dim (8x8 ikon HUD), sealed_gate_0..1 (32x32, rune api berdenyut),
+Keluaran: curse_dim (8x8 ikon HUD), sealed_gate_0..1 (32x32, rune api berdenyut),
 door_gold (16x16 bingkai pintu ruang harta), door_veil_0..1 (16x16 tirai pintu boss)."""
 import math
 import os
@@ -41,28 +41,6 @@ def outline(im):
             if src[x, y][3] == 0 and any(0 <= x + dx < w and 0 <= y + dy < h and src[x + dx, y + dy][3] > 0
                                          for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 px[x, y] = OUTLINE + (255,)
-
-
-def chest(opened):
-    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    px = im.load()
-    rect(px, 2, 8, 13, 14, WOOD + (255,))                       # badan
-    rect(px, 2, 13, 13, 14, WOOD_DARK + (255,))
-    for x in (2, 13):
-        rect(px, x, 8, x, 14, IRON + (255,))
-    rect(px, 2, 10, 13, 10, GOLD + (255,))                      # sabuk emas
-    if opened:
-        rect(px, 3, 6, 12, 7, (20, 12, 10, 255))                # rongga gelap
-        rect(px, 2, 2, 13, 5, WOOD_DARK + (255,))               # tutup terangkat
-        rect(px, 2, 2, 13, 2, GOLD + (255,))
-    else:
-        rect(px, 2, 4, 13, 7, WOOD_LIGHT + (255,))              # tutup membulat
-        rect(px, 3, 3, 12, 3, WOOD_LIGHT + (255,))
-        rect(px, 2, 7, 13, 7, GOLD + (255,))
-        rect(px, 7, 7, 8, 11, GOLD_LIGHT + (255,))              # gembok segel
-        px[7, 9] = px[8, 9] = RUNE + (255,)
-    outline(im)
-    return im
 
 
 def curse_icon():
@@ -124,8 +102,6 @@ def door_veil(frame):
     return im
 
 
-save(chest(False), "boss_chest_closed")
-save(chest(True), "boss_chest_open")
 save(curse_icon(), "curse_dim")
 for f in range(2):
     save(gate(f), f"sealed_gate_{f}")

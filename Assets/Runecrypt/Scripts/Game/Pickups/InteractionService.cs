@@ -89,12 +89,12 @@ namespace Runecrypt.Game
             foreach (var it in Interactable.All)
             {
                 if (!it.CanInteract) continue;
-                float d = Vector2.Distance(p, it.transform.position);
+                float d = Vector2.Distance(p, it.transform.position) - it.ExtraReach;
                 if (d <= best) { best = d; nearest = it; }
             }
             if (nearest != null) Focused = nearest;
             else if (Focused == null || !Focused.isActiveAndEnabled || !Focused.CanInteract
-                     || Vector2.Distance(p, Focused.transform.position) > ExitRadius) Focused = null;
+                     || Vector2.Distance(p, Focused.transform.position) - Focused.ExtraReach > ExitRadius) Focused = null;
         }
     }
 }

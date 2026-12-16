@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: c5e39a15c66e5fd429639508d62164d0
+guid: 8f31d8792af47dc48adb0fb4a7f87b3c
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5971895500689009552
-    second: boss_chest_open_0
+      213: -6261704459879829240
+    second: boss_chest_shadow_0_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: boss_chest_open_0
+      name: boss_chest_shadow_0_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 1
         y: 0
-        width: 16
-        height: 16
+        width: 37
+        height: 10
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0749dadbea09f1da0800000000000000
-      internalID: -5971895500689009552
+      spriteID: 801326c38f4f919a0800000000000000
+      internalID: -6261704459879829240
       vertices: []
       indices: 
       edges: []

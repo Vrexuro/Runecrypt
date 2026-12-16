@@ -45,6 +45,23 @@ namespace Runecrypt.Tests
             Assert.IsFalse(furnace.GetComponent<SpriteFlipbook>().enabled, "mati sampai dinyalakan");
         }
 
+        static int PlayerOrder() => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/Player.prefab")
+            .GetComponentsInChildren<SpriteRenderer>(true).First(r => r.sprite != null && r.sprite.name.StartsWith("mage")).sortingOrder;
+
+        [Test]
+        public void BossChest_IsSolid_AndGrounded()
+        {
+            var chest = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/BossChest.prefab");
+            var body = chest.GetComponent<SpriteRenderer>();
+            var box = chest.GetComponent<BoxCollider2D>();
+            Assert.Greater(body.sprite.bounds.size.x, 1.5f, "lebih besar dari Mimik dan pemain");
+            Assert.Less(body.sortingOrder, PlayerOrder(), "pemain di depan peti tidak tertutup");
+            var shadow = chest.transform.Find("Shadow");
+            Assert.IsNotNull(shadow, "menapak di lantai");
+            Assert.Less(shadow.GetComponent<SpriteRenderer>().sortingOrder, body.sortingOrder);
+            Assert.GreaterOrEqual(box.size.x, 1.4f);
+        }
+
         // Dulu tungku tidak punya collider dan selalu digambar di atas pemain: pemain menembusnya.
         [Test]
         public void Furnace_IsSolid_AndOnlyItsChimneyDrawsOverThePlayer()
@@ -59,8 +76,7 @@ namespace Runecrypt.Tests
             float bottom = box.offset.y - box.size.y / 2f, top = box.offset.y + box.size.y / 2f;
             Assert.AreEqual(body.sprite.bounds.min.y, bottom, 0.15f, "kaki tungku menapak di tepi bawah gambar");
 
-            int player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/Player.prefab")
-                .GetComponentsInChildren<SpriteRenderer>(true).First(r => r.sprite != null && r.sprite.name.StartsWith("mage")).sortingOrder;
+            int player = PlayerOrder();
             Assert.Less(body.sortingOrder, player, "pemain di depan tungku tidak tertutup");
             var front = furnace.transform.Find("Top").GetComponent<SpriteRenderer>();
             Assert.Greater(front.sortingOrder, player, "cerobong menutupi pemain di belakangnya");
