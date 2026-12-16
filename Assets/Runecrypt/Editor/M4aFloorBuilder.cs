@@ -155,6 +155,7 @@ namespace Runecrypt.EditorTools
             // M5a: Sang Pemadam di ruang boss.
             so.FindProperty("finalBoss").objectReferenceValue = Load("SangPemadam")?.GetComponent<MiniBoss>();
             SetRefs(so, "miniBosses", System.Array.ConvertAll(new[] { "Ossuarium", "Pemungut" }, n => (Object)Load(n).GetComponent<MiniBoss>()));
+            so.FindProperty("miniChestPrefab").objectReferenceValue = Load("BossChest")?.GetComponent<BossChest>();
             so.ApplyModifiedPropertiesWithoutUndo();
             // M5b: akhir run (jalankan Runecrypt/M5b/... lebih dulu; cutscene dari Task 7, boleh kosong).
             var finale = floor.gameObject.AddComponent<FinaleDirector>();

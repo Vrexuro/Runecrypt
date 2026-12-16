@@ -534,6 +534,99 @@ namespace Runecrypt.Tests
             Assert.AreEqual(0, completed);
         }
 
+        // ---------- Peti mini boss (spec 2026-12-16) ----------
+        static BossChest[] Chests() => Object.FindObjectsByType<BossChest>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+
+        static FloorDirector MakeWithChest() => Make(arena: true, configure: f =>
+        {
+            f.ConfigureMiniBosses(new List<MiniBoss> { MiniTemplate() });
+            f.ConfigureMiniChest(AssetDatabase.LoadAssetAtPath<BossChest>("Assets/Runecrypt/Prefabs/BossChest.prefab"));
+        });
+
+        [UnityTest]
+        public IEnumerator MiniBossDefeated_SpawnsOneChest()
+        {
+            yield return new EnterPlayMode();
+            var d = MakeWithChest();
+            yield return null;
+            var room = FirstOf(d, RoomKind.Enemy);
+            yield return EnterMiniSlot(d, room);
+            yield return Until(() => d.ActiveMiniBoss != null && !d.ActiveMiniBoss.InIntro, 6f);
+            int before = Chests().Length;
+            Vector2 player = PlayerController.Instance.transform.position, boss = d.ActiveMiniBoss.transform.position;
+            Kill(d.ActiveMiniBoss.Enemy);
+            yield return null;
+            var chests = Chests();
+            int after = chests.Length;
+            bool child = after == 1 && chests[0].transform.parent == d.CurrentInstance.transform;
+            Vector2 at = after == 1 ? (Vector2)chests[0].transform.position : player;
+            d.EnterRoom(d.Layout.Start, DoorSide.Up);
+            yield return Until(() => d.Current == d.Layout.Start && !d.Transitioning);
+            int activeAway = Chests().Count(c => c.gameObject.activeInHierarchy);
+            d.EnterRoom(room, DoorSide.Up);
+            yield return Until(() => d.Current == room && !d.Transitioning);
+            int back = Chests().Length;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0, before);
+            Assert.AreEqual(1, after);
+            Assert.IsTrue(child, "milik ruangan");
+            Assert.Greater(Vector2.Distance(at, player), 2f, "tidak di atas pemain");
+            Assert.Greater(Vector2.Distance(at, boss), 2f, "tidak di atas hati yang jatuh");
+            Assert.AreEqual(0, activeAway, "tidur saat pemain pergi");
+            Assert.AreEqual(1, back, "tidak bertambah saat kembali");
+        }
+
+        [UnityTest]
+        public IEnumerator WaveRoom_SpawnsNoChest()
+        {
+            yield return new EnterPlayMode();
+            var d = MakeWithChest();
+            yield return null;
+            yield return EnterAndClear(d, FirstOf(d, RoomKind.Enemy));
+            yield return null;
+            int chests = Chests().Length;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0, chests);
+        }
+
+        [UnityTest]
+        public IEnumerator MiniChest_SameSeed_SameOutcomes_BossChestUnchanged()
+        {
+            yield return new EnterPlayMode();
+            var d = MakeWithChest();
+            yield return null;
+            yield return EnterMiniSlot(d, FirstOf(d, RoomKind.Enemy));
+            yield return Until(() => d.ActiveMiniBoss != null && !d.ActiveMiniBoss.InIntro, 6f);
+            Kill(d.ActiveMiniBoss.Enemy);
+            yield return null;
+            var fresh = new RunRandom(Run.Random.Seed);
+            var chests = Chests();
+            bool same = chests.Length == 1 && chests[0].Outcome == BossChestRoll.Roll(fresh.Stream("minichest"));
+            int usedBoss = Run.Random.Stream("bosschest").Next(), freshBoss = fresh.Stream("bosschest").Next();
+            int usedMini = Run.Random.Stream("minichest").Next(), freshMini = fresh.Stream("minichest").Next();
+            yield return new ExitPlayMode();
+            Assert.IsTrue(same, "isi dari stream minichest");
+            Assert.AreEqual(freshMini, usedMini, "tepat satu undian per peti");
+            Assert.AreEqual(freshBoss, usedBoss, "undian peti boss tidak bergeser");
+        }
+
+        [UnityTest]
+        public IEnumerator PlayerDead_NoMiniChest()
+        {
+            yield return new EnterPlayMode();
+            var d = MakeWithChest();
+            yield return null;
+            yield return EnterMiniSlot(d, FirstOf(d, RoomKind.Enemy));
+            yield return Until(() => d.ActiveMiniBoss != null && !d.ActiveMiniBoss.InIntro, 6f);
+            var boss = d.ActiveMiniBoss.Enemy;
+            PlayerController.Instance.Health.TakeDamage(999f);
+            Kill(boss);
+            yield return null;
+            int chests = Chests().Length;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0, chests);
+        }
+
         [UnityTest]
         public IEnumerator SummonedAdds_DoNotBlockClear()
         {

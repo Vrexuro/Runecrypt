@@ -19,6 +19,20 @@ namespace Runecrypt.Core
             return farClear >= 0f ? bestClear : best;
         }
 
+        // Peti mini boss (spec 2026-12-16): titik lapang yang paling jauh dari pemain dan dari tempat mini boss tumbang,
+        // karena hati penuh jatuh di sana dan peti padat akan menutupinya.
+        public static Vector2Int PickChest(RoomMap map, Vector2 playerCell, Vector2 bossCell)
+        {
+            Vector2Int best = default;
+            float far = -1f;
+            foreach (var s in map.Spawns)
+            {
+                float d = Mathf.Min(Vector2.Distance(s, playerCell), Vector2.Distance(s, bossCell));
+                if (d > far && IsClear(map, s, 1)) { far = d; best = s; }
+            }
+            return far >= 0f ? best : Pick(map, playerCell);
+        }
+
         public static bool IsClear(RoomMap map, Vector2Int cell, int clearance)
         {
             for (int dy = -clearance; dy <= clearance; dy++)

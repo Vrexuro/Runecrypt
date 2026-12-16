@@ -43,6 +43,8 @@ namespace Runecrypt.Game
         [SerializeField] MiniBoss finalBoss;
         [Tooltip("Mini boss per slot (spec M4c §5.5): indeks 0 = ruang bersih ke-5, 1 = ke-10. Kosong = gelombang ×1,5.")]
         [SerializeField] List<MiniBoss> miniBosses = new List<MiniBoss>();
+        [Tooltip("Peti berisiko setelah mini boss (spec 2026-12-16). Kosong = tanpa peti.")]
+        [SerializeField] BossChest miniChestPrefab;
         [Tooltip("Kosong = seed acak tiap run. Isi kode seperti K7Q2-9XMA untuk mengulang run yang sama (debug).")]
         [SerializeField] string debugSeed = "";
 
@@ -116,6 +118,7 @@ namespace Runecrypt.Game
         }
 
         internal void ConfigureMiniBosses(List<MiniBoss> list) => miniBosses = list;
+        internal void ConfigureMiniChest(BossChest prefab) => miniChestPrefab = prefab;
         internal void ConfigureFinalBoss(MiniBoss boss) => finalBoss = boss;
 
         void Awake()
@@ -426,7 +429,19 @@ namespace Runecrypt.Game
             ActiveMiniBoss = null;
             fallen.Add(boss.transform.position);
             fallen.AddRange(boss.ExtraEmbers);
+            Vector2 bossAt = boss.transform.position;
             ClearCurrentRoom();
+            if (Current.Kind != RoomKind.Boss && !PlayerDead) SpawnMiniChest(bossAt);
+        }
+
+        // Stream sendiri, supaya isi peti boss pada seed yang sama tidak bergeser.
+        void SpawnMiniChest(Vector2 bossAt)
+        {
+            if (miniChestPrefab == null || player == null) return;
+            var inst = CurrentInstance;
+            var cell = MiniBossSpawn.PickChest(inst.Map, (Vector2)player.transform.position - inst.Origin, bossAt - inst.Origin);
+            var chest = Instantiate(miniChestPrefab, inst.CellCenter(cell), Quaternion.identity, inst.transform);
+            chest.Init(BossChestRoll.Roll(Run.Random.Stream("minichest")));
         }
 
         void OnEnemyDied(Enemy e)

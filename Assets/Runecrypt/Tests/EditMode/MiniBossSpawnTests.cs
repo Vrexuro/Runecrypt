@@ -37,6 +37,27 @@ namespace Runecrypt.Tests
             Assert.AreEqual(new Vector2Int(27, 8), MiniBossSpawn.Pick(map, new Vector2(1, 8)));
         }
 
+        // Peti mini boss tidak boleh muncul di atas pemain atau di atas hati penuh yang jatuh di tempat mini boss tumbang.
+        [Test]
+        public void PickChest_AllArenas_ClearAndAwayFromBoth()
+        {
+            var files = Directory.GetFiles(Path.Combine(Application.dataPath, "Runecrypt/Data/Rooms/Maps"), "arena_*.txt");
+            Assert.AreEqual(3, files.Length);
+            foreach (var file in files)
+            {
+                var map = RoomMap.Parse(File.ReadAllText(file));
+                foreach (var player in map.Spawns)
+                    foreach (var boss in map.Spawns)
+                    {
+                        var pick = MiniBossSpawn.PickChest(map, player, boss);
+                        string at = $"{Path.GetFileName(file)} pemain {player} boss {boss}: {pick}";
+                        Assert.IsTrue(MiniBossSpawn.IsClear(map, pick, 1), at);
+                        Assert.GreaterOrEqual(Vector2.Distance(pick, player), 3f, at);
+                        Assert.GreaterOrEqual(Vector2.Distance(pick, boss), 3f, at);
+                    }
+            }
+        }
+
         [Test]
         public void AllArchetypes_AllMirrors_HaveClearSpawn()
         {
