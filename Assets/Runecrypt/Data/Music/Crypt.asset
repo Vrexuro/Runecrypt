@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c4741c2f548f6549bbb1c9fa28632c4, type: 3}
+  m_Name: Crypt
+  m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.MusicTrack
+  layers:
+  - name: explore_a
+    clip: {fileID: 8300000, guid: f64af1b1704140c4793089b769d6f358, type: 3}
+    volume: 1
+    role: 1
+    variant: 0
+    minPhase: 0
+    maxPhase: 99
+  - name: explore_b
+    clip: {fileID: 8300000, guid: 4a63d6b3aa33b8d4f99eeebe0dca75b5, type: 3}
+    volume: 1
+    role: 1
+    variant: 1
+    minPhase: 0
+    maxPhase: 99
+  - name: explore_c
+    clip: {fileID: 8300000, guid: 0828b401ae24b45499aad17087b4dc5c, type: 3}
+    volume: 1
+    role: 1
+    variant: 2
+    minPhase: 0
+    maxPhase: 99
+  - name: drums
+    clip: {fileID: 8300000, guid: 16d3eafeac774034582f03d59a1a07e7, type: 3}
+    volume: 1
+    role: 2
+    variant: 0
+    minPhase: 0
+    maxPhase: 99
+  - name: strings
+    clip: {fileID: 8300000, guid: 0ef6e85479572ca448b1da827bc59172, type: 3}
+    volume: 1
+    role: 3
+    variant: 0
+    minPhase: 0
+    maxPhase: 99
+  loop: 1

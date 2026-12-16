@@ -52,6 +52,7 @@ namespace Runecrypt.EditorTools
             Flicker("TorchRight", new Vector2(6.5f, 2f), new Color(1f, 0.55f, 0.25f), 0.9f, 4.5f, 0.3f);
 
             new GameObject("TitleMenu").AddComponent<TitleMenu>();
+            M5cAudioBuilder.WireTitle();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             var others = System.Linq.Enumerable.Where(EditorBuildSettings.scenes, s => s.path != ScenePath && s.path != FloorPath);

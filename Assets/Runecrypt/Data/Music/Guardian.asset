@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c4741c2f548f6549bbb1c9fa28632c4, type: 3}
+  m_Name: Guardian
+  m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.MusicTrack
+  layers:
+  - name: base
+    clip: {fileID: 8300000, guid: 5f33cb38b9656324bb17ba4c3131a6f4, type: 3}
+    volume: 1
+    role: 0
+    variant: 0
+    minPhase: 0
+    maxPhase: 99
+  - name: phase
+    clip: {fileID: 8300000, guid: cffcbfe40623e3545a290b21a063a051, type: 3}
+    volume: 1
+    role: 0
+    variant: 0
+    minPhase: 1
+    maxPhase: 99
+  loop: 1

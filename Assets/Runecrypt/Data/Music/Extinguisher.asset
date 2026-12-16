@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c4741c2f548f6549bbb1c9fa28632c4, type: 3}
+  m_Name: Extinguisher
+  m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.MusicTrack
+  layers:
+  - name: base
+    clip: {fileID: 8300000, guid: b876fa0e00235e34faabdbec2d3f4a1a, type: 3}
+    volume: 1
+    role: 0
+    variant: 0
+    minPhase: 0
+    maxPhase: 99
+  - name: cello
+    clip: {fileID: 8300000, guid: 6ab86c3036bdd4742b9e9b76500991b2, type: 3}
+    volume: 1
+    role: 0
+    variant: 0
+    minPhase: 0
+    maxPhase: 1
+  - name: organ
+    clip: {fileID: 8300000, guid: 4193e3276f4547b4c83ad1b73920815e, type: 3}
+    volume: 1
+    role: 0
+    variant: 0
+    minPhase: 0
+    maxPhase: 1
+  - name: theme
+    clip: {fileID: 8300000, guid: 60af1ae54bde3c34aa11d391b4b9b81c, type: 3}
+    volume: 1
+    role: 0
+    variant: 0
+    minPhase: 0
+    maxPhase: 0
+  - name: heart
+    clip: {fileID: 8300000, guid: c778af58e45b91046a50988e885ae38f, type: 3}
+    volume: 1
+    role: 0
+    variant: 0
+    minPhase: 2
+    maxPhase: 99
+  loop: 1

@@ -186,6 +186,7 @@ namespace Runecrypt.EditorTools
             hso.FindProperty("upgradeDenied").objectReferenceValue = M25CryptBuilder.TakeProfile("UpgradeDenied", 0f, 0.5f, "sfx_upgrade_denied");
             SetRefs(hso, "candle", new[] { "hud_candle_0", "hud_candle_1", "hud_candle_2" }.Select(f => (Object)AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Runecrypt/Art/UI/" + f + ".png")).ToArray());
             hso.ApplyModifiedPropertiesWithoutUndo();
+            M5cAudioBuilder.WireFloor(); // M5c-1 (jalankan Runecrypt/M5c/Build Audio lebih dulu)
 
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
             var others = System.Linq.Enumerable.Where(EditorBuildSettings.scenes, s => s.path != ScenePath);

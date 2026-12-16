@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c4741c2f548f6549bbb1c9fa28632c4, type: 3}
+  m_Name: Keeper
+  m_EditorClassIdentifier: Runecrypt.Core::Runecrypt.Core.MusicTrack
+  layers:
+  - name: base
+    clip: {fileID: 8300000, guid: 4506aa8633f70b242b70977141ea810c, type: 3}
+    volume: 1
+    role: 0
+    variant: 0
+    minPhase: 0
+    maxPhase: 99
+  - name: cello
+    clip: {fileID: 8300000, guid: 137670cbd44d7b24faff6101b5bd4065, type: 3}
+    volume: 1
+    role: 0
+    variant: 0
+    minPhase: 0
+    maxPhase: 99
+  - name: drums
+    clip: {fileID: 8300000, guid: d13f0ac7e7333a845868b5d6a10d04e5, type: 3}
+    volume: 1
+    role: 0
+    variant: 0
+    minPhase: 1
+    maxPhase: 99
+  - name: theme
+    clip: {fileID: 8300000, guid: e5502a6fe13b9c84aaa09ad2295b3926, type: 3}
+    volume: 1
+    role: 0
+    variant: 0
+    minPhase: 2
+    maxPhase: 99
+  loop: 1
