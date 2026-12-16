@@ -9,6 +9,9 @@ namespace Runecrypt.Game
     {
         public static FeedbackPlayer Instance { get; private set; }
 
+        // Bunyi besar meminta musik meredup sebentar (MusicDirector).
+        public static event System.Action<float> Ducked;
+
         HitStop hitStop;
         CameraShake shake;
         SfxPlayer sfx;
@@ -44,8 +47,18 @@ namespace Runecrypt.Game
             if (p.hitStop > 0f && fp.hitStop != null) fp.hitStop.Request(p.hitStop);
             if (p.shakeTrauma > 0f && fp.Shake != null) fp.Shake.Add(p.shakeTrauma);
             if (p.particlePrefab != null) Destroy(Instantiate(p.particlePrefab, pos, Quaternion.identity), 2f);
-            if (fp.sfx != null) fp.sfx.Play(p.clips, p.volume, p.pitchJitter);
+            if (fp.sfx != null) fp.sfx.Play(p.clips, p.volume, p.pitchJitter, p.important);
+            if (p.duck > 0f) Ducked?.Invoke(p.duck);
         }
+
+        // Klip lepas tanpa profil (langkah SFX cutscene).
+        public static void PlayClip(AudioClip clip, float volume)
+        {
+            if (clip != null && Instance != null && Instance.sfx != null) Instance.sfx.Play(new[] { clip }, volume, 0f, important: true);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Ducked = null;
 
         public static void Kick(Vector2 dir, int pixels)
         {

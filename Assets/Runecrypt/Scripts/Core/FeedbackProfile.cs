@@ -20,5 +20,7 @@ namespace Runecrypt.Core
         public AudioClip[] clips;
         public float volume = 1f;
         public float pitchJitter = 0.05f;
+        [Tooltip("Peredaman musik sesaat: 0 tidak meredam, 1 senyap")] [Range(0f, 1f)] public float duck;
+        [Tooltip("Tidak boleh terpotong bunyi biasa saat ramai")] public bool important;
     }
 }

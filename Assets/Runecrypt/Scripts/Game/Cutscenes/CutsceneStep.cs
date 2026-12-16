@@ -240,7 +240,7 @@ namespace Runecrypt.Game
         public float volume = 1f;
         public override IEnumerator Play(CutsceneContext c)
         {
-            if (clip != null) AudioSource.PlayClipAtPoint(clip, c.Camera != null ? c.Camera.transform.position : Vector3.zero, volume);
+            FeedbackPlayer.PlayClip(clip, volume);
             yield break;
         }
         public override void Complete(CutsceneContext c) { }

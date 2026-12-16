@@ -244,6 +244,7 @@ namespace Runecrypt.EditorTools
             audio.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Runecrypt/Audio/sfx_cold_boom.wav");
             audio.playOnAwake = true;
             audio.volume = 0.5f;
+            go.AddComponent<ScaledAudioSource>();
             return Save(go, "ColdFlame");
         }
 

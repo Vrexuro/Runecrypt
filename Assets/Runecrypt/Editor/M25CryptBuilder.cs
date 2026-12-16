@@ -340,6 +340,7 @@ namespace Runecrypt.EditorTools
             amb.playOnAwake = true;
             amb.volume = 0.25f; // jauh di bawah SFX (spec §5.1)
             amb.clip = Clip("amb_crypt_loop");
+            amb.gameObject.AddComponent<ScaledAudioSource>();
             Debug.Log("[M25CryptBuilder] Arena ditata.");
         }
 
