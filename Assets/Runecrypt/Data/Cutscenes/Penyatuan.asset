@@ -14,150 +14,150 @@ MonoBehaviour:
   m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.CutsceneDefinition
   id: fusion
   steps:
-  - rid: 3767616500268007545
-  - rid: 3767616500268007546
-  - rid: 3767616500268007547
-  - rid: 3767616500268007548
-  - rid: 3767616500268007549
-  - rid: 3767616500268007550
-  - rid: 3767616500268007551
-  - rid: 3767616500268007552
-  - rid: 3767616500268007553
-  - rid: 3767616500268007554
-  - rid: 3767616500268007555
-  - rid: 3767616500268007556
-  - rid: 3767616500268007557
-  - rid: 3767616500268007558
-  - rid: 3767616500268007559
-  - rid: 3767616500268007560
-  - rid: 3767616500268007561
-  - rid: 3767616500268007562
+  - rid: 3767616599066149163
+  - rid: 3767616599066149164
+  - rid: 3767616599066149165
+  - rid: 3767616599066149166
+  - rid: 3767616599066149167
+  - rid: 3767616599066149168
+  - rid: 3767616599066149169
+  - rid: 3767616599066149170
+  - rid: 3767616599066149171
+  - rid: 3767616599066149172
+  - rid: 3767616599066149173
+  - rid: 3767616599066149174
+  - rid: 3767616599066149175
+  - rid: 3767616599066149176
+  - rid: 3767616599066149177
+  - rid: 3767616599066149178
+  - rid: 3767616599066149179
+  - rid: 3767616599066149180
   shortSteps:
-  - rid: 3767616500268007563
-  - rid: 3767616500268007564
-  - rid: 3767616500268007565
-  - rid: 3767616500268007566
-  - rid: 3767616500268007567
-  - rid: 3767616500268007568
+  - rid: 3767616599066149181
+  - rid: 3767616599066149182
+  - rid: 3767616599066149183
+  - rid: 3767616599066149184
+  - rid: 3767616599066149185
+  - rid: 3767616599066149186
   references:
     version: 2
     RefIds:
-    - rid: 3767616500268007545
+    - rid: 3767616599066149163
       type: {class: LetterboxStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         show: 1
         seconds: 0.4
-    - rid: 3767616500268007546
+    - rid: 3767616599066149164
       type: {class: CameraPanStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         anchor: guru
         seconds: 1.5
-    - rid: 3767616500268007547
+    - rid: 3767616599066149165
       type: {class: WaitStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         seconds: 2
-    - rid: 3767616500268007548
+    - rid: 3767616599066149166
       type: {class: MoveActorStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         actor: pemadam_smoke
         anchor: guru
         seconds: 2.5
-    - rid: 3767616500268007549
+    - rid: 3767616599066149167
       type: {class: ShowLineStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         speaker: Guru
         text: ...Muridku? Jangan mendekat. Lari!
         holdSeconds: 3
-    - rid: 3767616500268007550
+    - rid: 3767616599066149168
       type: {class: ParticlesStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         prefab: BoneAbsorb
         from: left
         to: guru
         seconds: 2
-    - rid: 3767616500268007551
+    - rid: 3767616599066149169
       type: {class: ParticlesStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         prefab: WickAbsorb
         from: right
         to: guru
         seconds: 2
-    - rid: 3767616500268007552
+    - rid: 3767616599066149170
       type: {class: ShakeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         trauma: 0.6
-    - rid: 3767616500268007553
+    - rid: 3767616599066149171
       type: {class: FlashStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         seconds: 0.2
-    - rid: 3767616500268007554
+    - rid: 3767616599066149172
       type: {class: ActorActiveStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         actor: pemadam_smoke
         active: 0
-    - rid: 3767616500268007555
+    - rid: 3767616599066149173
       type: {class: SpriteSwapStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         actor: guru_dark
         sprite: {fileID: 21300000, guid: be1ac2b193740a24a9b81cf3f3c76d31, type: 3}
-    - rid: 3767616500268007556
+    - rid: 3767616599066149174
       type: {class: ActorActiveStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         actor: guru_eyes
         active: 1
-    - rid: 3767616500268007557
+    - rid: 3767616599066149175
       type: {class: WaitStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         seconds: 1.5
-    - rid: 3767616500268007558
+    - rid: 3767616599066149176
       type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         light: guru
         intensity: 1.5
         color: {r: 0.75, g: 0.6, b: 1, a: 1}
         seconds: 1.5
-    - rid: 3767616500268007559
+    - rid: 3767616599066149177
       type: {class: InvokeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         key: spawn_guru
-    - rid: 3767616500268007560
+    - rid: 3767616599066149178
       type: {class: ShowTitleStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         title: THE FALLEN KEEPER
         seconds: 2.5
-    - rid: 3767616500268007561
+    - rid: 3767616599066149179
       type: {class: CameraReturnStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         seconds: 0.8
-    - rid: 3767616500268007562
+    - rid: 3767616599066149180
       type: {class: LetterboxStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         show: 0
         seconds: 0.4
-    - rid: 3767616500268007563
+    - rid: 3767616599066149181
       type: {class: LetterboxStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         show: 1
         seconds: 0.4
-    - rid: 3767616500268007564
+    - rid: 3767616599066149182
       type: {class: FlashStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         seconds: 0.2
-    - rid: 3767616500268007565
+    - rid: 3767616599066149183
       type: {class: ActorActiveStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         actor: pemadam_smoke
         active: 0
-    - rid: 3767616500268007566
+    - rid: 3767616599066149184
       type: {class: InvokeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         key: spawn_guru
-    - rid: 3767616500268007567
+    - rid: 3767616599066149185
       type: {class: ShowTitleStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         title: THE FALLEN KEEPER
         seconds: 2
-    - rid: 3767616500268007568
+    - rid: 3767616599066149186
       type: {class: LetterboxStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
       data:
         show: 0

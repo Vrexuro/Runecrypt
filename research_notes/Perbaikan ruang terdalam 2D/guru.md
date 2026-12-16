@@ -72,3 +72,16 @@ Sources are only general trope/design pages; no game-specific pixel-art breakdow
 
 ### Gaps
 - No pixel-art game case study of a mentor-student visual link found (Magus/Frog and similar were not covered).
+
+## Studi gambar sosok guru (dilihat langsung, 16 Des 2026)
+
+28 gambar dari 17 seri: Hollow Knight, Blasphemous, Final Fantasy IV dan VI, Enter the Gungeon, Dead Cells, Undertale, Deltarune, Hyper Light Drifter, Terraria, Cult of the Lamb, Crypt of the NecroDancer, Zelda, Octopath Traveler, Sea of Stars, Shovel Knight, Salt and Sanctuary, Stardew Valley. Sumber: berkas gambar di wiki fandom.com masing-masing.
+
+Pola (pengamatan sendiri, prinsip saja):
+- Orang tua bijak terbaca dari satu massa terang: janggut dan alis putih (Strago, Tellah, Moraine, NecroDancer, kakek Zelda).
+- Siluet tidak simetris karena satu benda khas (tongkat Hierophant, tongkat Tellah, rantai High Priest).
+- Pakaian berlapis: jubah luar, baju dalam, sabuk; lengan dan tangan terlihat.
+- Garis luar gelap 1 px; tiga sampai empat tingkat terang per kain.
+- Sosok bertudung yang jahat menyembunyikan wajah dan menyisakan satu atau dua aksen terang.
+
+Penerapan: tudung, warna ungu, mata kuning, dan percik tangan sang mage; ciri guru = janggut dan tongkat berlentera. Versi dirasuki menyimpan keduanya, ditambah tengkorak (Ossuarium), lentera dingin (Pemungut), asap (Pemadam), dan sisa bara di dada.

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Runecrypt.EditorTools
 {
-    // M5b Task 5 (spec M5b §8): prefab Sang Guru / THE FALLEN KEEPER. Sprite dari ArtSource/scripts/make_guru.py (Art/Bosses).
+    // M5b Task 5 (spec M5b §8): prefab Sang Guru / THE FALLEN KEEPER. Sprite dari ArtSource/scripts/codeart_guru.py (Art/Bosses).
     // Serangan meminjam aset Ossuarium, Pemungut, dan Sang Pemadam yang sudah dibangun (jalankan setelah BuildPemadam).
     public static partial class M4cMiniBossBuilder
     {

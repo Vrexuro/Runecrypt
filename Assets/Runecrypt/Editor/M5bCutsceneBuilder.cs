@@ -7,7 +7,7 @@ using UnityEngine.Rendering.Universal;
 namespace Runecrypt.EditorTools
 {
     // M5b Task 7 (spec M5b §10): aset cutscene Penyatuan dan Penutup, aktor, dan efek partikel.
-    // Sprite yang dipakai sudah ada (make_guru.py, make_pemadam.py); nama anchor/aktor/lampu/event mengikuti FinaleDirector.
+    // Sprite yang dipakai sudah ada (codeart_guru.py, make_pemadam.py); nama anchor/aktor/lampu/event mengikuti FinaleDirector.
     public static class M5bCutsceneBuilder
     {
         const string Dir = "Assets/Runecrypt/Data/Cutscenes/";
@@ -107,6 +107,7 @@ namespace Runecrypt.EditorTools
             eyes.transform.SetParent(dark.transform, false);
             eyes.GetComponent<SpriteRenderer>().sortingOrder = 6;
             eyes.SetActive(false);
+            GroundShadow(dark);
             Light(dark, violet, 0f, 4f);
             Save(dark, "Prefabs/GuruDark");
 
@@ -122,6 +123,7 @@ namespace Runecrypt.EditorTools
             for (int i = 0; i < 2; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = S("guru_free_" + i);
             so.FindProperty("fps").floatValue = 1.5f;
             so.ApplyModifiedPropertiesWithoutUndo();
+            GroundShadow(free);
             Light(free, amber, 0.8f, 2f);
             Save(free, "Prefabs/GuruFree");
         }
@@ -151,6 +153,17 @@ namespace Runecrypt.EditorTools
             sr.sortingOrder = 5;
             if (unlit) sr.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(UnlitMat);
             return go;
+        }
+
+        // Bayangan tapak di lutut sang guru (baris 58 dari 64), supaya ia tidak terlihat melayang.
+        static void GroundShadow(GameObject go)
+        {
+            var shadow = Sprite("Shadow", "", new Color(1f, 1f, 1f, 0.55f), false);
+            shadow.transform.SetParent(go.transform, false);
+            shadow.transform.localPosition = new Vector2(0f, -1.65f);
+            var sr = shadow.GetComponent<SpriteRenderer>();
+            sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Runecrypt/Art/Finale/boss_chest_shadow_0.png");
+            sr.sortingOrder = -2;
         }
 
         static void Light(GameObject go, Color color, float intensity, float radius)

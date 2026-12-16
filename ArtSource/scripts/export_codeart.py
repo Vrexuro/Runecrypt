@@ -98,6 +98,12 @@ DEST = {
     "boss_chest_shadow": ART / "Finale",
     "sealed_gate": ART / "Finale",
     "sealed_gate_shadow": ART / "Finale",
+    # Sang guru (ArtSource/scripts/codeart_guru.py)
+    "guru": ART / "Bosses",
+    "guru_eyes": ART / "Bosses",
+    "guru_free": ART / "Bosses",
+    "guru_dark": ART / "Bosses",
+    "guru_death": ART / "Bosses",
 }
 
 

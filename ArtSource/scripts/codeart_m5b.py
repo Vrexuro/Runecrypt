@@ -43,12 +43,12 @@ class Grid:
         return ["".join(r) for r in self.g]
 
 
-def write(name, frames, anchor):
+def write(name, frames, anchor, pal=PAL):
     w, h = frames[0].w, frames[0].h
     used = {c for f in frames for r in f.rows() for c in r}
     spec = {
         "schema": "codeart2d.pixelspec.v1", "name": name, "canvas": [w, h], "anchor_px": anchor,
-        "palette": {k: v for k, v in PAL.items() if k in used},
+        "palette": {k: v for k, v in pal.items() if k in used},
         "layers": [{"name": "art", "z": 0, "origin": [0, 0], "rows": frames[0].rows()}],
         "poses": {f"f{i}": f.rows() for i, f in enumerate(frames)},
         "frames": [{"name": f"f{i}", "layers": {"art": {"rows": f"f{i}", "dy": 0}}} for i in range(len(frames))],

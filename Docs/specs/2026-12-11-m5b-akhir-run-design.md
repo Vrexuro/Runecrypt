@@ -84,7 +84,7 @@ Referensi cutscene: `reports/Referensi cutscene boss akhir.md` (13 game 2D).
 
 - Nama di layar: **THE FALLEN KEEPER** *(keputusan Claude; nama Indonesia "Sang Guru"; masuk `reports/Daftar nama Inggris.md`)*.
 - Dirakit dari `MiniBoss` + `MiniBossDefinition` + otak baru `GuruBrain`, memakai komponen serangan yang ada (`ArcSwing`, `ChargeAttack`, `LightSnuffer`, `RadialBurst`, `LobStrike`). Builder `Runecrypt/M5b/Build Sang Guru`.
-- Sprite sekitar **64×64** dari `ArtSource/scripts/make_guru.py`: idle, siluet gelap (dipakai cutscene), wujud menyala, mata, dan mati/bebas. Boss sebesar ini belum pernah diuji: **uji ukuran dan keterbacaan lebih dulu** sebelum animasi lengkap.
+- Sprite sekitar **64×64** dari `ArtSource/scripts/codeart_guru.py`: idle, siluet gelap (dipakai cutscene), wujud menyala, mata, dan mati/bebas. Boss sebesar ini belum pernah diuji: **uji ukuran dan keterbacaan lebih dulu** sebelum animasi lengkap.
 - **Tiga fase** (ambang 0,66 / 0,33 seperti Sang Pemadam):
   - Fase 1 *Tulang*: ayunan dan serangan khas Ossuarium Hidup.
   - Fase 2 *Sumbu*: pemadaman cahaya khas Pemungut Sumbu. Ruang Terdalam punya **4 anglo** di sudut yang dipadamkan sang guru lewat `LightSnuffer`; pemain bisa menyalakannya lagi dengan api seperti di arena Pemungut *(keputusan Claude)*. Fase ini juga memasang peredup pemain ×0,8 lewat aturan §8a.
