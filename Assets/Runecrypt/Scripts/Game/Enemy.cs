@@ -226,6 +226,8 @@ namespace Runecrypt.Game
             return true;
         }
 
+        internal void DelayContact(float seconds) => nextContact = Time.time + seconds;
+
         void OnCollisionStay2D(Collision2D c)
         {
             // Musuh yang buta oleh Uap tidak menyerang (GDD §5.4).

@@ -151,6 +151,39 @@ namespace Runecrypt.Tests
             Assert.GreaterOrEqual(moved, 0.3f, "Mimik tetap menyerang setelah pemain kembali");
         }
 
+        // Pemain kembali lewat pintu yang sama dan ditaruh tepat di atas Mimik, saat layar masih memudar.
+        [UnityTest]
+        public IEnumerator Mimic_AfterRoomSlept_GivesPlayerAMoment()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X + 3f, 0f));
+            var (room, chest) = ChestInRoom(ChestOutcome.Mimic);
+            yield return null;
+            chest.Interact(player);
+            yield return Realtime(0.6f); // sedang melompat
+            var mimic = Object.FindFirstObjectByType<Enemy>();
+            var hop = mimic.GetComponent<HopBrain>();
+            mimic.gameObject.SetActive(false);
+            yield return null;
+            bool markerAsleep = hop.MarkerShown;
+            player.transform.position = new Vector2(X + 30f, 0f);
+            yield return Realtime(1.5f);
+            player.Health.Heal(player.Health.Max);
+            player.transform.position = mimic.transform.position + new Vector3(0.3f, 0f);
+            Physics2D.SyncTransforms();
+            float before = player.Health.Current;
+            mimic.gameObject.SetActive(true);
+            yield return new WaitForFixedUpdate();
+            yield return null;
+            var phase = hop.Phase;
+            yield return Realtime(0.35f);
+            float after = player.Health.Current;
+            yield return new ExitPlayMode();
+            Assert.IsFalse(markerAsleep, "tanda pendaratan tidak tertinggal di ruangan kosong");
+            Assert.AreEqual(HopPhase.Mark, phase, "serangan mulai lagi dari tandanya");
+            Assert.AreEqual(before, after, "tidak terluka saat layar masih gelap");
+        }
+
         [UnityTest]
         public IEnumerator MimicDrop_BecomesChildOfRoom()
         {

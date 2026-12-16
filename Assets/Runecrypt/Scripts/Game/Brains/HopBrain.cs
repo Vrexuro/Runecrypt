@@ -17,6 +17,8 @@ namespace Runecrypt.Game
         Enemy enemy;
         HopCycle cycle;
         HopPhase heard = HopPhase.Rest;
+        const float WakeGrace = 1f;
+        bool slept;
 
         internal HopPhase Phase => cycle.Phase;
         internal bool MarkerShown => marker != null && marker.enabled;
@@ -31,6 +33,23 @@ namespace Runecrypt.Game
                 marker.transform.SetParent(null, true);
                 marker.enabled = false;
             }
+        }
+
+        // Ruangan tidur dan bangun lewat SetActive: serangan mulai lagi dari tandanya, dan pemain yang baru masuk
+        // (mungkin tepat di atas Mimik, layar masih memudar) tidak langsung terluka.
+        void OnDisable()
+        {
+            SetMarker(false);
+            slept = true;
+        }
+
+        void OnEnable()
+        {
+            if (!slept) return;
+            slept = false;
+            cycle.Reset(Time.time);
+            heard = HopPhase.Rest;
+            enemy.DelayContact(WakeGrace);
         }
 
         void OnDestroy()
