@@ -13,5 +13,7 @@ namespace Runecrypt.Core
         public float introSeconds = 1.5f;
         [Tooltip("M5b: hiasan pintu menuju ruangan boss ini (tirai Sang Pemadam), dipasang di pintu ruang tetangga.")]
         public GameObject doorPrefab;
+        [Tooltip("M5c: lagu selama boss ini hidup; lapisannya mengikuti fase.")]
+        public MusicTrack music;
     }
 }
