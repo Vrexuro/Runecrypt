@@ -731,5 +731,15 @@ Usulan dari sesi M3b (1 Des 2026, belum diputuskan): musuh berperisai atau denga
 | [SCI-FI Falling meteor](https://freesound.org/s/496908/) (Freesound, preview HQ) | Quezthepoet | CC0 | Gemuruh Bintang Runtuh yang mendekat |
 | [Magic - Blast or Whoosh](https://freesound.org/s/802725/) (Freesound, preview HQ) | Vrymaa | CC0 | Wush api Bintang Runtuh |
 | [Falling Bomb](https://freesound.org/s/506313/) (Freesound, preview HQ) | Daleonfire | CC0 | Siul jatuh Bintang Runtuh |
+| [Civilian Stun Gun 1/2 second zap](https://freesound.org/s/265247/) (Freesound, preview HQ) | AnthonyChan0 | CC0 | Listrik Jubah Guntur |
+| [Tesla Coil Arc](https://freesound.org/s/881275/) (Freesound, preview HQ) | Qvantor | CC0 | Peringatan kilatan Jubah Guntur |
+| [Lightning Gun Shot](https://freesound.org/s/881279/) (Freesound, preview HQ) | Qvantor | CC0 | Kilatan Jubah Guntur, Ledakan Cahaya |
+| [thunder3](https://freesound.org/s/475094/) (Freesound, preview HQ) | Josh74000MC | CC0 | Kilatan Jubah Guntur, Ledakan Cahaya, The Extinguisher kalah |
+| [Gates of Hell 2 (Gate Slam 2)](https://freesound.org/s/530061/) (Freesound, preview HQ) | magnuswaker | CC0 | Jeruji pintu menutup |
+| [door creak 1](https://freesound.org/s/647646/) (Freesound, preview HQ) | soundofsong | CC0 | Mimik bersiap, peti boss dibuka |
+| [Canvas Dropcloth Snap 2](https://freesound.org/s/428336/) (Freesound, preview HQ) | zembacraftworks | CC0 | Jubah jatuh, dash |
+| [Single Heartbeat Clean HQ_BeatSmith](https://freesound.org/s/22440/) (Freesound, preview HQ) | Lunardrive | CC0 | Detak jantung saat HP rendah |
+| [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) | Versilian Studios | CC0 | Cello, viola, bass, gendang besar, dan instrumen lain di semua lagu |
+| [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios | CC0 | Organ, lonceng tabung, gong, gendang raksasa, dan frame drum di semua lagu; lonceng dan gong di SFX boss |
 | [Loopable Dungeon Ambience](https://opengameart.org/content/loopable-dungeon-ambience) | JaggedStone | CC0 | Suara ambien makam (angin rendah dan tetesan air) |
 | [Ghost breath](https://opengameart.org/content/ghost-breath) | qubodup | CC0 (dicatat saat riset 29 Nov 2026; halaman tidak bisa dibuka otomatis 6 Des, perlu dicek ulang) | Napas hantu saat mini boss menghimpun serangan |
