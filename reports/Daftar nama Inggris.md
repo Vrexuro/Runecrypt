@@ -93,7 +93,8 @@ Tandai kolom **OK?**: ✓ kalau setuju, atau tulis nama penggantinya.
 | Sang Guru (boss akhir) | THE FALLEN KEEPER | M5b |
 | Sang Guru (data musuh) | The Fallen Keeper | M5b |
 | Ruang Terdalam | The Deepest | M5b |
-| Peti boss | Sealed Chest ("Reward or ruin.") | M5b |
+| Peti boss dan peti mini boss | Sealed Chest ("Reward or ruin.", OPEN) | M5b, 16 Des |
+| Peti ruang harta | Treasure Chest ("Choose one of two.", OPEN) | 16 Des |
 | Kutukan Redup | Dimming Curse | M5b |
 | Masuk Gerbang Segel | Descend ("The heart of the crypt.") | M5b |
 | Hasil run | Result: CLEAR / BOSS / ROOM n | M5b |

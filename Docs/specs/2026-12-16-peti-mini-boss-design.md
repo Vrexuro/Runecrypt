@@ -22,7 +22,7 @@ Cara membuat: memakai ulang prefab `BossChest` dan undian `BossChestRoll`, dipan
 ## 3. Peti mini boss
 - Muncul satu kali setelah mini boss ke-5 dan ke-10 kalah. Hati penuh tetap jatuh. Peti boleh diabaikan.
 - Gambar, kartu SEALED CHEST, tombol, dan getaran tanda Mimik sama seperti peti boss.
-- Letak *(usulan)*: titik spawn lapang yang paling jauh dari pemain, supaya peti yang padat tidak muncul di atas pemain, pilar, atau pintu.
+- Letak *(usulan)*: petak lapang terdekat dari pemain, minimal 3 petak dari pemain dan tempat mini boss tumbang, serta 4 petak dari pintu. (Semula titik terjauh; diubah saat uji di game karena petinya muncul di luar layar.)
 - Undian memakai stream seed sendiri, `minichest`, supaya isi peti boss pada seed yang sama tidak bergeser *(usulan)*.
 - Pintu tetap terbuka saat Mimik bangun, jadi pemain boleh kabur *(usulan)*. Mimik, relic, dan peti menjadi milik ruangannya: diam saat pemain pergi dan masih ada saat ia kembali.
 - Kutukan tidak menumpuk: cahaya pemain tetap x0,8 walau terkena dua kali. Ini perilaku yang sudah ada.
