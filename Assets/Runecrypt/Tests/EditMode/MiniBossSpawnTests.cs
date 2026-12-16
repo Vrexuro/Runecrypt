@@ -37,23 +37,31 @@ namespace Runecrypt.Tests
             Assert.AreEqual(new Vector2Int(27, 8), MiniBossSpawn.Pick(map, new Vector2(1, 8)));
         }
 
-        // Peti mini boss tidak boleh muncul di atas pemain atau di atas hati penuh yang jatuh di tempat mini boss tumbang.
+        // Peti mini boss: terlihat di layar (kamera +-10 x 5,6 petak), tidak di atas pemain, tidak menutupi hati yang
+        // jatuh di tempat mini boss tumbang, dan tidak menyumbat pintu.
         [Test]
-        public void PickChest_AllArenas_ClearAndAwayFromBoth()
+        public void PickChest_AllArenas_ClearNearAndOffTheDoors()
         {
             var files = Directory.GetFiles(Path.Combine(Application.dataPath, "Runecrypt/Data/Rooms/Maps"), "arena_*.txt");
             Assert.AreEqual(3, files.Length);
             foreach (var file in files)
             {
                 var map = RoomMap.Parse(File.ReadAllText(file));
-                foreach (var player in map.Spawns)
-                    foreach (var boss in map.Spawns)
+                var doors = System.Enum.GetValues(typeof(DoorSide)).Cast<DoorSide>().SelectMany(map.DoorCells).ToArray();
+                var cells = Enumerable.Range(1, RoomMap.Width - 2).SelectMany(x => Enumerable.Range(1, RoomMap.Height - 2)
+                    .Select(y => new Vector2Int(x, y))).Where(c => map.IsWalkable(c.x, c.y)).ToArray();
+                foreach (var player in cells)
+                    foreach (var boss in map.Spawns.Append(player))
                     {
                         var pick = MiniBossSpawn.PickChest(map, player, boss);
                         string at = $"{Path.GetFileName(file)} pemain {player} boss {boss}: {pick}";
                         Assert.IsTrue(MiniBossSpawn.IsClear(map, pick, 1), at);
                         Assert.GreaterOrEqual(Vector2.Distance(pick, player), 3f, at);
                         Assert.GreaterOrEqual(Vector2.Distance(pick, boss), 3f, at);
+                        Assert.LessOrEqual(Mathf.Abs(pick.x - player.x), 9, at);
+                        Assert.LessOrEqual(Mathf.Abs(pick.y - player.y), 5, at);
+                        Assert.GreaterOrEqual(pick.y, 3, at + " hadiah 1,3 petak di depan peti menyentuh tembok");
+                        Assert.IsTrue(doors.All(d => Vector2.Distance(pick, d) >= 4f), at);
                     }
             }
         }
