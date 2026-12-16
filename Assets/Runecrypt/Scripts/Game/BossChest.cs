@@ -4,6 +4,7 @@ using UnityEngine;
 namespace Runecrypt.Game
 {
     // Peti boss (spec M5b §5): isi diundi saat muncul, dibuka dengan Interact, isinya tidak terlihat sebelum dibuka.
+    // Semua isinya menjadi anak induk peti (ruangan), jadi ikut tidur saat pemain pergi.
     // Tidak bangun karena didekati, supaya pemain yang lewat ke Gerbang Segel tidak memicu Mimik.
     public class BossChest : Interactable
     {
@@ -51,15 +52,16 @@ namespace Runecrypt.Game
             switch (Outcome)
             {
                 case ChestOutcome.Reward:
-                    if (rewardPrefab != null) Instantiate(rewardPrefab, transform.position + InFront, Quaternion.identity).SetActive(true);
+                    if (rewardPrefab != null) Instantiate(rewardPrefab, transform.position + InFront, Quaternion.identity, transform.parent).SetActive(true);
                     break;
                 case ChestOutcome.Mimic:
                     if (mimicPrefab != null)
                     {
-                        var m = Instantiate(mimicPrefab, transform.position, Quaternion.identity);
+                        var m = Instantiate(mimicPrefab, transform.position, Quaternion.identity, transform.parent);
                         m.gameObject.SetActive(true);
                     }
-                    gameObject.SetActive(false); // peti berubah menjadi Mimik
+                    gameObject.SetActive(false); // peti berubah menjadi Mimik; collider hilang di frame ini juga
+                    Destroy(gameObject); // SetLive(true) menghidupkan semua anak ruangan, jadi peti tidak boleh tersisa
                     break;
                 case ChestOutcome.Curse:
                     CurseState.Apply(curse, player);

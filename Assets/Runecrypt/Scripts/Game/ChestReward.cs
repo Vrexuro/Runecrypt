@@ -21,7 +21,7 @@ namespace Runecrypt.Game
                 if (relic == null) player.Health.Heal(player.Health.Max);
                 else if (pickupPrefab != null)
                 {
-                    var pickup = Instantiate(pickupPrefab, transform.position, Quaternion.identity);
+                    var pickup = Instantiate(pickupPrefab, transform.position, Quaternion.identity, transform.parent);
                     pickup.Init(relic);
                     pickup.gameObject.SetActive(true);
                 }

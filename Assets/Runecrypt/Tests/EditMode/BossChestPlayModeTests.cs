@@ -66,7 +66,7 @@ namespace Runecrypt.Tests
             chest.Interact(player);
             yield return null;
             int after = Count("Mimik(Clone)");
-            bool chestGone = !chest.gameObject.activeSelf;
+            bool chestGone = chest == null;
             yield return new ExitPlayMode();
             Assert.AreEqual(0, before, "tidak bangun karena didekati");
             Assert.AreEqual(1, after);
@@ -91,6 +91,82 @@ namespace Runecrypt.Tests
             yield return new ExitPlayMode();
             Assert.Greater(maxMimic, 1f, "peti Mimik bergetar");
             Assert.AreEqual(0f, maxReward, 1e-4f, "peti hadiah diam");
+        }
+
+        // Peti mini boss (spec 2026-12-16): isi peti milik ruangannya, supaya ikut tidur lewat RoomInstance.SetLive.
+        static (Transform room, BossChest chest) ChestInRoom(ChestOutcome outcome)
+        {
+            var room = new GameObject("Room").transform;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/BossChest.prefab");
+            var chest = Object.Instantiate(prefab, new Vector2(X, 0f), Quaternion.identity, room).GetComponent<BossChest>();
+            chest.Init(outcome);
+            return (room, chest);
+        }
+
+        [UnityTest]
+        public IEnumerator Reward_BecomesChildOfRoom()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X + 3f, 0f));
+            var (room, chest) = ChestInRoom(ChestOutcome.Reward);
+            yield return null;
+            chest.Interact(player);
+            yield return null;
+            yield return null;
+            var relic = Object.FindFirstObjectByType<RelicPickup>();
+            bool child = relic != null && relic.transform.parent == room;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(child);
+        }
+
+        [UnityTest]
+        public IEnumerator Mimic_StaysInRoom_AndChestNeverReturns()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X + 3f, 0f));
+            var (room, chest) = ChestInRoom(ChestOutcome.Mimic);
+            yield return null;
+            chest.Interact(player);
+            yield return null;
+            yield return null;
+            var mimic = Object.FindFirstObjectByType<Enemy>();
+            bool child = mimic != null && mimic.transform.parent == room;
+            foreach (Transform t in room) t.gameObject.SetActive(false);
+            yield return null;
+            foreach (Transform t in room) t.gameObject.SetActive(true);
+            yield return null;
+            int chests = Object.FindObjectsByType<BossChest>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length;
+            int mimics = Object.FindObjectsByType<Enemy>(FindObjectsSortMode.None).Length;
+            Vector2 from = mimic.transform.position;
+            float end = Time.realtimeSinceStartup + 4f, moved = 0f;
+            while (Time.realtimeSinceStartup < end && moved < 0.3f)
+            {
+                moved = Mathf.Max(moved, Vector2.Distance(from, mimic.transform.position));
+                yield return null;
+            }
+            yield return new ExitPlayMode();
+            Assert.IsTrue(child, "Mimik milik ruangan");
+            Assert.AreEqual(0, chests, "peti yang menjadi Mimik tidak hidup lagi");
+            Assert.AreEqual(1, mimics);
+            Assert.GreaterOrEqual(moved, 0.3f, "Mimik tetap menyerang setelah pemain kembali");
+        }
+
+        [UnityTest]
+        public IEnumerator MimicDrop_BecomesChildOfRoom()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X + 4f, 0f));
+            var (room, chest) = ChestInRoom(ChestOutcome.Mimic);
+            yield return null;
+            chest.Interact(player);
+            yield return null;
+            FloorDirectorPlayModeTests.Kill(Object.FindFirstObjectByType<Enemy>());
+            yield return null;
+            yield return null;
+            var relic = Object.FindFirstObjectByType<RelicPickup>();
+            bool child = relic != null && relic.transform.parent == room;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(child);
         }
 
         // Peti lebih besar dari benda lain: menempel di sudutnya pun kartu harus muncul.
