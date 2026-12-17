@@ -50,6 +50,7 @@ namespace Runecrypt.EditorTools
             so.FindProperty("mimicPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "Mimik.prefab").GetComponent<Enemy>();
             so.FindProperty("curse").objectReferenceValue = curse;
             so.ApplyModifiedPropertiesWithoutUndo();
+            M5cChestCutsceneBuilder.Wire(go);
             Save(go, "BossChest");
 
             // Peti ruang harta: gambar sama, cahaya lebih terang karena selalu aman (spec 2026-12-16 §4).

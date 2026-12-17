@@ -76,6 +76,23 @@ namespace Runecrypt.EditorTools
             if (c != null) c.Interact(PlayerController.Instance);
         }
 
+        // M5c-2: peti boss dengan isi tertentu muncul di dekat pemain dan langsung dibuka, untuk memeriksa cutscene-nya.
+        [MenuItem(Root + "Uji Peti Hadiah")] static void TestReward() => TestChest(ChestOutcome.Reward);
+        [MenuItem(Root + "Uji Peti Mimik")] static void TestMimic() => TestChest(ChestOutcome.Mimic);
+        [MenuItem(Root + "Uji Peti Kutukan")] static void TestCurse() => TestChest(ChestOutcome.Curse);
+
+        static void TestChest(ChestOutcome outcome)
+        {
+            var p = PlayerController.Instance;
+            var d = Object.FindFirstObjectByType<FloorDirector>();
+            var prefab = AssetDatabase.LoadAssetAtPath<BossChest>("Assets/Runecrypt/Prefabs/BossChest.prefab");
+            foreach (var old in Object.FindObjectsByType<Interactable>(FindObjectsSortMode.None))
+                if (old.transform.parent == d.transform) Object.Destroy(old.gameObject); // sisa uji sebelumnya
+            var chest = Object.Instantiate(prefab, p.transform.position + new Vector3(2.2f, 0.4f), Quaternion.identity, d.transform);
+            chest.Init(outcome);
+            chest.Interact(p);
+        }
+
         // Peta Lentera: buka/tutup peta penuh seolah Tab ditahan, untuk screenshot tanpa keyboard.
         static bool mapHeld;
         [MenuItem(Root + "Tahan atau Lepas Peta Penuh")]
@@ -97,7 +114,7 @@ namespace Runecrypt.EditorTools
         [MenuItem(Root + "Ke Ruang Musuh Terdekat", true), MenuItem(Root + "Kalahkan Musuh Hidup", true),
          MenuItem(Root + "Ke Ruang Mini Boss 5", true), MenuItem(Root + "Ke Ruang Mini Boss 10", true),
          MenuItem(Root + "Ke Ruang Boss", true), MenuItem(Root + "Ke Ruang Terdalam", true),
-         MenuItem(Root + "Buka Peti", true), MenuItem(Root + "Ke Ruang Harta", true),
+         MenuItem(Root + "Buka Peti", true), MenuItem(Root + "Uji Peti Hadiah", true), MenuItem(Root + "Uji Peti Mimik", true), MenuItem(Root + "Uji Peti Kutukan", true), MenuItem(Root + "Ke Ruang Harta", true),
          MenuItem(Root + "Mulai Ulang Lantai", true)]
         static bool CanUse() => Application.isPlaying && Object.FindFirstObjectByType<FloorDirector>() != null;
     }

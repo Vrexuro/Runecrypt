@@ -19,6 +19,7 @@ namespace Runecrypt.Tests
             WaitStep w => w.seconds,
             ParallelStep p => p.steps.Max(x => Duration(new[] { x })),
             ActorFadeStep f => f.seconds,
+            ActorShakeStep f => f.seconds,
             LetterboxStep l => l.seconds,
             FadeStep f => f.seconds,
             FlashStep f => f.seconds,
@@ -61,6 +62,73 @@ namespace Runecrypt.Tests
             Assert.That(Duration(Load("Penyatuan").steps), Is.InRange(20f, 30f));
             Assert.That(Duration(Load("Penyatuan").shortSteps), Is.LessThanOrEqualTo(6f));
             Assert.That(Duration(Load("Penutup").steps), Is.InRange(25f, 40f));
+        }
+
+        // --- M5c-2: cutscene peti ---
+        static readonly string[] Chests = { "PetiHadiah", "PetiMimik", "PetiKutukan" };
+
+        [Test]
+        public void ChestCutscenes_AtMost2_5Seconds()
+        {
+            foreach (var n in Chests) Assert.That(Duration(Load(n).steps), Is.InRange(1.5f, 2.5f), n);
+        }
+
+        [Test]
+        public void ChestCutscenes_TapToSkip()
+        {
+            foreach (var n in Chests) Assert.IsTrue(Load(n).tapToSkip, n);
+            Assert.IsFalse(Load("Penyatuan").tapToSkip);
+            Assert.IsFalse(Load("Penutup").tapToSkip);
+        }
+
+        [Test]
+        public void ChestCutscenes_HaveOneResult()
+        {
+            foreach (var n in Chests)
+            {
+                var steps = Load(n).steps;
+                Assert.AreEqual(1, Flat(steps).OfType<InvokeStep>().Count(i => i.key == "result"), n);
+                Assert.IsTrue(steps.Last() is InvokeStep { key: "result" }, n + ": isi keluar paling akhir");
+            }
+        }
+
+        // Pembuka 1 detik tidak boleh membocorkan isi: datanya sama persis di ketiga aset.
+        [Test]
+        public void ChestCutscenes_ShareTheOpening()
+        {
+            string Opening(string n)
+            {
+                float t = 0f;
+                var part = new List<string>();
+                foreach (var s in Load(n).steps)
+                {
+                    if (t >= 0.999f) break;
+                    t += Duration(new[] { s });
+                    part.Add(s.GetType().Name + string.Join(",", Flat(new[] { s }).Select(x => x.GetType().Name + JsonUtility.ToJson(x))));
+                }
+                Assert.AreEqual(1f, t, 0.01f, n);
+                return string.Join("|", part);
+            }
+            string first = Opening(Chests[0]);
+            foreach (var n in Chests) Assert.AreEqual(first, Opening(n), n);
+        }
+
+        [Test]
+        public void ChestCutscenes_HaveEveryPicture()
+        {
+            foreach (var n in Chests)
+                foreach (var s in Flat(Load(n).steps).OfType<SpriteSwapStep>()) Assert.IsNotNull(s.sprite, n);
+        }
+
+        [Test]
+        public void BossChestPrefab_HasAllCutscenes()
+        {
+            var go = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/BossChest.prefab");
+            var so = new SerializedObject(go.GetComponent<BossChest>());
+            foreach (var (field, name) in new[] { ("rewardScene", "PetiHadiah"), ("mimicScene", "PetiMimik"), ("curseScene", "PetiKutukan") })
+                Assert.AreEqual(Load(name), so.FindProperty(field).objectReferenceValue, field);
+            Assert.IsNotNull(go.transform.Find("Fx"));
+            Assert.IsFalse(go.transform.Find("Fx").gameObject.activeSelf, "efek tersembunyi sampai cutscene");
         }
 
         static List<CutsceneStep> Flat(IEnumerable<CutsceneStep> steps) =>

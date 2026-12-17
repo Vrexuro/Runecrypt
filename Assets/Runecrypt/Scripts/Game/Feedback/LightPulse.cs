@@ -22,6 +22,10 @@ namespace Runecrypt.Game
             until = Time.time + duration;
         }
 
-        void Update() => light2D.intensity = baseIntensity * (Time.time < until ? multiplier : 1f);
+        void Update()
+        {
+            if (CutscenePlayer.IsPlaying) return; // cutscene peti mengatur lampu ini sendiri
+            light2D.intensity = baseIntensity * (Time.time < until ? multiplier : 1f);
+        }
     }
 }

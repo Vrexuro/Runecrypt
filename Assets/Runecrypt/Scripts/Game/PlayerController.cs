@@ -26,6 +26,8 @@ namespace Runecrypt.Game
         // Peredup cahaya bertumpuk (spec M5b §8a): kutukan, fase boss, pintu boss; stat cahaya tetap dihitung seperti biasa.
         public LightDimmers Dimmers { get; } = new LightDimmers();
         public float LightRadiusScale => Dimmers.Scale;
+        // Cahaya pemain, bukan kilau kecil di tangannya (PlayerPose).
+        internal Light2D Lamp => lightSource != null ? lightSource.GetComponent<Light2D>() : null;
         public void SetDimmer(string key, float factor) { Dimmers.Set(key, factor); Recalculate(); }
         public void RemoveDimmer(string key) { Dimmers.Remove(key); Recalculate(); }
 

@@ -1,0 +1,200 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ab4315b266f47a4f81254e07dc27bbb, type: 3}
+  m_Name: PetiKutukan
+  m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.CutsceneDefinition
+  id: chest_curse
+  tapToSkip: 1
+  steps:
+  - rid: 3767616625407164619
+  - rid: 3767616625407164620
+  - rid: 3767616625407164621
+  - rid: 3767616625407164622
+  - rid: 3767616625407164623
+  - rid: 3767616625407164624
+  - rid: 3767616625407164625
+  - rid: 3767616625407164626
+  - rid: 3767616625407164627
+  - rid: 3767616625407164628
+  - rid: 3767616625407164629
+  - rid: 3767616625407164630
+  - rid: 3767616625407164631
+  - rid: 3767616625407164632
+  shortSteps: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3767616625407164619
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        steps:
+        - rid: 3767616625407164633
+        - rid: 3767616625407164634
+        - rid: 3767616625407164635
+    - rid: 3767616625407164620
+      type: {class: SpriteSwapStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: chest
+        sprite: {fileID: 21300000, guid: c7e118d18d71c8f4e9b08422bd75c052, type: 3}
+    - rid: 3767616625407164621
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        steps:
+        - rid: 3767616625407164636
+        - rid: 3767616625407164637
+    - rid: 3767616625407164622
+      type: {class: SpriteSwapStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: chest
+        sprite: {fileID: 21300000, guid: 3ede7a89b0f2fc849bbba9d95c373dba, type: 3}
+    - rid: 3767616625407164623
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        steps:
+        - rid: 3767616625407164638
+        - rid: 3767616625407164639
+    - rid: 3767616625407164624
+      type: {class: InvokeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        key: open
+    - rid: 3767616625407164625
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        steps:
+        - rid: 3767616625407164640
+        - rid: 3767616625407164641
+    - rid: 3767616625407164626
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: glow
+        intensity: 0.8
+        color: {r: 0.55, g: 0.4, b: 0.9, a: 1}
+        seconds: 0.15
+    - rid: 3767616625407164627
+      type: {class: SpriteSwapStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: fx
+        sprite: {fileID: 21300000, guid: 6589a2495c929de4f86527f839938fb5, type: 3}
+    - rid: 3767616625407164628
+      type: {class: ShakeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        trauma: 0.35
+    - rid: 3767616625407164629
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        steps:
+        - rid: 3767616625407164642
+        - rid: 3767616625407164643
+        - rid: 3767616625407164644
+    - rid: 3767616625407164630
+      type: {class: SpriteSwapStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: fx
+        sprite: {fileID: 21300000, guid: 8806c5a82f7fe2040bb0c7a618e629e5, type: 3}
+    - rid: 3767616625407164631
+      type: {class: ParallelStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        steps:
+        - rid: 3767616625407164645
+        - rid: 3767616625407164646
+    - rid: 3767616625407164632
+      type: {class: InvokeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        key: result
+    - rid: 3767616625407164633
+      type: {class: CameraPanStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        anchor: chest
+        seconds: 0.4
+    - rid: 3767616625407164634
+      type: {class: ActorShakeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: chest
+        seconds: 0.4
+        degrees: 2
+    - rid: 3767616625407164635
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: glow
+        intensity: 1
+        color: {r: 1, g: 0.95, b: 0.78, a: 1}
+        seconds: 0.4
+    - rid: 3767616625407164636
+      type: {class: ActorShakeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: chest
+        seconds: 0.3
+        degrees: 4
+    - rid: 3767616625407164637
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: glow
+        intensity: 1.7
+        color: {r: 1, g: 0.95, b: 0.78, a: 1}
+        seconds: 0.3
+    - rid: 3767616625407164638
+      type: {class: ActorShakeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: chest
+        seconds: 0.3
+        degrees: 7
+    - rid: 3767616625407164639
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: glow
+        intensity: 2.6
+        color: {r: 1, g: 0.95, b: 0.78, a: 1}
+        seconds: 0.3
+    - rid: 3767616625407164640
+      type: {class: SpriteSwapStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: fx
+        sprite: {fileID: 21300000, guid: 8e9a4037f67d2f74c86ea7912fb91d08, type: 3}
+    - rid: 3767616625407164641
+      type: {class: ActorActiveStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: fx
+        active: 1
+    - rid: 3767616625407164642
+      type: {class: ParticlesStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        prefab: EmberHandover
+        from: player
+        to: chest
+        seconds: 0.7
+    - rid: 3767616625407164643
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: player
+        intensity: 0.2
+        color: {r: 0.55, g: 0.4, b: 0.9, a: 1}
+        seconds: 0.6
+    - rid: 3767616625407164644
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: glow
+        intensity: 1.8
+        color: {r: 0.55, g: 0.4, b: 0.9, a: 1}
+        seconds: 0.6
+    - rid: 3767616625407164645
+      type: {class: ActorFadeStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        actor: fx
+        alpha: 0
+        seconds: 0.35
+    - rid: 3767616625407164646
+      type: {class: LightTweenStep, ns: Runecrypt.Game, asm: Runecrypt.Game}
+      data:
+        light: player
+        intensity: 1
+        color: {r: 1, g: 0.5411765, b: 0.23921569, a: 1}
+        seconds: 0.35

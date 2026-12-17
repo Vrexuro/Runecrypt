@@ -18,8 +18,11 @@ namespace Runecrypt.Game
         [SerializeField] FeedbackProfile openProfile, curseProfile; // M5c-1
         [Tooltip("M5c-2 (M5cChestCutsceneBuilder). Kosong = terbuka langsung.")]
         [SerializeField] CutsceneDefinition rewardScene, mimicScene, curseScene;
+        [Tooltip("Efek partikel cutscene, dipanggil dengan nama prefab.")]
+        [SerializeField] GameObject[] fxPrefabs = new GameObject[0];
 
         static readonly Vector3 InFront = new Vector3(0f, -1.3f); // di luar collider peti, supaya relic terlihat dan terjangkau
+        static readonly Vector3 Above = new Vector3(0f, 1.2f);
 
         public ChestOutcome Outcome { get; private set; }
         bool opened, resolved;
@@ -71,16 +74,22 @@ namespace Runecrypt.Game
         IEnumerator PlayScene(CutscenePlayer host, CutsceneDefinition def, PlayerController player)
         {
             var ctx = new CutsceneContext { Camera = FindFirstObjectByType<CameraFollow>(), Shake = FindFirstObjectByType<CameraShake>() };
-            var front = new GameObject("Anchor_front").transform;
-            front.SetParent(transform.parent, false);
-            front.position = transform.position + InFront;
-            ctx.Anchors["chest"] = transform;
-            ctx.Anchors["front"] = front;
+            var anchors = new GameObject("ChestAnchors").transform; // bukan anak peti: peti Mimik hilang di event result
+            anchors.SetParent(transform.parent, false);
+            foreach (var (key, offset) in new[] { ("chest", Vector3.zero), ("above", Above), ("front", InFront) })
+            {
+                var a = new GameObject(key).transform;
+                a.SetParent(anchors, false);
+                a.position = transform.position + offset;
+                ctx.Anchors[key] = a;
+            }
+            if (player != null) ctx.Anchors["player"] = player.transform;
+            foreach (var p in fxPrefabs) if (p != null) ctx.Prefabs[p.name] = p;
             ctx.Actors["chest"] = gameObject;
             var fx = transform.Find("Fx");
             if (fx != null) ctx.Actors["fx"] = fx.gameObject;
-            AddLight(ctx, "glow", this);
-            AddLight(ctx, "player", player);
+            AddLight(ctx, "glow", GetComponentInChildren<Light2D>(true));
+            AddLight(ctx, "player", player != null ? player.Lamp : null);
             ctx.Invoked += key =>
             {
                 if (key == "open") OpenLid();
@@ -91,13 +100,12 @@ namespace Runecrypt.Game
             // Ditonton, dilewati, atau terputus karena pemain tumbang: lampu selalu kembali seperti semula.
             foreach (var (light, intensity, color) in before)
                 if (light != null) { light.intensity = intensity; light.color = color; }
-            if (front != null) Destroy(front.gameObject);
+            if (anchors != null) Destroy(anchors.gameObject);
         }
 
-        static void AddLight(CutsceneContext ctx, string key, Component owner)
+        static void AddLight(CutsceneContext ctx, string key, Light2D light)
         {
-            var l = owner != null ? owner.GetComponentInChildren<Light2D>(true) : null;
-            if (l != null) ctx.Lights[key] = l;
+            if (light != null) ctx.Lights[key] = light;
         }
 
         void OpenLid()

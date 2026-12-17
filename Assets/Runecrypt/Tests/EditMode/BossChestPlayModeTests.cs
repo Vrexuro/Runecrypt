@@ -191,6 +191,41 @@ namespace Runecrypt.Tests
         [UnityTest] public IEnumerator Chest_Cutscene_GivesResultOnce_Skipped_Curse() => OpenWithCutscene(ChestOutcome.Curse, true, false);
         [UnityTest] public IEnumerator Chest_Cutscene_PauseThenResume_GivesResultOnce() => OpenWithCutscene(ChestOutcome.Reward, false, true);
 
+        // Aset sebenarnya, dilewati di tengah: radius mengecil karena kutukan, terangnya kembali.
+        [UnityTest]
+        public IEnumerator CurseCutscene_Skipped_RestoresPlayerLight()
+        {
+            yield return new EnterPlayMode();
+            CurseState.ResetStatics();
+            var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/Player.prefab");
+            var player = Object.Instantiate(playerPrefab, new Vector2(X + 3f, 0f), Quaternion.identity).GetComponent<PlayerController>();
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/BossChest.prefab");
+            var chest = Object.Instantiate(prefab, new Vector2(X, 0f), Quaternion.identity).GetComponent<BossChest>();
+            chest.Init(ChestOutcome.Curse);
+            yield return null;
+            yield return null;
+            var lamp = player.Lamp;
+            float lit = lamp.intensity, radius = lamp.pointLightOuterRadius;
+            CutscenePlayer.SkipHeldOverride = false;
+            CutscenePlayer.TapOverride = false;
+            chest.Interact(player);
+            yield return Realtime(1.6f);
+            float during = lamp.intensity;
+            bool playing = CutscenePlayer.IsPlaying;
+            CutscenePlayer.TapOverride = true;
+            yield return null;
+            yield return null;
+            CutscenePlayer.TapOverride = false;
+            yield return null;
+            yield return null;
+            float after = lamp.intensity, small = lamp.pointLightOuterRadius;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(playing);
+            Assert.Less(during, lit * 0.8f, "cahaya pemain sempat tersedot");
+            Assert.AreEqual(lit, after, 1e-3f);
+            Assert.AreEqual(radius * 0.8f, small, 1e-2f);
+        }
+
         [UnityTest]
         public IEnumerator Chest_WithoutCutscene_OpensImmediately()
         {
