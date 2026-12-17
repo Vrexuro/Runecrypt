@@ -8,9 +8,11 @@ import numpy as np
 from PIL import Image
 from cerita_dasar import A, W, H, FPS, hx, ez
 
-ADEGAN=["cerita_adegan12"]
+ADEGAN=["cerita_adegan12","cerita_adegan3","cerita_adegan4","cerita_adegan5","cerita_adegan6"]
 # Sama dengan Data/Story/Cerita_Pyromancer.asset (diisi M5cStoryBuilder).
-TEKS=[(1.0,4.9,"Malam itu, sesuatu turun dari langit."),(7.4,11.6,"Ia lapar, dan ia memakan cahaya.")]
+TEKS=[(1.0,4.9,"Malam itu, sesuatu turun dari langit."),(7.4,11.6,"Ia lapar, dan ia memakan cahaya."),
+ (15.2,18.4,"Di dasar Runecrypt ada api yang lebih tua."),(18.8,21.4,"Ia turun mencarinya."),(23.0,26.0,"Guruku turun menghadapinya."),
+ (27.4,30.2,"Ia tidak kembali."),(33.0,37.6,"Hanya lenteranya yang pulang, membawa satu bara."),(40.0,43.8,"Kalau bara ini padam, tidak ada lagi cahaya.")]
 AUDIO=A.replace("/Art/","/Audio/"); SR=48000
 
 def daftar(pilih=None):
