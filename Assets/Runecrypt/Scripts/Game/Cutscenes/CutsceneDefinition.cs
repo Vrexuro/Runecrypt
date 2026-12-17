@@ -8,6 +8,8 @@ namespace Runecrypt.Game
     public class CutsceneDefinition : ScriptableObject
     {
         public string id;
+        [Tooltip("Sekali tekan langsung ke keadaan akhir (cutscene peti). Mati: tombol harus ditahan 1 detik.")]
+        public bool tapToSkip;
         [SerializeReference] public List<CutsceneStep> steps = new List<CutsceneStep>();
         [SerializeReference] public List<CutsceneStep> shortSteps = new List<CutsceneStep>();
     }

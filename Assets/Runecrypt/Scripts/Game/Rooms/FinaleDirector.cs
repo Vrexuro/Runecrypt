@@ -48,7 +48,6 @@ namespace Runecrypt.Game
 
         FloorDirector floor;
         RoomInstance bossRoom;
-        CutscenePlayer cutscenes;
         bool entering;
 
         internal void ConfigureArt(GameObject guruDark, GameObject smoke, GameObject guruFree, GameObject[] fx, GameObject[] remnants)
@@ -151,13 +150,8 @@ namespace Runecrypt.Game
         IEnumerator Play(CutsceneDefinition def)
         {
             if (def == null) yield break;
-            if (cutscenes == null)
-            {
-                cutscenes = new GameObject("Cutscene").AddComponent<CutscenePlayer>();
-                cutscenes.transform.SetParent(transform, false);
-            }
             Context ??= BuildContext();
-            yield return cutscenes.Run(def, Context);
+            yield return CutscenePlayer.GetOrCreate().Run(def, Context);
         }
 
         // Nama anchor, aktor, lampu, dan event dipakai aset Penyatuan/Penutup (spec §10).

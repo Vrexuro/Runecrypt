@@ -177,6 +177,20 @@ namespace Runecrypt.Game
         }
     }
 
+    // Aktor bergetar makin cepat dan makin lebar, lalu tegak lagi.
+    [Serializable] public class ActorShakeStep : CutsceneStep
+    {
+        public string actor;
+        public float seconds = 1f, degrees = 6f;
+        public override IEnumerator Play(CutsceneContext c) =>
+            Tween(seconds, k => Tilt(c, k < 1f ? Mathf.Sin(k * k * seconds * 60f) * degrees * Mathf.Lerp(0.25f, 1f, k) : 0f));
+        public override void Complete(CutsceneContext c) => Tilt(c, 0f);
+        void Tilt(CutsceneContext c, float z)
+        {
+            if (c.Actors.TryGetValue(actor, out var go) && go != null) go.transform.localRotation = Quaternion.Euler(0f, 0f, z);
+        }
+    }
+
     [Serializable] public class ActorActiveStep : CutsceneStep
     {
         public string actor;

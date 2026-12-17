@@ -100,7 +100,110 @@ namespace Runecrypt.Tests
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runecrypt/Prefabs/BossChest.prefab");
             var chest = Object.Instantiate(prefab, new Vector2(X, 0f), Quaternion.identity, room).GetComponent<BossChest>();
             chest.Init(outcome);
+            chest.ConfigureCutscenes(null, null, null); // tes di bawah menguji pembukaan langsung
             return (room, chest);
+        }
+
+        // --- M5c-2: peti dibuka lewat cutscene ---
+
+        static CutsceneDefinition Scene(float before)
+        {
+            var d = ScriptableObject.CreateInstance<CutsceneDefinition>();
+            d.id = "chest_test";
+            d.tapToSkip = true;
+            d.steps = new System.Collections.Generic.List<CutsceneStep>
+            {
+                new LightTweenStep { light = "player", intensity = 0.1f, color = Color.red, seconds = 0f },
+                new WaitStep { seconds = before },
+                new InvokeStep { key = "open" },
+                new InvokeStep { key = "result" },
+            };
+            return d;
+        }
+
+        static int Results(ChestOutcome o) => o switch
+        {
+            ChestOutcome.Mimic => Object.FindObjectsByType<Enemy>(FindObjectsSortMode.None).Length,
+            ChestOutcome.Curse => CurseState.Active != null ? 1 : 0,
+            _ => Object.FindObjectsByType<RelicPickup>(FindObjectsSortMode.None).Length,
+        };
+
+        // skip: sekali tekan setelah jeda pengaman. pause: buka dan tutup jeda di tengahnya.
+        static IEnumerator OpenWithCutscene(ChestOutcome outcome, bool skip, bool pause)
+        {
+            yield return new EnterPlayMode();
+            CurseState.ResetStatics();
+            int curses = 0;
+            CurseState.Changed += () => curses++;
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X + 3f, 0f));
+            var menu = new GameObject("PauseMenu").AddComponent<PauseMenu>();
+            var lamp = player.GetComponentInChildren<UnityEngine.Rendering.Universal.Light2D>();
+            float lit = lamp != null ? lamp.intensity : 0f;
+            var (_, chest) = ChestInRoom(outcome);
+            var def = Scene(skip ? 10f : 0.8f);
+            chest.ConfigureCutscenes(def, def, def);
+            yield return null;
+            CutscenePlayer.SkipHeldOverride = false;
+            CutscenePlayer.TapOverride = false;
+            chest.Interact(player);
+            chest.Interact(player);
+            yield return null;
+            bool playing = CutscenePlayer.IsPlaying;
+            int early = Results(outcome);
+            if (pause)
+            {
+                menu.Open();
+                yield return Realtime(1f);
+                early += Results(outcome);
+                menu.Close();
+            }
+            if (skip)
+            {
+                yield return Realtime(CutscenePlayer.SkipGuard + 0.1f);
+                CutscenePlayer.TapOverride = true;
+                yield return null;
+                yield return null;
+                CutscenePlayer.TapOverride = false;
+            }
+            float end = Time.realtimeSinceStartup + 3f;
+            while (CutscenePlayer.IsPlaying && Time.realtimeSinceStartup < end) yield return null;
+            bool done = !CutscenePlayer.IsPlaying;
+            yield return null;
+            yield return null;
+            int results = Results(outcome);
+            float after = lamp != null ? lamp.intensity : 0f;
+            bool chestThere = Object.FindObjectsByType<BossChest>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length == 1;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(playing);
+            Assert.AreEqual(0, early, "isi tidak keluar sebelum cutscene selesai");
+            Assert.IsTrue(done);
+            Assert.AreEqual(1, results);
+            if (outcome == ChestOutcome.Curse) Assert.AreEqual(1, curses, "kutukan berlaku sekali");
+            Assert.AreEqual(outcome != ChestOutcome.Mimic, chestThere);
+            Assert.AreEqual(lit, after, 1e-3f, "cahaya pemain kembali");
+        }
+
+        [UnityTest] public IEnumerator Chest_Cutscene_GivesResultOnce_Watched_Reward() => OpenWithCutscene(ChestOutcome.Reward, false, false);
+        [UnityTest] public IEnumerator Chest_Cutscene_GivesResultOnce_Watched_Mimic() => OpenWithCutscene(ChestOutcome.Mimic, false, false);
+        [UnityTest] public IEnumerator Chest_Cutscene_GivesResultOnce_Watched_Curse() => OpenWithCutscene(ChestOutcome.Curse, false, false);
+        [UnityTest] public IEnumerator Chest_Cutscene_GivesResultOnce_Skipped_Reward() => OpenWithCutscene(ChestOutcome.Reward, true, false);
+        [UnityTest] public IEnumerator Chest_Cutscene_GivesResultOnce_Skipped_Mimic() => OpenWithCutscene(ChestOutcome.Mimic, true, false);
+        [UnityTest] public IEnumerator Chest_Cutscene_GivesResultOnce_Skipped_Curse() => OpenWithCutscene(ChestOutcome.Curse, true, false);
+        [UnityTest] public IEnumerator Chest_Cutscene_PauseThenResume_GivesResultOnce() => OpenWithCutscene(ChestOutcome.Reward, false, true);
+
+        [UnityTest]
+        public IEnumerator Chest_WithoutCutscene_OpensImmediately()
+        {
+            yield return new EnterPlayMode();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X + 3f, 0f));
+            var (_, chest) = ChestInRoom(ChestOutcome.Curse);
+            CurseState.ResetStatics();
+            yield return null;
+            chest.Interact(player);
+            bool cursed = CurseState.Active != null, playing = CutscenePlayer.IsPlaying;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(cursed);
+            Assert.IsFalse(playing);
         }
 
         [UnityTest]

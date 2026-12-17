@@ -105,6 +105,82 @@ namespace Runecrypt.Tests
             Assert.IsFalse(playing);
         }
 
+        // M5c-2: cutscene peti dilewati dengan sekali tekan; cutscene lain tetap harus ditahan.
+        static IEnumerator Tap()
+        {
+            CutscenePlayer.SkipHeldOverride = false;
+            yield return Realtime(CutscenePlayer.SkipGuard + 0.1f);
+            CutscenePlayer.TapOverride = true;
+            yield return null;
+            yield return null;
+            CutscenePlayer.TapOverride = null;
+            CutscenePlayer.SkipHeldOverride = null;
+        }
+
+        [UnityTest]
+        public IEnumerator TapToSkip_OnePress_CompletesAllSteps()
+        {
+            yield return new EnterPlayMode();
+            var p = Player();
+            var def = Def("tap", new RecordStep("A", 10f), new RecordStep("B"));
+            def.tapToSkip = true;
+            CutscenePlayer.TapOverride = true; // tekanan pembuka peti sendiri: di dalam jeda pengaman
+            p.StartCoroutine(p.Run(def, new CutsceneContext()));
+            yield return null;
+            yield return null;
+            bool early = CutscenePlayer.IsPlaying;
+            CutscenePlayer.TapOverride = false;
+            string hint = p.SkipRoot.GetComponentInChildren<UnityEngine.UI.Text>(true).text;
+            yield return Tap();
+            var log = string.Join(",", RecordStep.Log);
+            bool playing = CutscenePlayer.IsPlaying, skipped = p.Skipped;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(early, "setengah detik pertama diabaikan");
+            Assert.AreEqual("play:A,complete:A,complete:B", log);
+            Assert.IsTrue(skipped);
+            Assert.IsFalse(playing);
+            Assert.AreEqual("PRESS TO SKIP", hint);
+        }
+
+        [UnityTest]
+        public IEnumerator TapToSkip_Off_PressDoesNotSkip()
+        {
+            yield return new EnterPlayMode();
+            var p = Player();
+            p.StartCoroutine(p.Run(Def("notap", new RecordStep("A", 5f)), new CutsceneContext()));
+            yield return Tap();
+            bool playing = CutscenePlayer.IsPlaying;
+            string hint = p.SkipRoot.GetComponentInChildren<UnityEngine.UI.Text>(true).text;
+            yield return new ExitPlayMode();
+            Assert.IsTrue(playing);
+            Assert.AreEqual("HOLD TO SKIP", hint);
+        }
+
+        [UnityTest]
+        public IEnumerator ActorShake_EndsUpright()
+        {
+            yield return new EnterPlayMode();
+            var go = new GameObject("Shaken");
+            var ctx = new CutsceneContext();
+            ctx.Actors["a"] = go;
+            var step = new ActorShakeStep { actor = "a", seconds = 0.3f, degrees = 8f };
+            var play = step.Play(ctx);
+            float most = 0f, end = Time.realtimeSinceStartup + 3f;
+            while (play.MoveNext() && Time.realtimeSinceStartup < end)
+            {
+                most = Mathf.Max(most, Mathf.Abs(Mathf.DeltaAngle(0f, go.transform.eulerAngles.z)));
+                yield return null;
+            }
+            float watched = go.transform.eulerAngles.z;
+            go.transform.rotation = Quaternion.Euler(0f, 0f, 5f);
+            step.Complete(ctx);
+            float skipped = go.transform.eulerAngles.z;
+            yield return new ExitPlayMode();
+            Assert.Greater(most, 2f);
+            Assert.AreEqual(0f, watched, 1e-3f);
+            Assert.AreEqual(0f, skipped, 1e-3f);
+        }
+
         // Review Focus 5: tombol yang ditahan sejak awal tidak langsung melewati cutscene.
         [UnityTest]
         public IEnumerator Skip_IgnoredDuringGuard()

@@ -9,6 +9,7 @@ namespace Runecrypt.Game
     // Pemutar cutscene (spec M5b §9): menjalankan langkah satu per satu dengan waktu nyata.
     // Selama main: pemain diam, jam run ditahan. Esc/Start membuka jeda dan pemutar ikut berhenti.
     // Skip: tahan Confirm/Interact 1 dtk setelah jeda pengaman 0,5 dtk, dan tombol harus sempat dilepas dulu.
+    // Definisi dengan tapToSkip cukup sekali tekan (M5c-2, cutscene peti).
     // Pemain tumbang: pemutar berhenti dan melepas semuanya tanpa menjalankan langkah sisa.
     public class CutscenePlayer : MonoBehaviour
     {
@@ -21,6 +22,7 @@ namespace Runecrypt.Game
         public static bool Watched(string id) => watched.Contains(id);
         public static void MarkWatched(string id) => watched.Add(id);
         internal static bool? SkipHeldOverride { get; set; }
+        internal static bool? TapOverride { get; set; }
 
         public static void ResetStatics()
         {
@@ -32,6 +34,14 @@ namespace Runecrypt.Game
         {
             IsPlaying = false;
             SkipHeldOverride = null;
+            TapOverride = null;
+        }
+
+        // Satu pemutar per scene, dipakai bersama oleh peti dan akhir run.
+        public static CutscenePlayer GetOrCreate()
+        {
+            var p = FindFirstObjectByType<CutscenePlayer>();
+            return p != null ? p : new GameObject("Cutscene").AddComponent<CutscenePlayer>();
         }
 
         internal bool TapThisFrame { get; private set; }
@@ -40,7 +50,7 @@ namespace Runecrypt.Game
 
         RectTransform top, bottom, lineBox, nameTab, skipRoot;
         Image flash, fade, skipFill, portrait;
-        Text lineText, speakerText, titleText;
+        Text lineText, speakerText, titleText, skipHint;
         float letterbox;
 
         internal float Letterbox
@@ -103,6 +113,7 @@ namespace Runecrypt.Game
             MarkWatched(def.id);
             IsPlaying = true;
             Skipped = false;
+            SetSkipHint(def.tapToSkip ? "PRESS TO SKIP" : "HOLD TO SKIP");
             var session = RunSession.Current;
             if (session != null) session.ClockHeld = true;
 
@@ -122,7 +133,7 @@ namespace Runecrypt.Game
                 held = armed && down && elapsed >= SkipGuard ? held + dt : 0f;
                 TapThisFrame = armed && Tapped();
                 ShowSkip(held / HoldToSkip, elapsed >= SkipGuard);
-                if (held >= HoldToSkip)
+                if (held >= HoldToSkip || (def.tapToSkip && TapThisFrame && elapsed >= SkipGuard))
                 {
                     Skipped = true;
                     for (int j = i; j < list.Count; j++) list[j].Complete(ctx);
@@ -169,6 +180,7 @@ namespace Runecrypt.Game
 
         static bool Tapped()
         {
+            if (TapOverride.HasValue) return TapOverride.Value;
             var kb = Keyboard.current;
             var pad = Gamepad.current;
             return (kb != null && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.fKey.wasPressedThisFrame))
@@ -180,6 +192,13 @@ namespace Runecrypt.Game
             if (skipRoot == null) return;
             skipRoot.gameObject.SetActive(visible && IsPlaying);
             skipFill.fillAmount = Mathf.Clamp01(progress);
+        }
+
+        void SetSkipHint(string text)
+        {
+            skipHint.text = text;
+            skipRoot.sizeDelta = new Vector2(skipHint.preferredWidth + 14f, 14f);
+            skipHint.rectTransform.sizeDelta = skipRoot.sizeDelta;
         }
 
         void BuildUi()
@@ -209,10 +228,8 @@ namespace Runecrypt.Game
 
             // Di dalam bar bawah, menempel ke kanan: lebarnya mengikuti teks supaya tidak terpotong tepi layar.
             skipRoot = Pin(MenuKit.Box("Skip", ui.transform, Vector2.zero, Vector2.zero, Color.clear), new Vector2(1f, 0f), new Vector2(-10f, 8f));
-            var hint = MenuKit.Label(skipRoot, Vector2.zero, Vector2.zero, PixelFonts.Lilin, MenuKit.Muted, TextAnchor.MiddleRight);
-            hint.text = "HOLD TO SKIP";
-            skipRoot.sizeDelta = new Vector2(hint.preferredWidth + 14f, 14f);
-            hint.rectTransform.sizeDelta = skipRoot.sizeDelta;
+            skipHint = MenuKit.Label(skipRoot, Vector2.zero, Vector2.zero, PixelFonts.Lilin, MenuKit.Muted, TextAnchor.MiddleRight);
+            SetSkipHint("HOLD TO SKIP");
             skipFill = Pin(MenuKit.Box("Fill", skipRoot, Vector2.zero, new Vector2(8f, 8f), MenuKit.Gold), new Vector2(0f, 0.5f), Vector2.zero).GetComponent<Image>();
             skipFill.type = Image.Type.Filled;
             skipFill.fillMethod = Image.FillMethod.Radial360;
