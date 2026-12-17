@@ -4,7 +4,7 @@ namespace Runecrypt.Core
 
     public class MusicState
     {
-        public bool title, dead, won, paused, locked, arena, aftermath, deepest, bossActive;
+        public bool title, story, dead, won, paused, locked, arena, aftermath, deepest, bossActive;
         public int wave, bossPhase, variant;
     }
 
@@ -42,6 +42,7 @@ namespace Runecrypt.Core
             if (s.bossActive) return new MusicPick(MusicSlot.Boss, 1f, 0.5f);
             if (s.deepest || s.arena) return new MusicPick(MusicSlot.Silence, 0f, 0.4f); // sunyi sebelum boss = tanda bahaya; boss muncul ±1,15 dtk setelah masuk
             if (s.aftermath) return new MusicPick(MusicSlot.Crypt, 0.6f, 1f, 2f);
+            if (s.story) return new MusicPick(MusicSlot.Silence, 0f, 1f); // cerita membawa musiknya sendiri
             if (s.title) return new MusicPick(MusicSlot.Title, 1f, 1f);
             return new MusicPick(MusicSlot.Crypt, 1f, 1.5f);
         }

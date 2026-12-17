@@ -65,6 +65,7 @@ namespace Runecrypt.Game
 
         void Update()
         {
+            State.story = StoryPlayer.IsPlaying;
             ReadFloor();
             var pick = MusicScore.Pick(State);
             var track = TrackOf(pick.slot);

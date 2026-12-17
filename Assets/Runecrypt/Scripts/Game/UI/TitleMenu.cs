@@ -13,8 +13,11 @@ namespace Runecrypt.Game
     {
         static readonly string[] Items = { "START", "LEADERBOARD", "SETTINGS", "QUIT" };
 
+        [SerializeField] StoryDefinition story; // cerita pembuka class ini; kosong = langsung ke lantai
+
         internal string LeaderboardPath { get; set; }
         internal Action LoadFloor { get; set; } = SceneFlow.LoadFloor;
+        internal StoryDefinition Story { get => story; set => story = value; }
         internal int Selected => cursor.Index;
         internal bool LeaderboardShown => boardRoot != null && boardRoot.activeSelf;
         internal bool SettingsShown => settings.Shown;
@@ -26,6 +29,7 @@ namespace Runecrypt.Game
         readonly RectTransform[] rows = new RectTransform[Items.Length];
         readonly Text[] labels = new Text[Items.Length];
         Text logo, hint;
+        bool leaving; // START sudah dipilih: jangan baca input lagi sampai scene berganti
         int painted = -1; // pilihan yang terakhir digambar; bunyi hanya saat berganti
 
         void Awake()
@@ -53,14 +57,22 @@ namespace Runecrypt.Game
 
         internal void Choose(int i)
         {
+            if (leaving) return;
             if (i == 0) MenuSfx.Leave(); else MenuSfx.Confirm();
             switch (i)
             {
-                case 0: LoadFloor?.Invoke(); break;
+                case 0: Begin(); break;
                 case 1: ShowBoard(-1); break;
                 case 2: settings.Show(); menuRoot.SetActive(false); break;
                 case 3: Quit(); break;
             }
+        }
+
+        void Begin()
+        {
+            leaving = true;
+            if (story == null) LoadFloor?.Invoke();
+            else new GameObject("Story").AddComponent<StoryPlayer>().Play(story, LoadFloor);
         }
 
         void ShowBoard(int highlight)
@@ -94,6 +106,7 @@ namespace Runecrypt.Game
 
         void Update()
         {
+            if (leaving) return;
             logo.color = Color.Lerp(MenuKit.Gold, new Color(1f, 0.6f, 0.3f), 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2.2f));
             hint.text = SettingsShown
                 ? InteractionService.GamepadPrompts ? "[D-PAD] ADJUST  [B] BACK" : "[ARROWS] ADJUST  [ESC] BACK"

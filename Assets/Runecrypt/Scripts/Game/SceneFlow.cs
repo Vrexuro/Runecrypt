@@ -27,6 +27,7 @@ namespace Runecrypt.Game
             GamePause.IsPaused = false;
             PauseMenu.ResetStatics();
             CutscenePlayer.StopStatics();
+            StoryPlayer.ResetStatics();
             CurseState.ResetStatics();
         }
     }

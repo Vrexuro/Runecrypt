@@ -55,6 +55,26 @@ namespace Runecrypt.Tests
         }
 
         [UnityTest]
+        public IEnumerator Title_StoryWithoutClip_StillLoadsFloorOnce()
+        {
+            yield return new EnterPlayMode();
+            var m = MakeMenu(TempBoard());
+            int n = 0;
+            m.LoadFloor = () => n++;
+            m.Story = ScriptableObject.CreateInstance<StoryDefinition>();
+            yield return null;
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex(@"\[Story\]"));
+            m.Choose(0);
+            m.Choose(0);
+            float end = Time.realtimeSinceStartup + 1f;
+            while (Time.realtimeSinceStartup < end) yield return null;
+            bool playing = StoryPlayer.IsPlaying;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(1, n);
+            Assert.IsFalse(playing);
+        }
+
+        [UnityTest]
         public IEnumerator Title_AfterRun_ShowsLeaderboardWithHighlight()
         {
             yield return new EnterPlayMode();
