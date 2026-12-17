@@ -99,6 +99,7 @@ Tandai kolom **OK?**: ✓ kalau setuju, atau tulis nama penggantinya.
 | Masuk Gerbang Segel | Descend ("The heart of the crypt.") | M5b |
 | Hasil run | Result: CLEAR / BOSS / ROOM n | M5b |
 | Shrine | Shrine | |
+| Lewati cerita pembuka / cutscene peti | PRESS TO SKIP | M5c-2, 17 Des |
 
 ## Kata di HUD
 | Indonesia | Usulan Inggris | OK? |

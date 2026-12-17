@@ -3,6 +3,7 @@
 *.wav binary
 *.ogg binary
 *.gif binary
+*.mp4 binary
 
 # File YAML Unity: Unity selalu menulis LF. Paksa LF di working copy supaya
 # file yang ditulis ulang builder tidak tampil "berubah" karena CRLF (core.autocrlf=true).

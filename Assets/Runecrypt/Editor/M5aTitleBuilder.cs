@@ -51,7 +51,7 @@ namespace Runecrypt.EditorTools
             Flicker("TorchLeft", new Vector2(-7.5f, 2f), new Color(1f, 0.55f, 0.25f), 0.9f, 4.5f, 0.3f);
             Flicker("TorchRight", new Vector2(6.5f, 2f), new Color(1f, 0.55f, 0.25f), 0.9f, 4.5f, 0.3f);
 
-            new GameObject("TitleMenu").AddComponent<TitleMenu>();
+            M5cStoryBuilder.WireTitle(new GameObject("TitleMenu").AddComponent<TitleMenu>());
             M5cAudioBuilder.WireTitle();
 
             EditorSceneManager.SaveScene(scene, ScenePath);

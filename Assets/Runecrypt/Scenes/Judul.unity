@@ -626,6 +626,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 856c3dc0c7340c74fb248973bfa59b9b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Runecrypt.Game::Runecrypt.Game.TitleMenu
+  story: {fileID: 11400000, guid: 9549f51c3d48b5c44803cfc29dec740c, type: 2}
 --- !u!4 &780497773
 Transform:
   m_ObjectHideFlags: 0

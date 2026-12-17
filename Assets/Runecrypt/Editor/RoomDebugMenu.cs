@@ -61,6 +61,14 @@ namespace Runecrypt.EditorTools
             d.EnterRoom(d.Layout.Rooms.First(r => r.Kind == RoomKind.Treasure), DoorSide.Up);
         }
 
+        // Layar judul: pilih START tanpa keyboard, untuk memeriksa cerita pembuka.
+        [MenuItem(Root + "Pilih START di Judul")]
+        static void PickStart()
+        {
+            var menu = Object.FindFirstObjectByType<TitleMenu>();
+            if (menu != null) menu.Choose(0);
+        }
+
         [MenuItem(Root + "Buka Peti")]
         static void OpenChest()
         {
