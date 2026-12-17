@@ -113,6 +113,7 @@ namespace Runecrypt.Game
             MarkWatched(def.id);
             IsPlaying = true;
             Skipped = false;
+            if (PlayerController.Instance != null) PlayerController.Instance.CancelHeldSkills(); // lepas tombol selama cutscene tidak tercatat
             SetSkipHint(def.tapToSkip ? "PRESS TO SKIP" : "HOLD TO SKIP");
             var session = RunSession.Current;
             if (session != null) session.ClockHeld = true;

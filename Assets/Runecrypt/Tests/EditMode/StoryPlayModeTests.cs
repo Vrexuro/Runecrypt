@@ -65,6 +65,25 @@ namespace Runecrypt.Tests
             Assert.AreEqual(1, n);
         }
 
+        // Video siap tetapi gambarnya berhenti tanpa error (tinjauan akhir M5c-2): pengunjung tidak menunggu layar hitam 51 dtk.
+        [UnityTest]
+        public IEnumerator Story_PictureStalls_LoadsFloorOnce()
+        {
+            yield return new EnterPlayMode();
+            LogAssert.Expect(LogType.Warning, new Regex(@"\[Story\]"));
+            var p = Begin(() => false);
+            float limit = Time.realtimeSinceStartup + 15f;
+            while (p.Video.frame < 1 && done == 0 && Time.realtimeSinceStartup < limit) yield return null;
+            int before = done;
+            p.Video.Pause();
+            limit = Time.realtimeSinceStartup + 6f;
+            while (done == 0 && Time.realtimeSinceStartup < limit) yield return null;
+            int n = done;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0, before);
+            Assert.AreEqual(1, n);
+        }
+
         [UnityTest]
         public IEnumerator Story_ShowsPictureAndCaption_ThenFinishes()
         {

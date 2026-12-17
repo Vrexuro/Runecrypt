@@ -12,7 +12,7 @@ namespace Runecrypt.Game
     public class StoryPlayer : MonoBehaviour
     {
         const int Order = 50; // di atas semua menu judul
-        const float SkipGuard = 0.5f, HintSeconds = 4f, EndSlack = 3f;
+        const float SkipGuard = 0.5f, HintSeconds = 4f, EndSlack = 3f, StallSeconds = 3f;
 
         public static bool IsPlaying { get; private set; }
         public static void ResetStatics() => IsPlaying = false;
@@ -28,7 +28,8 @@ namespace Runecrypt.Game
         RawImage picture;
         GameObject hint;
         RenderTexture screen;
-        float elapsed, playing;
+        float elapsed, playing, stalled;
+        long lastFrame = -1;
         bool finished;
 
         public void Play(StoryDefinition def, Action onDone)
@@ -38,7 +39,7 @@ namespace Runecrypt.Game
             gate = new SkipGate(SkipGuard);
             IsPlaying = true;
             BuildUi();
-            if (def.clip == null) { Fail("cerita tanpa klip video"); return; }
+            if (def.clip == null) { Fail("story has no video clip"); return; }
 
             screen = new RenderTexture(1920, 1080, 0);
             picture.texture = screen;
@@ -72,11 +73,14 @@ namespace Runecrypt.Game
             if (gate.Tick(dt, Held())) { Finish(); return; }
             if (!Video.isPrepared)
             {
-                if (elapsed >= PrepareTimeout) Fail("video belum siap setelah " + PrepareTimeout + " dtk");
+                if (elapsed >= PrepareTimeout) Fail("video not ready after " + PrepareTimeout + " s");
                 return;
             }
             playing += dt;
-            if (playing > story.clip.length + EndSlack) { Fail("video tidak selesai pada waktunya"); return; }
+            if (playing > story.clip.length + EndSlack) { Fail("video did not end in time"); return; }
+            stalled = Video.frame != lastFrame ? 0f : stalled + Mathf.Min(dt, 0.1f); // dibatasi: satu hentakan panjang bukan macet
+            lastFrame = Video.frame;
+            if (stalled >= StallSeconds) { Fail("video stopped showing frames"); return; }
             picture.enabled = Video.frame >= 0; // sebelum gambar pertama, tekstur masih berisi sampah
             Caption.text = story.LineAt(Video.time);
             hint.SetActive(playing < HintSeconds);
@@ -85,7 +89,7 @@ namespace Runecrypt.Game
         void Fail(string why)
         {
             if (finished) return;
-            Debug.LogWarning("[Story] " + why + "; langsung ke lantai.");
+            Debug.LogWarning("[Story] " + why + "; loading the floor.");
             Finish();
         }
 

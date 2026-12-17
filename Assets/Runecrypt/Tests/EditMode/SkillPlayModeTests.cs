@@ -137,6 +137,30 @@ namespace Runecrypt.Tests
             Assert.IsFalse(bowReady, "cooldown Busur tetap berjalan setelah dibatalkan");
         }
 
+        // Tinjauan akhir M5c-2: tombol yang dilepas selama cutscene (misalnya peti) tidak tercatat.
+        [UnityTest]
+        public IEnumerator HeldSkill_CancelledWhenCutsceneStarts()
+        {
+            yield return new EnterPlayMode();
+            TestSkillEffect.ResetCounts();
+            var player = CryptKitPlayModeTests.MakePlayer(new Vector2(X, 0f));
+            player.Skills.TryAdd(TestSkill(held: true, move: 0.5f, name: "Busur"));
+            yield return null;
+            player.PressSkill(0, Time.time);
+            float before = player.MoveMultiplier;
+            var def = ScriptableObject.CreateInstance<CutsceneDefinition>();
+            def.id = "held_test";
+            def.steps = new System.Collections.Generic.List<CutsceneStep>();
+            var scene = CutscenePlayer.GetOrCreate();
+            scene.StartCoroutine(scene.Run(def, new CutsceneContext()));
+            yield return null;
+            float after = player.MoveMultiplier;
+            yield return new ExitPlayMode();
+            Assert.AreEqual(0.5f, before, 1e-4f);
+            Assert.AreEqual(1f, after, 1e-4f, "busur tidak tersangkut setelah cutscene");
+            Assert.AreEqual(1, TestSkillEffect.Cancelled);
+        }
+
         // ---------- Task 3: pickup skill dan hadiah ruangan ----------
         static SkillPickup MakePickup(SkillDefinition s, Vector2 pos)
         {
