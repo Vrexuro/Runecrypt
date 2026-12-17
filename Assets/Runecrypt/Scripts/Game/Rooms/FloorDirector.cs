@@ -214,7 +214,7 @@ namespace Runecrypt.Game
             var size = gate.Side == DoorSide.Up || gate.Side == DoorSide.Down ? new Vector3(2f, 1f, 1f) : new Vector3(1f, 3f, 1f);
             if (next.Kind == RoomKind.Treasure && palette.treasureDoorFrame != null)
             {
-                var frame = new GameObject("GoldFrame").AddComponent<SpriteRenderer>();
+                var frame = new GameObject("GoldFrame").AddLit<SpriteRenderer>();
                 frame.sprite = palette.treasureDoorFrame;
                 frame.sortingOrder = 1;
                 frame.transform.SetParent(gate.transform, false);

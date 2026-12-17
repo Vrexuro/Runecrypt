@@ -40,7 +40,7 @@ namespace Runecrypt.Game
                 var glyphs = new SpriteRenderer[MaxDigits];
                 for (int d = 0; d < MaxDigits; d++)
                 {
-                    var g = new GameObject("Digit").AddComponent<SpriteRenderer>();
+                    var g = new GameObject("Digit").AddLit<SpriteRenderer>();
                     g.transform.SetParent(root, false);
                     if (material != null) g.sharedMaterial = material;
                     g.sortingOrder = sortingOrder;

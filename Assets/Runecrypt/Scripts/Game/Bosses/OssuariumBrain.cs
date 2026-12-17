@@ -125,7 +125,7 @@ namespace Runecrypt.Game
             for (int i = 0; i < introShards; i++)
             {
                 var go = new GameObject("IntroShard");
-                var sr = go.AddComponent<SpriteRenderer>();
+                var sr = go.AddLit<SpriteRenderer>();
                 sr.sprite = shardSprite;
                 sr.sortingOrder = body != null ? body.sortingOrder + 1 : 1;
                 from[i] = center + Random.insideUnitCircle.normalized * Random.Range(introRadius * 0.5f, introRadius);

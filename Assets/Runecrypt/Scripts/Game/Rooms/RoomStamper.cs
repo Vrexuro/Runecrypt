@@ -70,7 +70,7 @@ namespace Runecrypt.Game
             var go = new GameObject(name);
             go.transform.SetParent(grid.transform, false);
             var tm = go.AddComponent<Tilemap>();
-            go.AddComponent<TilemapRenderer>().sortingOrder = order;
+            go.AddLit<TilemapRenderer>().sortingOrder = order;
             return tm;
         }
 
@@ -174,7 +174,7 @@ namespace Runecrypt.Game
             SpriteRenderer sr = null;
             if (palette.doorBarsSprite != null)
             {
-                sr = barsGo.AddComponent<SpriteRenderer>();
+                sr = barsGo.AddLit<SpriteRenderer>();
                 sr.sprite = palette.doorBarsSprite;
                 sr.color = new Color(0.55f, 0.45f, 0.5f); // jeruji sementara lebih gelap dari tembok
             }
