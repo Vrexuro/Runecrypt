@@ -19,6 +19,12 @@ namespace Runecrypt.EditorTools
         {
             (1.0f, 4.9f, "Malam itu, sesuatu turun dari langit."),
             (7.4f, 11.6f, "Ia lapar, dan ia memakan cahaya."),
+            (15.2f, 18.4f, "Di dasar Runecrypt ada api yang lebih tua."),
+            (18.8f, 21.4f, "Ia turun mencarinya."),
+            (23.0f, 26.0f, "Guruku turun menghadapinya."),
+            (27.4f, 30.2f, "Ia tidak kembali."),
+            (33.0f, 37.6f, "Hanya lenteranya yang pulang, membawa satu bara."),
+            (40.0f, 43.8f, "Kalau bara ini padam, tidak ada lagi cahaya."),
         };
 
         [MenuItem("Runecrypt/M5c/Build Cerita")]

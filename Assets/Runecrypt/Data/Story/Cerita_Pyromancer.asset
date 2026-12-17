@@ -20,3 +20,21 @@ MonoBehaviour:
   - from: 7.4
     to: 11.6
     text: Ia lapar, dan ia memakan cahaya.
+  - from: 15.2
+    to: 18.4
+    text: Di dasar Runecrypt ada api yang lebih tua.
+  - from: 18.8
+    to: 21.4
+    text: Ia turun mencarinya.
+  - from: 23
+    to: 26
+    text: Guruku turun menghadapinya.
+  - from: 27.4
+    to: 30.2
+    text: Ia tidak kembali.
+  - from: 33
+    to: 37.6
+    text: Hanya lenteranya yang pulang, membawa satu bara.
+  - from: 40
+    to: 43.8
+    text: Kalau bara ini padam, tidak ada lagi cahaya.

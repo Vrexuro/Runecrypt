@@ -16,7 +16,8 @@ namespace Runecrypt.Tests
         {
             var d = AssetDatabase.LoadAssetAtPath<StoryDefinition>(AssetPath);
             Assert.IsNotNull(d.clip);
-            Assert.IsNotEmpty(d.lines);
+            Assert.AreEqual(8, d.lines.Count);
+            Assert.That(d.clip.length, Is.InRange(44.0, 52.0));
             var go = new GameObject("Measure", typeof(RectTransform));
             var label = MenuKit.Label(go.transform, Vector2.zero, new Vector2(310f, 12f), PixelFonts.Lilin, Color.white, TextAnchor.MiddleCenter);
             float last = 0f;
