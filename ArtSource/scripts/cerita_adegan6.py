@@ -1,6 +1,7 @@
 """Adegan 6 (murid masuk): murid mengambil bara, menuruni tangga, lalu judul RUNECRYPT."""
 from cerita_tangga import *
 from cerita_adegan4 import cahaya, tinggi
+from cerita_samping import murid_
 from cerita_adegan5 import DUR as D5, DEKAT
 import cerita_dekat as D, json
 DUR=9.0; TURUN,JUDUL=3.5,6.1
@@ -26,7 +27,9 @@ def judul(t):
 def frame(t):
     if t<TURUN: return selesai(D.dekat(t+D5-DEKAT,float(np.clip((t-.25)/2.0,0,1))),1,1-ez(TURUN-.25,TURUN-.03,t))
     if t>=JUDUL: return selesai(judul(t),1,1-ez(DUR-.5,DUR-.05,t))
-    u=t-TURUN; I=np.zeros((H,W,3),np.uint8); x=116+u*50; fy=tinggi(x+8); hop=abs(sin(u*7.5))*1.6; LX,LY=x+16,fy-12-hop; k=.85*(1-ez(1.7,2.45,u)); L=cahaya(LX,LY,k,t,36)
-    latar(I,t,L,1.1*(1-ez(1.6,2.4,u))); debu(I,t,LX,LY,48,k); a,pd=warp(MG,t,.8,2.1,.04,15,0,8); put(I,a,round(x)-pd,round(fy-15-hop),.10+.6*k,LX,LY,k,1)
+    u=t-TURUN; I=np.zeros((H,W,3),np.uint8); q=max(0,u-.45); x=112+54*(q-.15*(1-e_(-q/.15))); fy=tinggi(x+8); fs=(x-112)/16; hop=abs(sin(fs*2*math.pi))*1.3; LX,LY=x+16,fy-12-hop; k=.85*(1-ez(1.7,2.45,u)); L=cahaya(LX,LY,k,t,36)
+    latar(I,t,L,1.1*(1-ez(1.6,2.4,u))); debu(I,t,LX,LY,48,k); a=murid_(45 if u<.3 else 90,fs%1 if q>0 else None); tempel(I,a,round(x),round(fy-15-hop),.10+.85*k,"#C8632A" if k>.25 else None,1,1)
+    if k>.1:                                        # lengan terulur menyangga bara
+        for dx,dy,c in((11,-1,"#544280"),(12,-1,"#544280"),(13,-1,"#544280"),(12,0,"#342852"),(13,0,"#342852"),(14,-1,"#D29A72"),(15,-1,"#D29A72")): px(I,round(x)+dx,round(LY)+4+dy,c)
     if k>.03: api(I,LX,LY+2,6*min(1,k*1.4),t); halo(I,LX,LY,15*k,k)
     return selesai(I,ez(0,.25,u))
